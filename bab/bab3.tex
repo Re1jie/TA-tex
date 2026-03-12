@@ -58,30 +58,32 @@ Jaringan pelayaran yang dimodelkan menghubungkan total 72 pelabuhan yang menjadi
 \bottomrule
 \endlastfoot
 
-1 & BELAWAN & 25 & LABUAN BAJO & 49 & BATULICIN \\
-2 & PULAU BATAM & 26 & NAMLEA & 50 & NAMROLE \\
-3 & MAKASSAR & 27 & MAUMERE & 51 & FAK-FAK \\
-4 & BAU-BAU & 28 & BIAK & 52 & LARANTUKA \\
-5 & SURABAYA & 29 & SAMPIT & 53 & AMPENAN/LEMBAR \\
-6 & PARE-PARE & 30 & BITUNG & 54 & KAIMANA \\
-7 & TANJUNG PRIOK & 31 & LEWOLEBA & 55 & TAREMPA \\
-8 & AMBON & 32 & PONTIANAK & 56 & MERAUKE \\
-9 & TERNATE & 33 & DOBO & 57 & GORONTALO \\
-10 & MANOKWARI & 34 & KIJANG & 58 & KARIMUN JAWA \\
-11 & TARAKAN & 35 & TIMIKA & 59 & NATUNA \\
-12 & SEMARANG & 36 & LUWUK & 60 & AGATS \\
-13 & SORONG & 37 & BANGGAI & 61 & LETUNG \\
-14 & NABIRE & 38 & WASIOR & 62 & BELINYU \\
-15 & JAYAPURA & 39 & TIDORE & 63 & SERASAN \\
-16 & KUMAI & 40 & JAILOLO & 64 & MIDAI \\
-17 & PANTOLOAN & 41 & BALIKPAPAN & 65 & SANANA \\
-18 & ENDE & 42 & NUNUKAN & 66 & TG. BALAI KARIMUN \\
-19 & BANDA & 43 & WAINGAPU & 67 & WAIKELO \\
-20 & KUPANG & 44 & BONTANG & 68 & RAHA \\
-21 & BIMA & 45 & SERUI & 69 & TANJUNG PANDAN \\
-22 & KENDARI & 46 & SAUMLAKI & 70 & AWERANGE \\
-23 & TUAL & 47 & KALABAHI & 71 & BABANG (BACAN) \\
-24 & BENOA/DENPASAR & 48 & WANCI & 72 & GESER \\
+1 & AGATS & 27 & KAIMANA & 53 & RAHA \\
+2 & AMBON & 28 & KALABAHI & 54 & ROTE \\
+3 & AWERANGE & 29 & KARIMUN JAWA & 55 & SAMPIT \\
+4 & BACAN & 30 & KENDARI & 56 & SANANA \\
+5 & BALIKPAPAN & 31 & KIJANG & 57 & SAUMLAKI \\
+6 & BANDA & 32 & KUMAI & 58 & SEMARANG \\
+7 & BANGGAI & 33 & KUPANG & 59 & SERASAN \\
+8 & BATAM & 34 & LABUAN BAJO & 60 & SERUI \\
+9 & BATULICIN & 35 & LARANTUKA & 61 & SORONG \\
+10 & BAUBAU & 36 & LEMBAR & 62 & SURABAYA \\
+11 & BELAWAN & 37 & LETUNG & 63 & TANJUNG BALAI KARIMUN \\
+12 & BENOA & 38 & LEWOLEBA & 64 & TANJUNG PANDAN \\
+13 & BIAK & 39 & LUWUK & 65 & TANJUNG PRIOK \\
+14 & BIMA & 40 & MAKASSAR & 66 & TARAKAN \\
+15 & BITUNG & 41 & MANOKWARI & 67 & TAREMPA \\
+16 & BLINYU & 42 & MAUMERE & 68 & TERNATE \\
+17 & BONTANG & 43 & MERAUKE & 69 & TIDORE \\
+18 & CILEGON & 44 & MIDAI & 70 & TIMIKA \\
+19 & CIREBON & 45 & NABIRE & 71 & TUAL \\
+20 & DOBO & 46 & NAMLEA & 72 & WAIKELO \\
+21 & ENDE & 47 & NAMROLE & 73 & WAINGAPU \\
+22 & FAKFAK & 48 & NATUNA & 74 & WANCI \\
+23 & GESER & 49 & NUNUKAN & 75 & WAREN \\
+24 & GORONTALO & 50 & PANTOLOAN & 76 & WASIOR \\
+25 & JAILOLO & 51 & PAREPARE &  &  \\
+26 & JAYAPURA & 52 & PONTIANAK &  &  \\
 \end{longtable}
 
 \subsection{Pra-pemrosesan Data}
@@ -97,17 +99,31 @@ Tahap \textit{preprocessing} data dilakukan dengan tujuan untuk menghilangkan ko
 \end{equation}
 di mana $\mathcal{V}_{type}$ merupakan himpunan kapal berdasarkan kategori kapasitas, $p_{l,j}^{raw}$ merupakan data durasi sandar mentah dari jadwal eksisting, dan $p_{l,j}$ merupakan waktu proses yang telah divalidasi dan digunakan dalam algoritma CAOA-SSR.
 
-Selanjutnya, dilakukan pra-pemrosesan khusus untuk data pasang surut guna memetakan kendala \textit{hard constraint} berupa \textit{tidal time windows}. Data mentah elevasi pasang surut ($H_{r,t}$) pada pelabuhan yang memiliki batasan kedalaman alur dikonversi menjadi matriks ketersediaan biner. Mengingat setiap kapal $j$ memiliki spesifikasi \textit{draft} ($D_j$) yang berbeda, status ketersediaan akses pelabuhan $r$ pada waktu $t$, yang dinotasikan sebagai $W_{j,r,t}$, diformulasikan sebagai berikut:
+Selanjutnya, dilakukan pra-pemrosesan data pasang surut untuk memetakan kendala \textit{hard constraint} berupa jendela waktu pasang (\textit{tidal time windows}). Secara umum, kedalaman kolam dermaga diasumsikan memadai sehingga elevasi air dapat diabaikan saat kapal bersandar. Namun, operasi pelabuhan yang riil mensyaratkan pengecualian bagi tipe kapal tertentu, yaitu kapal penumpang yang memiliki \textit{rampdoor} di mana mewajibkan stabilitas elevasi selama proses bongkar muat.
+
+Untuk mengakomodasi karakteristik dinamis ini, diperkenalkan parameter batas bawah elevasi ($E_{j,r}^{\min}$), batas atas elevasi ($E_{j,r}^{\max}$), serta indikator boolean kewajiban pengawasan sandar ($F_{j,r} \in \{0, 1\}$). Jika $F_{j,r} = 1$, kapal $j$ di pelabuhan $r$ mewajibkan pemenuhan rentang elevasi pasang surut selama proses sandar berlangsung. Sebaliknya, jika $F_{j,r} = 0$, pengawasan elevasi hanya diberlakukan mutlak saat manuver melintasi alur pelayaran yang dipengaruhi durasi waktu penyangga ($B_{j,r}$).
+
+Berdasarkan aturan tersebut, himpunan periode waktu pengawasan pasang surut, dinotasikan sebagai $\mathcal{T}_{j,r}(t)$ untuk rencana waktu mulai sandar $t$, diformulasikan sebagai:
+
+\begin{equation}
+\label{eq:tide_eval_window}
+    \mathcal{T}_{j,r}(t) = 
+        \begin{cases} 
+        [t - B_{j,r}, t + p_{l,j} + B_{j,r}], & \text{jika } F_{j,r} = 1 \\
+        [t - B_{j,r}, t] \cup [t + p_{l,j}, t + p_{l,j} + B_{j,r}], & \text{jika } F_{j,r} = 0
+        \end{cases}
+\end{equation}
+data elevasi pasang surut ($H_{r,t}$) kemudian dikonversi menjadi matriks ketersediaan biner ($W_{j,r,t}$). Matriks ini memvalidasi apakah pada setiap jam pengamatan $\tau$ di dalam himpunan waktu $\mathcal{T}_{j,r}(t)$, elevasi air berada pada rentang aman yang diizinkan. Formulasi matematisnya direpresentasikan sebagai:
 
 \begin{equation}
 \label{eq:tide_conversion}
     W_{j,r,t} = 
         \begin{cases} 
-        1, & \text{jika } H_{r,t} \geq D_j + \delta_{ukc} \\
+        1, & \text{jika } E_{j,r}^{\min} \leq H_{r,\tau} \leq E_{j,r}^{\max}, \quad \forall \tau \in \mathcal{T}_{j,r}(t) \\
         0, & \text{lainnya}
         \end{cases}
 \end{equation}
-di mana $\delta_{ukc}$ merepresentasikan \textit{Under Keel Clearance} (UKC) atau batas aman minimal antara lunas kapal dan dasar perairan yang ditetapkan 10\% dari draft kapal. Nilai $W_{j,r,t}=1$ mengindikasikan bahwa pelabuhan berada dalam kondisi pasang yang aman untuk disandari, sedangkan nilai 0 menandakan periode surut yang melarang operasi sandar. Matriks ini selanjutnya berfungsi sebagai masker validasi waktu mulai ($S_{l,j}$) dalam algoritma.
+nilai $W_{j,r,t}=1$ mengindikasikan bahwa jadwal sandar pada waktu $t$ valid karena alur pelayaran dan kondisi dermaga terjamin aman untuk dilewati dan disandari secara komprehensif sesuai spesifikasi kapal. Sebaliknya, nilai 0 menandakan larangan operasi akibat prediksi elevasi ekstrem pada rentang waktu pengawasan tersebut. Matriks biner ini selanjutnya berfungsi sebagai masker validasi kelayakan waktu mulai ($S_{l,j}$) dalam algoritma CAOA-SSR.
 
 Tahap terakhir dari pra-pemrosesan adalah dengan melakukan transformasi data jadwal pelayaran kapal agar selaras dengan formulasi \textit{Job Shop Scheduling Problem} (JSSP), sebagaimana dirangkum dalam~\ref{tab:transformasi_data}.
 \renewcommand{\arraystretch}{1.5}
@@ -164,7 +180,7 @@ Konversi ke bilangan riil dalam jam dengan menetapkan $t = 0$ sebagai waktu inis
 Durasi Pelayanan &
 Waktu Proses &
 $p_{l,j}$ &
-Substitusi $p_{l,j} = \tau_{l,j}$. Merepresentasikan durasi okupansi dermaga berdasarkan jam labuh. \\
+Merepresentasikan durasi okupansi dermaga berdasarkan jam labuh. \\
 
 Jam Layar (\textit{Sailing}) &
 Waktu Transportasi &
@@ -202,30 +218,36 @@ Pada tahapan ini, model matematis JSSP dan data yang telah diproses diintegrasik
     \item \textbf{Mekanisme \textit{Decoding} dan Evaluasi \textit{Fitness}:}
     Urutan operasi $S$ yang dihasilkan dari tahap \textit{encoding} selanjutnya ditransformasikan menjadi jadwal operasional semi-aktif. Algoritma membaca urutan $S$ dari kiri ke kanan dan menjadwalkan setiap operasi pada ketersediaan waktu paling awal yang memungkinkan. Dengan menerapkan skema jadwal operasional semi-aktif ini, satu permutasi solusi dipetakan ke tepat satu jadwal fisik yang unik, sehingga menghilangkan ambiguitas ruang pencarian waktu yang kontinu.
     
-    Prosedur ini menghitung waktu mulai ($S_{l,j}$) untuk setiap operasi dengan menerapkan logika \textit{clash avoidance} yang diadaptasi dari Persamaan~(\ref{eq:clash_avoidance}):
+    Prosedur ini menghitung waktu mulai ($S_{l,j}$) untuk setiap operasi dengan mengevaluasi kondisi ketersediaan sumber daya dan kelayakan akses pelabuhan secara simultan. Persamaan matematisnya direpresentasikan sebagai:
     \begin{equation}
-        S_{l,j} = \min \left\{ t \mid t \ge \max(A_{l,j}, C_{l,k}) \land \forall \tau \in [t - x_r, t + p_{l,j} + x_r], W_{j, r_{l,j}, \tau} = 1 \right\}
+    \label{eq:start_time_calc}
+        S_{l,j} = \min \left\{ t \mid t \ge \max(A_{l,j}, C_{l,k}) \land W_{j, r_{l,j}, t} = 1 \right\}
     \end{equation}
     Persamaan di atas menggabungkan dua logika batasan utama:
     \begin{enumerate}
         \item Ketersediaan Sumber Daya dan Kedatangan ($\max(A_{l,j}, C_{l,k})$):
-        Waktu $t$ harus lebih besar dari atau sama dengan nilai maksimum antara waktu kedatangan kapal ($A_{l,j}$) dan waktu penyelesaian kapal pendahulu $k$ ($C_{l,k}$) pada dermaga yang sama. Komponen ini menerapkan logika \textit{clash avoidance} untuk mencegah tumpang tindih jadwal penggunaan fasilitas dermaga.
+        Waktu mulai $t$ harus lebih besar atau sama dengan batas bawah waktu operasional, yang dievaluasi dari nilai maksimum antara waktu kedatangan kapal ($A_{l,j}$) dan waktu penyelesaian operasi kapal pendahulu $k$ ($C_{l,k}$) pada dermaga yang sama. Komponen ini menerapkan logika \textit{clash avoidance} untuk mencegah benturan jadwal (\textit{overlap}) dalam penggunaan fasilitas pelabuhan.
 
-        \item Validasi Jendela Pasang Surut ($\forall \tau \in [t, t + p_{l,j}], W_{j, r_{l,j}, \tau} = 1$):
-        Himpunan kedua memvalidasi kelayakan akses pelabuhan. Syarat ini mengharuskan bahwa untuk setiap titik waktu $\tau$ dalam interval pelayanan $[t, t + p_{l,j}]$, variabel biner $W_{j, r_{l,j}, \tau}$ harus bernilai 1. Hal ini menjamin bahwa kapal $j$ dapat dilayani di lokasi $r_{l,j}$ selama durasi pemrosesan $p_{l,j}$ secara kontinu tanpa terputus oleh kondisi air surut yang di mana $W=0$.
+        \item Validasi Kelayakan Operasional Melalui \textit{Mask} Pasang Surut ($W_{j, r_{l,j}, t} = 1$):
+        Berbeda dengan evaluasi durasi secara mentah, algoritma mendelegasikan validasi kompleksitas pasang surut ke dalam pembacaan matriks ketersediaan biner $W_{j, r_{l,j}, t}$ yang telah dihitung pada tahap pra-pemrosesan. Syarat ini menjamin bahwa waktu mulai $t$ yang dipilih oleh jadwal hanya akan dieksekusi jika matriks bernilai 1. Hal ini mengonfirmasi secara instan bahwa seluruh jendela waktu kritis (\textit{time windows}), baik fase manuver alur yang melibatkan \textit{buffer time} maupun durasi sandar aktual yang mempertimbangkan parameter fisik seperti \textit{rampdoor}, telah divalidasi dan terjamin keamanannya dari risiko elevasi ekstrem.
     \end{enumerate}
 
-    Dengan demikian, $S_{l,j}$ adalah titik waktu paling awal di mana kapal sudah tersedia, mesin/dermaga telah bebas dari kapal sebelumnya, dan kondisi pasang surut memungkinkan operasi berlangsung penuh tanpa henti. Lalu, variabel $A_{l,j}$ merepresentasikan waktu kedatangan kapal yang dihitung secara rekursif berdasarkan waktu selesai operasi sebelumnya:
+    Dengan demikian, $S_{l,j}$ adalah titik waktu paling awal di mana kapal sudah tersedia di area pelabuhan, fasilitas dermaga telah dibebaskan oleh kapal pendahulu, dan kondisi pasang surut memvalidasi seluruh rangkaian manuver operasi. Setelah waktu mulai ditetapkan, waktu penyelesaian operasi (\textit{Completion Time}, $C_{l,j}$) dievaluasi secara deterministik sebagai akumulasi dari waktu mulai dan durasi sandar:
     \begin{equation}
-        A_{l,j} = C_{l-1,j} + TSail_{l-1,j}
+        C_{l,j} = S_{l,j} + p_{l,j}
     \end{equation}
-    dengan $TSail_{l-1,j}$ adalah durasi pelayaran dari pelabuhan sebelumnya. Untuk operasi pertama ($l=1$), $A_{1,j}$ disesuaikan dengan waktu kedatangan awal kapal pada sistem.
 
-    Setelah jadwal lengkap terbentuk, kualitas solusi dievaluasi menggunakan fungsi \textit{fitness} untuk meminimalkan total keterlambatan sesuai fungsi tujuan pada Persamaan (\ref{eq:tardiness}). Nilai \textit{fitness} ($f$) dihitung sebagai akumulasi penalti \textit{tardiness}:
+    Selanjutnya, variabel $A_{l,j}$ merepresentasikan waktu kedatangan kapal di pelabuhan tujuan. Nilai ini dihitung secara rekursif berdasarkan waktu selesai operasi di pelabuhan sebelumnya ($C_{l-1,j}$), ditambah dengan waktu penyangga manuver keluar dari pelabuhan sebelumnya ($B_{j, r_{l-1}}$), dan durasi pelayaran murni (\textit{Sailing Time}, $TSail_{l-1,j}$):
+    \begin{equation}
+        A_{l,j} = C_{l-1,j} + B_{j, r_{l-1}} + TSail_{l-1,j}
+    \end{equation}
+    Untuk operasi pertama pada rute pelayaran ($l=1$), nilai $A_{1,j}$ disesuaikan dengan waktu kedatangan awal kapal (inisialisasi sistem) pada pelabuhan keberangkatan pertama.
+
+    Setelah urutan operasi dikodekan menjadi jadwal yang utuh, kualitas solusi dievaluasi menggunakan fungsi \textit{fitness} untuk meminimalkan total keterlambatan jadwal operasional sesuai fungsi tujuan utama pada Persamaan (\ref{eq:tardiness}). Nilai \textit{fitness} ($f$) dihitung sebagai akumulasi penalti \textit{tardiness}:
     \begin{equation}
         f = \sum_{j=1}^{n} \sum_{l=1}^{m} \max(0, C_{l,j} - T_{l,j})
     \end{equation}
-    di mana $C_{l,j}$ adalah waktu selesai aktual yang dihasilkan algoritma, dan $T_{l,j}$ adalah batas waktu yang diperoleh dari transformasi data referensi pada~\ref{tab:transformasi_data}.
+    di mana $C_{l,j}$ adalah waktu selesai aktual yang dihasilkan oleh algoritma penugasan, dan $T_{l,j}$ adalah tenggat waktu (\textit{due date}) penyelesaian operasi yang direferensikan dari transformasi data historis PT. PELNI pada~\ref{tab:transformasi_data}.
 
     \item \textbf{Mekanisme \textit{Search Space Reduction} (SSR):} 
     Untuk menangani stagnasi pada ruang pencarian berdimensi tinggi, diterapkan strategi SSR. Dalam penelitian ini, mekanisme SSR yang diusulkan oleh~\cite{huang2024pc} dimodifikasi untuk mengakomodasi karakteristik \textit{Ranked Order Value} (ROV) yang bersifat non-linear. Mengingat ROV memetakan nilai kontinu ke dalam permutasi berdasarkan peringkat, analisis korelasi Pearson pada referensi asli menjadi bias karena adanya ketidakcocokkan topologi antara nilai posisi dan struktur jadwal. Oleh karena itu, diterapkan pendekatan \textit{Proximity-based Reduction}.

@@ -17,21 +17,21 @@ Algoritma metaheuristik diketahui mengalami penurunan kinerja pada masalah berdi
 \section{Konsep Pelayaran Liner dan Operasional Pelabuhan}
 Dalam industri maritim, spesifiknya transportasi kapal laut, terdapat dua model operasional yang secara global digunakan, yaitu pelayaran tramp (\textit{tramp shipping}) dan pelayaran liner (\textit{liner shipping}). Pelayaran tramp memiliki operasi pelayanan \textit{on-demand}, hal ini berakibat pada rute yang tidak tetap dan berubah setiap operasi pelayaran sesuai dengan permintaan yang ada. Jenis ini sering digunakan pada kapal kargo curah atau \textit{bulk cargo} yang mengangkut satu jenis komoditas dalam jumlah besar. Di sisi lain, pelayaran liner menggunakan operasi pelayanan rutin dengan jadwal tetap dan rotasi pelabuhan yang teratur. Mayoritas kapal kontainer dan penumpang menggunakan model operasional ini dikarenakan karakteristik layanan umum transportasi untuk melayani banyak pelanggan sekaligus~\cite{koritarov2025strategic, campisi2024evolution}. 
 
-Berdasarkan literatur~\cite{elmi2022uncertainties}, jumlah kapal yang dialokasikan pada rute pelayaran liner ditetapkan berdasarkan frekuensi pelayanan pelabuhan. Dalam segi operasionalnya, setiap kapal harus kembali berlayar ke pelabuhan singgah pertama keberangkatan, sehingga berakibat pada rotasi kunjungan pelabuhan (\textit{port calls}) yang terjadwal secara siklik tertutup (\ref{fig:pelayaranliner}). Dengan mekanisme tersebut, dapat diformulasi setiap kunjungan pelabuhan sebagai \textit{legs} dengan $l$ adalah kunjungan pelabuhan terkini, dan $l+1$ untuk kunjungan pelabuhan berikutnya dengan $l\in1,2,\dots,m$~\cite{fernandez2025speed}. Untuk keperluan pemodelan JSSP, setiap unit siklus pelayaran \textit{voyage} didefinisikan sebagai pekerjaan yang dinotasikan sebagai $j$. 
+Berdasarkan literatur~\cite{elmi2022uncertainties}, jumlah kapal yang dialokasikan pada rute pelayaran liner ditetapkan berdasarkan frekuensi pelayanan pelabuhan. Dalam segi operasionalnya, setiap kapal harus kembali berlayar ke pelabuhan singgah pertama keberangkatan, sehingga berakibat pada rotasi kunjungan pelabuhan (\textit{port calls}) yang terjadwal secara siklik tertutup (\ref{fig:pelayaranliner}). Untuk memetakan realitas operasional ini ke dalam kerangka pemodelan \textit{Job Shop Scheduling Problem} (JSSP), penelitian ini mengadopsi struktur notasi dari~\cite{fernandez2025speed}. Dalam konteks adaptasi ini, setiap unit siklus pelayaran (\textit{voyage}) didefinisikan sebagai pekerjaan ($j$), dan setiap urutan kunjungan pelabuhan diformulasikan sebagai tahap operasi ($l$), dengan $l$ adalah kunjungan terkini dan $l+1$ adalah kunjungan berikutnya ($l \in 1, 2, \dots, m$).
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth]{foto/linershipping.png}
+    \includegraphics[width=0.8\textwidth]{foto/linershipping.png}
     \caption{Rotasi pelabuhan pada model operasi pelayaran liner}
     \label{fig:pelayaranliner}
 \end{figure}
 
-Operasional pada pelabuhan juga memiliki dampak signifikan terhadap proses pelayaran kapal. Salah satu permasalahan umum yang sering dihadapkan adalah kemacetan pada pelabuhan (\textit{port congestion}). Proses bongkar muat barang maupun transit penumpang pada kapal memakan waktu yang lama, sehingga kapal lain yang dijadwalkan untuk sandar pada waktu yang bersamaan harus berlabuh jangkar sampai kapal yang sebelumnya selesai dilayani di pelabuhan. Permasalahan ini dapat dimodelkan secara matematis dengan persamaan (\ref{eq:servicetime}):
+Operasional pada pelabuhan juga memiliki dampak signifikan terhadap proses pelayaran kapal. Salah satu permasalahan umum yang sering dihadapkan adalah kemacetan pada pelabuhan (\textit{port congestion}). Keterbatasan fasilitas dermaga dalam menangani proses pelayanan kapal memakan waktu yang signifikan, sehingga kapal lain yang dijadwalkan untuk sandar pada waktu yang bersamaan terpaksa harus berlabuh jangkar dan mengantre sampai fasilitas dermaga tersebut dibebaskan oleh kapal~\cite{qu2024liner}. Mekanisme antrean fisik di pelabuhan ini memiliki ekuivalensi matematis dengan operasi \textit{non-preemptive} pada penjadwalan mesin. Dengan mengadaptasi formulasi evaluasi waktu penyelesaian dari \cite{fernandez2025speed}, permasalahan ini dapat dimodelkan secara matematis dengan persamaan (\ref{eq:servicetime}):
 \begin{equation}
-    C_{l,j} = S_{l,j} + \tau_{l,j} 
+    C_{l,j} = S_{l,j} + p_{l,j}
     \label{eq:servicetime}
 \end{equation}
-di mana waktu keberangkatan pekerjaan $j$ ($C_{l,j}$) merupakan fungsi dari waktu mulai kapal sandar $S_{l,j}$ ditambah durasi waktu pelayanan dermaga $\tau_{l,j}$~\cite{pang2011ship}.
+di mana waktu keberangkatan pekerjaan $j$ ($C_{l,j}$) merupakan fungsi dari waktu mulai kapal sandar $S_{l,j}$ ditambah durasi waktu pelayanan dermaga.
 
 \section{Permasalahan Penjadwalan dalam Sistem Pelayaran Kapal}
 Kemacetan pada pelabuhan akibat permintaan sandar yang melebihi kapasitas layanan merupakan kendala operasional yang krusial. Dalam sistem pelayaran, ketika dua atau lebih kapal dijadwalkan menggunakan dermaga yang sama secara bersamaan, sistem harus memiliki mekanisme \textit{clash avoidance}untuk mencegah tumpang tindih penggunaan fasilitas~\cite{pang2011ship}. Dalam kerangka model \textit{Job Shop Scheduling Problem} (JSSP), mekanisme penghindaran konflik ini diselesaikan melalui logika konstruksi jadwal semi-aktif. Mengadaptasi formulasi evaluasi waktu penyelesaian dari \cite{fernandez2025speed}, penentuan waktu mulai eksekusi sebuah operasi sangat bergantung pada kesiapan pekerjaan dan ketersediaan mesin. Untuk konteks pelayaran liner kapal penumpang ini, formulasi tersebut diadaptasi menjadi penentuan waktu sandar aktual ($S_{l,j}$) sebagai berikut:
@@ -41,18 +41,18 @@ Kemacetan pada pelabuhan akibat permintaan sandar yang melebihi kapasitas layana
 \end{equation}
 persamaan adaptasi ini menegaskan bahwa kapal $j$ pada urutan kunjungan ke-$l$ hanya dapat mulai dilayani berdasarkan nilai maksimum antara dua kondisi: waktu kedatangan kapal itu sendiri di perairan pelabuhan ($A_{l,j}$), atau waktu selesainya kapal pendahulu $k$ yang sedang menggunakan dermaga tersebut ($C_{l,k}$).
 
-Akibat dari keterlambatan ini tidak hanya berdampak pada pelabuhan yang sedang dituju, namun juga terpropagasi terhadap pelabuhan yang dikunjungi dalam satu rotasi~\cite{chang2025port}. Permasalahan ini juga telah dibuktikan kebenarannya secara formal oleh~\cite{talley2016port}. Mengutip formulasi permasalahan dari~\cite{pang2011ship}, pada persamaan (\ref{eq:delaytime}): 
+Akibat dari keterlambatan ini tidak hanya berdampak pada pelabuhan yang sedang dituju, namun juga terpropagasi terhadap pelabuhan yang dikunjungi dalam satu rotasi~\cite{chang2025port}. Permasalahan ini juga telah dibuktikan kebenarannya secara formal oleh~\cite{talley2016port}. Berdasarkan formulasi kendala perjalanan dari \cite{pang2011ship} yang ditranslasikan ke dalam notasi operasional model ini, propagasi waktu tersebut didefinisikan pada persamaan berikut:
 \begin{equation}
     C_{l,j} + TSail_{l,j} \le A_{l+1,j}
     \label{eq:delaytime}
 \end{equation}
-dengan asumsi bahwa waktu tempuh pelayaran ($TSail_{l,j}$) untuk pekerjaan $j$ bersifat konstan, persamaan ini mengimplikasikan bahwa setiap kemunduran pada waktu keberangkatan ($C_{l,j}$) akibat antrean akan secara langsung menyebabkan keterlambatan pada waktu kedatangan di perairan pelabuhan berikutnya ($A_{l+1,j}$).
+dengan mengasumsikan waktu tempuh pelayaran ($TSail_{l,j}$) untuk pekerjaan $j$ bersifat konstan, persamaan ini mengimplikasikan bahwa setiap kemunduran pada waktu keberangkatan ($C_{l,j}$) akibat antrean akan secara langsung menyebabkan keterlambatan pada waktu kedatangan di perairan pelabuhan berikutnya ($A_{l+1,j}$).
 
 \section{Job Shop Scheduling Problem (JSSP)}
 Dari permasalahan dalam penjadwalan pelayaran liner yang telah dibahas sebelumnya, fungsi tujuan dari model \textit{Job Shop Scheduling Problem} (JSSP) pada penelitian ini adalah untuk minimasi total waktu keterlambatan atau \textit{tardiness}. JSSP yang digunakan merupakan varian klasik yang mendefinisikan himpunan pekerjaan $J$ ($j=1,2,\dots,n$) dan himpunan mesin $M$. Setiap pekerjaan $j$ terdiri dari serangkaian operasi yang harus diproses secara berurutan. Didefinisikan $O_{l,j}$ sebagai operasi urutan ke-$l$ ($l=1,2,\dots,m$) dari pekerjaan $j$. Operasi tersebut membutuhkan waktu pemrosesan $p_{l,j}$ dan harus dikerjakan pada mesin yang ditentukan secara spesifik, yaitu $r_{l,j}$ ($r_{l,j} \in M$)~\cite{fernandez2025speed}. Ilustrasi mengenai pengalokasian pekerjaan pada mesin dalam kerangka JSSP disajikan pada \ref{fig:jssp_gantt}.
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth]{foto/JSSP.png}
+    \includegraphics[width=0.8\textwidth]{foto/JSSP.png}
     \caption{Representasi Visual Solusi JSSP menggunakan Gantt Chart}
     \label{fig:jssp_gantt}
 \end{figure}
@@ -83,7 +83,7 @@ yang dapat dituliskan secara formal sebagai himpunan operasi $O_{l,j}$ dengan pe
 \end{enumerate}
 Dalam representasi ini, konflik penjadwalan teridentifikasi ketika operasi $O_{2,1}$ (pekerjaan $j=1$ di mesin 2) dan operasi $O_{1,2}$ (pekerjaan $j=2$ di mesin 2) membutuhkan mesin $r=2$ pada interval waktu yang beririsan.
 
-Menurut penelitian oleh~\cite{fernandez2025speed}, dalam menemukan solusi yang \textit{feasible} pada JSSP, waktu penyelesaian dari setiap operasi ke-$l$ pada pekerjaan $j$ pada mesin yang ditentukan ($R_{lj}$) dapat didefinisikan sebagai $C_{R_{lj}, \gamma}$ dengan formulasi sebagai berikut:
+Menurut penelitian oleh~\cite{fernandez2025speed}, dalam menemukan solusi yang \textit{feasible} pada JSSP, waktu penyelesaian dari setiap operasi ke-$l$ pada pekerjaan $j$ pada mesin yang ditentukan ($R_{lj}$) dievaluasi menggunakan mekanisme jadwal semi-aktif. Jika didefinisikan $\gamma$ sebagai urutan posisi pekerjaan $j$ dalam antrean pada mesin tersebut, maka waktu penyelesaiannya ($C_{R_{lj}, \gamma}$) diformulasikan sebagai:
 \begin{equation}
 \begin{split}
     C_{R_{lj}, \gamma} = \max \left( C_{R_{l-1,j}, \gamma'}, C_{R_{lj}, \gamma-1} \right) + p_{R_{lj},j} \\
@@ -93,18 +93,18 @@ Menurut penelitian oleh~\cite{fernandez2025speed}, dalam menemukan solusi yang \
 \end{equation}
 di mana $C_{R_{l-1,j}, \gamma'}$ adalah waktu penyelesaian operasi sebelumnya dari pekerjaan yang sama, dan $C_{R_{lj}, \gamma-1}$ adalah waktu penyelesaian dari pekerjaan lain yang mendahului di mesin yang sama. Fungsi $\max$ merepresentasikan mekanisme antrean di mana operasi baru dapat dimulai hanya jika operasi sebelumnya selesai dan mesin telah kosong.
 
-Nilai waktu penyelesaian dari $C_{R_{l,j}, \gamma}$ ini digunakan sebagai \textit{input} yang akan dimasukkan untuk mengevaluasi keterlambatan dari suatu operasi, dengan mengadopsi formulasi dari~\cite{lamorgese2019noncompact} besaran keterlambatan (\textit{delay}) untuk suatu operasi dihitung menggunakan variabel deviasi $\delta_u^i$ sebagai berikut:
+Nilai waktu penyelesaian ($C_{l,j}$) yang dihasilkan dari operasi ini selanjutnya digunakan untuk mengevaluasi kinerja jadwal. Mengadopsi konsep pengukuran keterlambatan dari~\cite{lamorgese2019noncompact}, setiap kemunduran dari target waktu dievaluasi sebagai \textit{tardiness}. Dengan menyesuaikan formulasi tersebut ke dalam notasi operasional model ini, besaran keterlambatan ($\delta_{l,j}$) dihitung sebagai:
 \begin{equation}
-    \delta_u^i = \max(0, t_u - T_u^i)
+    \delta_{l,j} = \max(0, C_{l,j} - T_{l,j})
     \label{eq:tardiness}
 \end{equation}
-di mana $t_u$ merepresentasikan waktu aktual (yang bersesuaian dengan $C_{R_{l,j}, \gamma}$) dan $T_u^i$ adalah waktu target atau jadwal yang ditetapkan. Persamaan ini menjelaskan bahwa keterlambatan bernilai positif hanya jika waktu aktual melebihi waktu target, sedangkan jika pekerjaan selesai lebih awal atau tepat waktu, nilainya adalah nol.
+di mana $C_{l,j}$ merepresentasikan waktu penyelesaian aktual dan $T_{l,j}$ adalah batas waktu target (\textit{due date}) keberangkatan yang ditetapkan. Persamaan ini memastikan bahwa nilai keterlambatan bernilai positif hanya jika kapal selesai dilayani melewati batas waktu targetnya.
 
-Lalu diformulasikan fungsi tujuan yang diadaptasi dari penelitian oleh~\cite{lamorgese2019noncompact} untuk meminimalkan total waktu keterlambatan dari persamaan (\ref{eq:tardiness}) sebagai:
+Berdasarkan evaluasi individual tiap operasi tersebut, fungsi tujuan dari model optimasi JSSP pelayaran ini diformulasikan. Mengacu pada objektif standar minimasi total keterlambatan (\textit{total tardiness}) dalam teori penjadwalan~\cite{pinedo2016scheduling,lamorgese2019noncompact}, fungsi tujuan pada penelitian ini ditranslasikan secara spesifik ke dalam notasi operasional matriks armada sebagai:
 \begin{equation}
-    \min \sum_{u \in \bar{V}} \bar{k}_u \bar{t}_u
+    \min \sum_{j=1}^{n} \sum_{l=1}^{m} \delta_{l,j}
 \end{equation}
-dengan $\bar{k}_u$ merupakan bobot keterlambatan yang telah ditentukan, $\bar{t}_u$ merupakan variabel keputusan kontinu yang merepresentasikan komponen waktu dari operasi $u$, termasuk waktu mulai dan durasi keterlambatan, serta $\bar{V}$ didefinisikan sebagai himpunan seluruh indeks operasi atau node dalam graf penjadwalan yang mencakup seluruh pekerjaan $j$.
+di mana $n$ merupakan total keseluruhan pekerjaan (armada kapal yang dievaluasi), $m$ adalah total urutan operasi (kunjungan pelabuhan) yang harus dilalui oleh setiap kapal, dan $\delta_{l,j}$ merepresentasikan besaran nilai keterlambatan aktual yang dialami oleh kapal $j$ pada operasi kunjungan ke-$l$.
 
 \section{Crocodile Ambush Optimization Algorithm (CAOA)}
 Penelitian oleh~\cite{xu2025crocodile} mengusulkan \textit{Crocodile Ambush Optimization Algorithm} (CAOA), yang merupakan algoritma metaheuristik dalam klasifikasi \textit{swarm intelligence} yang terinspirasi dari perilaku buaya yang efisien energi dalam berburu di alam liar. Faktor pembeda dari algoritma CAOA dengan algoritma \textit{bio inspired} lainnya adalah dari dua perilaku dalam memangsa: \textit{energy-saving waiting} dan \textit{fierce ambushing}. Pada fase \textit{energy saving waiting}, buaya menunggu di satu titik untuk menghemat energi, lalu pada fase \textit{fierce ambushing}, buaya melakukan penyergapan secara eksplosif saat mangsa mendekat atau dalam kondisi yang menguntungkan.
