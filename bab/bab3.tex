@@ -237,7 +237,7 @@ Pada tahapan ini, model matematis JSSP dan data yang telah diproses diintegrasik
         C_{l,j} = S_{l,j} + p_{l,j}
     \end{equation}
 
-    Selanjutnya, variabel $A_{l,j}$ merepresentasikan waktu kedatangan kapal di pelabuhan tujuan. Nilai ini dihitung secara rekursif berdasarkan waktu selesai operasi di pelabuhan sebelumnya ($C_{l-1,j}$), ditambah dengan waktu penyangga manuver keluar dari pelabuhan sebelumnya ($B_{j, r_{l-1}}$), dan durasi pelayaran murni (\textit{Sailing Time}, $TSail_{l-1,j}$):
+    Selanjutnya, variabel $A_{l,j}$ merepresentasikan waktu kedatangan kapal di pelabuhan tujuan. Nilai ini dihitung secara rekursif berdasarkan waktu selesai operasi di pelabuhan sebelumnya ($C_{l-1,j}$), ditambah dengan waktu penyangga manuver keluar dari pelabuhan sebelumnya ($B_{j, r_{l-1}}$), dan durasi pelayaran($TSail_{l-1,j}$):
     \begin{equation}
         A_{l,j} = C_{l-1,j} + B_{j, r_{l-1}} + TSail_{l-1,j}
     \end{equation}
