@@ -112,6 +112,20 @@
 % \hyphenpenalty=10000
 % \hbadness=1000
 
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% User defined packages %
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\usepackage{array}
+\usepackage{tikz} 
+\usetikzlibrary{arrows,positioning,shapes}
+\usepackage{amsmath}
+\usepackage[linesnumbered,ruled,vlined]{algorithm2e}
+\usepackage{float}
+\usepackage{colortbl}
+
 \begin{document}
 
 % input data
@@ -186,109 +200,62 @@ bermanfaat bagi semua pihak yang membacanya.
 %\DaftarTabel
 
 \DaftarSimbol
-\begin{flushleft}
-\begin{tabular}{lrl}
+\noindent
+\begin{tabularx}{\textwidth}{@{}
+>{\raggedright\arraybackslash}p{2.5cm} % Kolom simbol
+>{\raggedright\arraybackslash}p{0.5cm} % Kolom titik dua
+>{\raggedright\arraybackslash}X        % Kolom definisi (auto wrap)
+@{}}
 
-$\oplus$ &:& Operasi \textit{max} dalam aljabar max-plus
-\end{tabular}
-\end{flushleft}
+$J$ & : & Himpunan seluruh pekerjaan (\textit{jobs}) atau siklus \textit{voyage}. \\
+
+$M$ & : & Himpunan seluruh mesin (\textit{machines}) atau pelabuhan. \\
+
+$j$ & : & Indeks pekerjaan (\textit{job}) yang merepresentasikan \textit{voyage}, dengan $j \in J$. \\
+
+$r_{l,j}$ & : & Indeks mesin (\textit{machine}) atau pelabuhan pada urutan operasi ke-$l$ dari pekerjaan $j$. \\
+
+$l$ & : & Indeks urutan operasi (\textit{legs}) atau kunjungan dalam suatu pekerjaan. \\
+
+$t$ & : & Horizon waktu dalam bilangan riil (satuan jam). \\
+
+$p_{l,j}$ & : & Waktu proses (\textit{processing time}) atau durasi pelayanan dermaga untuk operasi ke-$l$ pekerjaan $j$. \\
+
+$\mathit{TSail}_{l,j}$ & : & Waktu transportasi (\textit{transport time}) atau durasi pelayaran dari operasi $l$ ke $l+1$. \\
+
+$A_{l,j}$ & : & Waktu kedatangan (\textit{Arrival Time}) atau ETA rencana pada pelabuhan operasi ke-$l$. \\
+
+$S_{l,j}$ & : & Waktu mulai (\textit{Start Time}) atau waktu sandar aktual. \\
+
+$C_{l,j}$ & : & Waktu penyelesaian (\textit{Completion Time}) atau waktu keberangkatan (ETD) aktual. \\
+
+$T_{l,j}$ & : & Batas waktu (\textit{Due Date}) atau target ETD rencana (digunakan untuk menghitung keterlambatan). \\
+
+$\delta_{l,j}$ & : & Nilai deviasi keterlambatan (\textit{tardiness}) dari operasi ke-$l$ pekerjaan $j$. \\
+
+$\mathcal{V}_{type}$ & : & Himpunan kategori kapal berdasarkan kapasitas (Tipe 2000, 1000, 500). \\
+
+$W_{j,r,t}$ & : & Variabel biner ketersediaan akses pelabuhan $r$ bagi kapal $j$ pada waktu $t$ (1 jika pasang/aman, 0 jika surut). \\
+
+\end{tabularx}
+
 %%%%%%%%%%%%%%%%%%%%%%%%  Daftar  %%%%%%%%%%%%%%%5%%%%%%%%%%
 
 \BagianInti
 
-%%%%%%%%%%%%%%%%%%%%%%%%  Bab I  %%%%%%%%%%%%%%%5%%%%%%%%%%
-
-\chapter{PENDAHULUAN}
-\indent ...
-\section{Latar Belakang}
-\indent 
-\\
-\indent 
-\\
-
-\section{Rumusan Masalah}
-Berdasarkan latar belakang yang telah dibahas sebelumnya, didapat rumusan masalah pada topik ini adalah sebagai berikut.
-\begin{enumerate} % Enumerate digunakan untuk membuat list angka
-    \item 
-    \item 
-\end{enumerate}
-
-\section{Batasan Masalah}
-
-
-\section{Tujuan}
-
-\section{Manfaat}
-
-%%%%%%%%%%%%%%%%%%%%%%%%  Bab I  %%%%%%%%%%%%%%%5%%%%%%%%%%
-
-%%%%%%%%%%%%%%%%%%%%%%%%  Bab II  %%%%%%%%%%%%%%%5%%%%%%%%%%
+\include{bab/bab1}
 
 \pagebreak
-\chapter{TINJAUAN PUSTAKA}
-
-\section{Penelitian Terdahulu}
-
-
-\section{A}
-\indent 
-
-\subsection{S}
-
-%%%%%%%%%%%%%%%%%%%%%%%%  Bab II  %%%%%%%%%%%%%%%5%%%%%%%%%%
-
-%%%%%%%%%%%%%%%%%%%%%%%%  Bab III  %%%%%%%%%%%%%%%5%%%%%%%%%%
+\include{bab/bab2}
 
 \pagebreak
-\chapter{METODOLOGI}
-Pada Bab ini dijelaskan secara umum mengenai urutan pelaksanaan Tugas Akhir dengan langkah-langkah yang dilakukan ditunjukkan pada diagram alir \ref{diagramalir}.
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=6cm]{foto/BlockDiagram.png}
-	\caption{Diagram Alir Metodologi.}
-	\label{diagramalir}
-\end{figure}
-\section{Studi Literatur}
-...
-
-\section{}
-...
-
-
-\section{}
-...
-
-\section{}
-...
-
-\section{Penulisan Tugas Akhir}
-...
-
-%%%%%%%%%%%%%%%%%%%%%%%%  Bab III  %%%%%%%%%%%%%%%5%%%%%%%%%%
-
-%%%%%%%%%%%%%%%%%%%%%%%%  Bab IV  %%%%%%%%%%%%%%%5%%%%%%%%%%
+\include{bab/bab3}
 
 \pagebreak
-\chapter{HASIL DAN PEMBAHASAN}
-
-\section{...}
-
-\section{...} 
-
-\section{...}
-
-%%%%%%%%%%%%%%%%%%%%%%%%  Bab IV  %%%%%%%%%%%%%%%5%%%%%%%%%%
-
-%%%%%%%%%%%%%%%%%%%%%%%%  Bab V  %%%%%%%%%%%%%%%5%%%%%%%%%%
+\include{bab/bab4}
 
 \pagebreak
-\chapter{KESIMPULAN DAN SARAN}
-
-\section{Kesimpulan}
-
-\section{Saran}
-
-%%%%%%%%%%%%%%%%%%%%%%%%  Bab V  %%%%%%%%%%%%%%%5%%%%%%%%%%
+\include{bab/bab5}
 
 %%%%%%%%%%%%%%%%%%%%%%%%  Dapus  %%%%%%%%%%%%%%%5%%%%%%%%%%
 

@@ -222,7 +222,7 @@
     \vspace{10mm}
     \setstretch{1.5}\noindent
     \textsf{
-    {\fontsize{14}{2}\selectfont{\textbf{TUGAS AKHIR~ - ~KM184801}}}\\
+    {\fontsize{14}{2}\selectfont{\textbf{TUGAS AKHIR~ - ~SM234801}}}\\
     \vspace{2cm}
     {\fontsize{18}{2}\selectfont{\textbf{\MakeUppercase{\@judul}}}}\\
     \vspace{3cm}
@@ -238,7 +238,7 @@
             {\fontsize{14}{2}\selectfont{\textbf{\@pbbdua}}}\\
             NIP \@NIPpbbdua\\
         }
-    \vspace{1.5cm}
+    \vspace{1.0cm}
     \textbf{Program Studi Sarjana}\\
     Departemen~\@jur\\
     Fakultas~\@fak\\
@@ -277,7 +277,7 @@
             {\fontsize{14}{2}\selectfont{\textbf{\@pbbdua}}}\\
             NIP \@NIPpbbdua\\
         }
-    \vspace{1.5cm}
+    \vspace{1.0cm}
     \textbf{Program Sarjana}\\
     Departemen~\@jur\\
     Fakultas~\@fak\\
@@ -298,7 +298,7 @@
     {\color{blue}\makebox[\textwidth]{\rule{200cm}{10mm}}}\\
     \vspace{10mm}\setstretch{1.5}\noindent
     \textsf{
-    {\fontsize{14}{2}\selectfont{\textbf{FINAL PROJECT~ - ~KM184801}}}\\
+    {\fontsize{14}{2}\selectfont{\textbf{FINAL PROJECT~ - ~SM234801}}}\\
     \vspace{2cm}
     {\fontsize{18}{2}\selectfont{\textbf{\MakeUppercase{\@juduleng}}}}\\
     \vspace{2cm}
@@ -314,7 +314,7 @@
             {\fontsize{14}{2}\selectfont{\textbf{\@pbbdua}}}\\
             NIP \@NIPpbbdua\\
         }
-    \vspace{1.5cm}
+    \vspace{1.0cm}
     \textbf{Bachelor Program}\\
     Departement of~\@dept\\
     Faculty of~\@fac\\
