@@ -157,19 +157,19 @@
 \KataPengantar
 Dengan memanjatkan puji syukur kehadirat Allah SWT atas rahmat, taufik, dan hidayah-nya sehingga penulis dapat menyelesaikan tugas akhir dengan judul:
 \begin{center}
-"IDENTIFIKASI \textit{TRANSIENT} DAN \textit{CYCLICITY LATIN SQUARE} DALAM ALJABAR MAX-PLUS"
+"APLIKASI ALGORITMA CAOA-SSR UNTUK OPTIMASI \textit{JOB SHOP SCHEDULING PROBLEM} PADA JARINGAN LINER KAPAL PENUMPANG PT. PELNI (PERSERO)"
 \end{center}
 sebagai salah satu persyaratan akademis dalam menyelesaikan
 Program Sarjana Departemen Matematika, Fakultas Sains dan Analitika Data, Institut Teknologi Sepuluh Nopember Surabaya. Penulis menyadari tugas Akhir ini dapat diselesaikan dengan baik dukungan, bantuan, dan nasihat dari berbagai pihak. Pada kesempatan ini, penulis ingin mengucapkan
 terima kasih dan penghargaan kepada:
 \begin{enumerate}
-\item Bapak Prof. Subchan, Ph.D selaku Kepala Departemen Matematika Institut Teknologi Sepuluh Nopember yang telah memberi arahan semasa berkuliah.
+\item Bapak Dr. Didik Khusnul Arif, S.Si, M.Si, selaku Kepala Departemen Matematika Institut Teknologi Sepuluh Nopember yang telah memberi arahan semasa berkuliah.
 
-\item Bapak Muhammad Syifa'ul Mufid, S.Si., M.Si., D.Phil. selaku dosen pembimbing yang telah membantu dan memberikan arahan, serta motivasi kepada penulis.
+\item Bapak Dr. Imam Mukhlash, S.Si, MT., selaku dosen pembimbing yang telah membantu dan memberikan arahan, serta motivasi kepada penulis.
 
-\item Bapak Prof. Dr. Chairul Imron, MI.Komp., selaku dosen wali yang telah memberikan arahan kepada penulis selama masa perkuliahan.
+\item Bapak Dr. Budi Setiyono, S.Si, MT., selaku dosen wali yang telah memberikan arahan kepada penulis selama masa perkuliahan.
 
-\item Bapak Drs. Iis Herisman, M.Si, Dr. Mahmud Yunus, M.Si, dan Ibu Dr. Dra. Rinurwati, M.Si, selaku Dosen Penguji yang telah memberikan kritik dan sarannya untuk perbaikan Laporan Tugas Akhir ini.
+\item Bapak Drs. Nurul Hidayat, M.Kom, Dr. Dieky Adzkiya, S.Si, M.Si, dan Muhammad Luthfi Shahab, S.Si., M.Si., Ph.D., selaku Dosen Penguji yang telah memberikan kritik dan sarannya untuk perbaikan Laporan Tugas Akhir ini.
 
 \item Bapak/Ibu dosen pengajar, yang telah memberikan ilmu dan pengalaman yang bermanfaat, serta seluruh Karyawan, Tendik dan keluarga besar Departemen Matematika Institut Teknologi Sepuluh Nopember atas dukungan dan bantuannya.
 
@@ -184,8 +184,8 @@ bermanfaat bagi semua pihak yang membacanya.
 
 \begin{flushright}
 \begin{tabular}{r}
-	 Surabaya, 17 Juli 2023\vspace{1cm}\\\\
-	Nur Millatul Af Idah
+	 Surabaya, 20 Juni 2026\vspace{1cm}\\\\
+	Fikri Ramadhan
 \end{tabular}
 \end{flushright}
 
@@ -201,43 +201,52 @@ bermanfaat bagi semua pihak yang membacanya.
 
 \DaftarSimbol
 \noindent
-\begin{tabularx}{\textwidth}{@{}
+\begin{longtable}{@{}
 >{\raggedright\arraybackslash}p{2.5cm} % Kolom simbol
 >{\raggedright\arraybackslash}p{0.5cm} % Kolom titik dua
->{\raggedright\arraybackslash}X        % Kolom definisi (auto wrap)
+>{\raggedright\arraybackslash}p{\dimexpr\textwidth-3.5cm\relax} % Kolom definisi (auto wrap menyesuaikan sisa lebar halaman)
 @{}}
 
+\multicolumn{3}{@{}l}{\textbf{Parameter Model JSSP}} \\
 $J$ & : & Himpunan seluruh pekerjaan (\textit{jobs}) atau siklus \textit{voyage}. \\
-
 $M$ & : & Himpunan seluruh mesin (\textit{machines}) atau pelabuhan. \\
-
 $j$ & : & Indeks pekerjaan (\textit{job}) yang merepresentasikan \textit{voyage}, dengan $j \in J$. \\
-
 $r_{l,j}$ & : & Indeks mesin (\textit{machine}) atau pelabuhan pada urutan operasi ke-$l$ dari pekerjaan $j$. \\
-
 $l$ & : & Indeks urutan operasi (\textit{legs}) atau kunjungan dalam suatu pekerjaan. \\
-
 $t$ & : & Horizon waktu dalam bilangan riil (satuan jam). \\
-
 $p_{l,j}$ & : & Waktu proses (\textit{processing time}) atau durasi pelayanan dermaga untuk operasi ke-$l$ pekerjaan $j$. \\
-
 $\mathit{TSail}_{l,j}$ & : & Waktu transportasi (\textit{transport time}) atau durasi pelayaran dari operasi $l$ ke $l+1$. \\
-
 $A_{l,j}$ & : & Waktu kedatangan (\textit{Arrival Time}) atau ETA rencana pada pelabuhan operasi ke-$l$. \\
-
 $S_{l,j}$ & : & Waktu mulai (\textit{Start Time}) atau waktu sandar aktual. \\
-
-$C_{l,j}$ & : & Waktu penyelesaian (\textit{Completion Time}) atau waktu keberangkatan (ETD) aktual. \\
-
-$T_{l,j}$ & : & Batas waktu (\textit{Due Date}) atau target ETD rencana (digunakan untuk menghitung keterlambatan). \\
-
+$C_{l,j}$ & : & Waktu penyelesaian (\textit{Completion Time}) atau waktu keberangkatan aktual. \\
+$T_{l,j}$ & : & Batas waktu (\textit{Due Date}) atau target ETD rencana (acuan perhitungan keterlambatan). \\
 $\delta_{l,j}$ & : & Nilai deviasi keterlambatan (\textit{tardiness}) dari operasi ke-$l$ pekerjaan $j$. \\
+$\mathcal{V}_{type}$ & : & Himpunan kategori kapal berdasarkan kapasitas muat. \\
+\\
+\multicolumn{3}{@{}l}{\textbf{Parameter Kendala Pasang Surut}} \\
+$E_{j,r}^{\min}$ & : & Syarat minimum elevasi pasang surut yang aman bagi kapal $j$ di pelabuhan $r$. \\
+$E_{j,r}^{\max}$ & : & Batas maksimum elevasi pasang surut bagi kapal $j$ di pelabuhan $r$ (terkait operasi \textit{rampdoor}). \\
+$B_{j,r}$ & : & Waktu penyangga (\textit{buffer time}) untuk manuver alur pelayaran kapal $j$ di pelabuhan $r$. \\
+$F_{j,r}$ & : & Indikator boolean (0 atau 1) kewajiban pemenuhan elevasi selama proses bongkar muat di dermaga. \\
+$\mathcal{T}_{j,r}(t)$ & : & Himpunan periode waktu pengawasan pasang surut untuk rencana sandar pada waktu $t$. \\
+$\tau$ & : & Titik waktu pengamatan spesifik di dalam himpunan periode pengawasan. \\
+$H_{r,\tau}$ & : & Elevasi aktual air pasang surut di pelabuhan $r$ pada waktu pengamatan $\tau$. \\
+$W_{j,r,t}$ & : & Variabel biner validasi ketersediaan alur pelabuhan (1 jika aman, 0 jika tidak memenuhi syarat elevasi). \\
+\\
+\multicolumn{3}{@{}l}{\textbf{Parameter Algoritma CAOA-SSR}} \\
+$X$ & : & Vektor posisi kontinu agen pencari (\textit{search agent}) dalam algoritma. \\
+$D$ & : & Dimensi ruang pencarian (total operasi keseluruhan jadwal). \\
+$\pi$ & : & Vektor indeks posisi terurut hasil mekanisme \textit{Ranked Order Value} (ROV). \\
+$f$ & : & Nilai \textit{fitness} (fungsi objektif total keterlambatan jadwal). \\
+$Max_{iter}$ & : & Batas iterasi maksimum algoritma. \\
+$IT$ & : & Interval jadwal pengecekan kondisi stagnasi konvergensi. \\
+$FI$ & : & Indikator persentase perbaikan nilai \textit{fitness}. \\
+$DTh$ & : & Ambang batas minimun perbaikan (\textit{threshold}) untuk memicu mekanisme reduksi ruang (SSR). \\
+$RI_j$ & : & Rentang interval reduksi pencarian untuk dimensi ke-$j$. \\
+$\delta_{\min}$ & : & Ambang batas keamanan (\textit{safety clamp}) penyusutan interval dimensi. \\
+$up_j, low_j$ & : & Batas atas (\textit{upper bound}) dan batas bawah (\textit{lower bound}) dinamis pada ruang pencarian kontinu. \\
 
-$\mathcal{V}_{type}$ & : & Himpunan kategori kapal berdasarkan kapasitas (Tipe 2000, 1000, 500). \\
-
-$W_{j,r,t}$ & : & Variabel biner ketersediaan akses pelabuhan $r$ bagi kapal $j$ pada waktu $t$ (1 jika pasang/aman, 0 jika surut). \\
-
-\end{tabularx}
+\end{longtable}
 
 %%%%%%%%%%%%%%%%%%%%%%%%  Daftar  %%%%%%%%%%%%%%%5%%%%%%%%%%
 
