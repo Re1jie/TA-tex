@@ -261,7 +261,7 @@
     {\color{blue}\makebox[\textwidth]{\rule{200cm}{10mm}}}\\
     \vspace{10mm}\setstretch{1.5}\noindent
     \textsf{
-    {\fontsize{14}{2}\selectfont{\textbf{TUGAS AKHIR~ - ~KM184801}}}\\
+    {\fontsize{14}{2}\selectfont{\textbf{TUGAS AKHIR~ - ~SM234801}}}\\
     \vspace{2cm}
     {\fontsize{18}{2}\selectfont{\textbf{\MakeUppercase{\@judul}}}}\\
     \vspace{2cm}
