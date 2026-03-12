@@ -1,0 +1,14 @@
+# Latex build files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.lot
+*.toc
+
+# Ignore output files
+Format Buku TA.pdf
