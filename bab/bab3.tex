@@ -87,18 +87,6 @@ Jaringan pelayaran yang dimodelkan menghubungkan total 72 pelabuhan yang menjadi
 \end{longtable}
 
 \subsection{Pra-pemrosesan Data}
-Tahap \textit{preprocessing} data dilakukan dengan tujuan untuk menghilangkan komponen \textit{noise} yang menyebabkan nilai keterlambatan menjadi tidak representatif, khususnya waktu \textit{docking} kapal yang menghasilkan jam labuh $(p_{l,j})$ yang ekstrem. Berdasarkan wawancara terkait minimal dan maksimal jam sandar setiap tipe kapal, diperoleh formulasi matematis yang direpresentasikan sebagai:
-\begin{equation}
-\label{eq:data_cleansing}
-    p_{l,j} = 
-        \begin{cases} 
-        8, & \text{jika } l=1 \text{ untuk } j \in \mathcal{V}_{2000} \\
-        7, & \text{jika } l=1 \text{ untuk } j \in \mathcal{V}_{1000} \\
-        \min\left(p_{l,j}^{raw}, 48\right), & \text{lainnya}
-        \end{cases}
-\end{equation}
-di mana $\mathcal{V}_{type}$ merupakan himpunan kapal berdasarkan kategori kapasitas, $p_{l,j}^{raw}$ merupakan data durasi sandar mentah dari jadwal eksisting, dan $p_{l,j}$ merupakan waktu proses yang telah divalidasi dan digunakan dalam algoritma CAOA-SSR.
-
 Selanjutnya, dilakukan pra-pemrosesan data pasang surut untuk memetakan kendala \textit{hard constraint} berupa jendela waktu pasang (\textit{tidal time windows}). Secara umum, kedalaman kolam dermaga diasumsikan memadai sehingga elevasi air dapat diabaikan saat kapal bersandar. Namun, operasi pelabuhan yang riil mensyaratkan pengecualian bagi tipe kapal tertentu, yaitu kapal penumpang yang memiliki \textit{rampdoor} di mana mewajibkan stabilitas elevasi selama proses bongkar muat.
 
 Untuk mengakomodasi karakteristik dinamis ini, diperkenalkan parameter batas bawah elevasi ($E_{j,r}^{\min}$), batas atas elevasi ($E_{j,r}^{\max}$), serta indikator boolean kewajiban pengawasan sandar ($F_{j,r} \in \{0, 1\}$). Jika $F_{j,r} = 1$, kapal $j$ di pelabuhan $r$ mewajibkan pemenuhan rentang elevasi pasang surut selama proses sandar berlangsung. Sebaliknya, jika $F_{j,r} = 0$, pengawasan elevasi hanya diberlakukan mutlak saat manuver melintasi alur pelayaran yang dipengaruhi durasi waktu penyangga ($B_{j,r}$).
@@ -123,185 +111,157 @@ data elevasi pasang surut ($H_{r,t}$) kemudian dikonversi menjadi matriks keters
         0, & \text{lainnya}
         \end{cases}
 \end{equation}
-nilai $W_{j,r,t}=1$ mengindikasikan bahwa jadwal sandar pada waktu $t$ valid karena alur pelayaran dan kondisi dermaga terjamin aman untuk dilewati dan disandari secara komprehensif sesuai spesifikasi kapal. Sebaliknya, nilai 0 menandakan larangan operasi akibat prediksi elevasi ekstrem pada rentang waktu pengawasan tersebut. Matriks biner ini selanjutnya berfungsi sebagai masker validasi kelayakan waktu mulai ($S_{l,j}$) dalam algoritma CAOA-SSR.
+nilai $W_{j,r,t}=1$ mengindikasikan bahwa jadwal sandar pada waktu $t$ valid karena alur pelayaran dan kondisi dermaga terjamin aman untuk dilewati dan disandari secara komprehensif sesuai spesifikasi kapal. Sebaliknya, nilai 0 menandakan larangan operasi akibat prediksi elevasi ekstrem pada rentang waktu pengawasan tersebut. Matriks biner ini selanjutnya berfungsi sebagai masker validasi kelayakan waktu mulai ($S_{l,j}$) dalam algoritma CAOA-SSR. Pendekatan pra-pemrosesan menjadi matriks diskrit $W_{j,r,t}$ ini merupakan translasi komputasional dari konsep batas waktu pasang surut kontinu ($TW^{start}$ dan $TW^{end}$) yang telah diuraikan pada landasan teori pada Persamaan~\ref{eq:start_time} dan Persamaan~\ref{eq:end_window}. Alih-alih memaksa algoritma metaheuristik untuk berurusan dengan persamaan konstrain kontinu yang kompleks saat \textit{decoding}, algoritma kini cukup melakukan pencarian indeks boolean ($O(1)$ \textit{lookup time}), sehingga secara drastis menekan beban komputasi evaluasi jadwal.
 
 Tahap terakhir dari pra-pemrosesan adalah dengan melakukan transformasi data jadwal pelayaran kapal agar selaras dengan formulasi \textit{Job Shop Scheduling Problem} (JSSP), sebagaimana dirangkum dalam~\ref{tab:transformasi_data}.
+
 \renewcommand{\arraystretch}{1.5}
 \small
 
 \begin{longtable}{@{}
->{\raggedright\arraybackslash}p{3.2cm}
->{\raggedright\arraybackslash}p{3.2cm}
->{\raggedright\arraybackslash}p{2.2cm}
->{\raggedright\arraybackslash}p{6.5cm}
+>{\raggedright\arraybackslash}p{4.8cm}
+>{\raggedright\arraybackslash}p{4.2cm}
+>{\raggedright\arraybackslash}p{2.9cm}
 @{}}
 
-\caption{Pemetaan Transformasi Data Riil ke Model JSSP}
+\caption{Pemetaan Terminologi Pelayaran Maritim ke dalam Model JSSP-DDA}
 \label{tab:transformasi_data} \\
 
 \toprule
-\textbf{Atribut Data Asli} &
+\textbf{Komponen Pelayaran} &
 \textbf{Komponen JSSP} &
-\textbf{Notasi} &
-\textbf{Logika Transformasi} \\
+\textbf{Notasi} \\
 \midrule
 \endfirsthead
 
 \toprule
-\textbf{Atribut Data Asli} &
+\textbf{Komponen Pelayaran} &
 \textbf{Komponen JSSP} &
-\textbf{Notasi} &
-\textbf{Logika Transformasi} \\
+\textbf{Notasi} \\
 \midrule
 \endhead
 
 \midrule
-\multicolumn{4}{r}{\textit{(lanjutan pada halaman berikutnya)}} \\
+\multicolumn{3}{r}{\textit{(lanjutan pada halaman berikutnya)}} \\
 \endfoot
 
 \bottomrule
 \endlastfoot
 
-\textit{Voyage} &
+\textit{Voyage} (Siklus Pelayaran) &
 Pekerjaan (\textit{Job}) &
-$j \in J$ &
-Setiap satu siklus perjalanan yang dilakukan oleh sebuah kapal ($v$) dipetakan menjadi satu entitas pekerjaan unik bernotasi $j$. \\
+$j \in J$ \\
 
 Pelabuhan Singgah &
 Mesin (\textit{Machine}) &
-$r_{l,j} \in M$ &
-Nama pelabuhan dipetakan ke indeks $r \in M$. Jika $r_{l,j} = k$, maka operasi tersebut diproses di pelabuhan indeks ke-$k$. \\
+$r_{l,j} \in M$ \\
 
-Waktu (Tanggal \& Jam) &
+Urutan \textit{Leg} &
+Operasi (\textit{Operation}) &
+$O_{l,j}$ \\
+
+Waktu \textit{Voyage} (Tanggal \& Jam) &
 Horizon Waktu &
-$t$ &
-Konversi ke bilangan riil dalam jam dengan menetapkan $t = 0$ sebagai waktu inisialisasi yang merepresentasikan tanggal jadwal paling awal. \\
+$t$ \\
 
-Durasi Pelayanan &
-Waktu Proses &
-$p_{l,j}$ &
-Merepresentasikan durasi okupansi dermaga berdasarkan jam labuh. \\
+ETA Pelabuhan Awal &
+Waktu Rilis Sistem (\textit{Release Date}) &
+$A_{1,j}$ \\
 
-Jam Layar (\textit{Sailing}) &
-Waktu Transportasi &
-$TSail_{l,j}$ &
-Substitusi data jam layar menjadi $TSail_{l,j}$ sebagai \textit{lag time}. Operasi $O_{l+1,j}$ tidak dapat dimulai sebelum durasi ini selesai. \\
+Waktu Kedatangan Aktual &
+Waktu Kedatangan Rekursif &
+$A_{l,j} \ (l>1)$ \\
 
-ETA (\textit{Arrival}) &
-Waktu Kedatangan (\textit{Arrival Time}) &
-$A_{l,j}$ &
-Data ETA jadwal rencana ditetapkan sebagai waktu kedatangan ($A_{l,j}$). Nilai ini berfungsi sebagai kendala batas bawah untuk waktu mulai sandar ($S_{l,j}$), di mana operasi tidak dapat dimulai sebelum kapal tiba di pelabuhan ($S_{l,j} \ge A_{l,j}$). \\
+Waktu Mulai Sandar &
+Waktu Mulai Operasi &
+$S_{l,j}$ \\
 
-ETD (\textit{Departure Time}) &
-Batas Waktu (\textit{Due Date}) &
-$T_{l,j}$ &
-Data ETD dari dokumen jadwal resmi ditetapkan sebagai target waktu ($T_{l,j}$). Nilai ini bersifat parameter tetap (konstanta) yang menjadi acuan perhitungan penalti keterlambatan. \\
+Durasi Bongkar Muat Tervalidasi &
+Waktu Proses (\textit{Processing Time}) &
+$p_{l,j}$ \\
+
+Waktu Selesai Bongkar Muat &
+Waktu Penyelesaian (\textit{Completion Time}) &
+$C_{l,j}$ \\
+
+ETD Dokumen / Batas Operasional &
+Batas Kontrak (\textit{Service Level Agreement})&
+$T_{SLA, j}$ \\
+
+Target Keberangkatan Pelanggan &
+Batas Waktu Dinamis (\textit{Due Date}) &
+$d_{l,j}$ \\
+
+Toleransi Keterlambatan Aktual &
+\textit{Slack Time} (Kelonggaran Waktu) &
+$q_j$ \\
+
+Jam Layar (\textit{Sailing Time}) &
+Waktu Transportasi (\textit{Travel Time}) &
+$TSail_{l,j}$ \\
+
+Waktu Penyangga Alur &
+\textit{Buffer Time} Manuver &
+$B_{j, r_l}$ \\
 
 \end{longtable}
 
-Berdasarkan transformasi pada~\ref{tab:transformasi_data}, seluruh data disusun ulang menjadi struktur data operasi yang memuat vektor atribut lengkap untuk setiap pekerjaan $j$. Struktur ini tidak hanya mendefinisikan pasangan urutan mesin ($R_{l,j}$) dan durasi pelayanan ($p_{l,j}$), tetapi juga mengintegrasikan parameter waktu transportasi ($TSail_{l,j}$) sebagai kendala jeda waktu antar-operasi, serta target batas waktu ($T_{l,j}$) sebagai acuan evaluasi kinerja. Himpunan data terstruktur ini kemudian berfungsi sebagai parameter input deterministik bagi algoritma CAOA untuk menginisialisasi populasi jadwal awal.
+Berdasarkan transformasi pada~\ref{tab:transformasi_data}, seluruh data riil dan historis disusun ulang menjadi struktur data operasi yang memuat vektor atribut komprehensif untuk setiap pekerjaan $j$. Struktur ini tidak hanya mendefinisikan pasangan urutan mesin ($r_{l,j}$) dan durasi pelayanan ($p_{l,j}$), tetapi juga mengintegrasikan parameter waktu transportasi ($TSail_{l,j}$) dan waktu penyangga manuver ($B_{j, r_l}$) sebagai kendala presedensi fisik antar-operasi. Secara krusial, target batas waktu (\textit{deadline}) kapal kini dipisah; ETD pelabuhan terakhir diikat sebagai kontrak maksimal operasional (\textit{Service Level Agreement} / $T_{SLA, j}$) yang bertindak sebagai \textit{hard constraint}, sementara target waktu keberangkatan bagi pelanggan (\textit{Due Date} / $d_{l,j}$) diposisikan sebagai parameter dinamis yang dikendalikan oleh variabel \textit{slack} ($q_j$). Himpunan data terstruktur ini berfungsi sebagai lingkungan input deterministik yang siap dievaluasi oleh kerangka algoritma hibrida yang diusulkan.
 
-\subsection{Konstruksi Algoritma}
-Pada tahapan ini, model matematis JSSP dan data yang telah diproses diintegrasikan ke dalam prosedur komputasi. Konstruksi algoritma dirancang melalui tiga mekanisme utama yang saling berinteraksi secara sekuensial, yaitu skema representasi solusi, mekanisme evaluasi jadwal, dan prosedur hibridasi algoritma. Kerangka kerja komputasi dan alur logika dari algoritma yang diusulkan divisualisasikan secara komprehensif pada~\ref{fig:hybridalgflowchart}. Penjelasan mengenai logika operasional dari setiap komponen dalam alur tersebut diuraikan melalui tahapan berikut:
+\subsection{Konstruksi Arsitektur \textit{Two-Phase} CAOA-SSR}
+Konstruksi algoritma dirancang untuk menjawab tantangan asimetri lanskap kebugaran antara optimasi rute diskrit dan pencarian \textit{slack} kontinu. Algoritma hibrida ini beroperasi melalui mekanisme \textit{Sequential Two-Phase Optimization}, di mana kromosom dipecah, dievaluasi dengan fungsi objektif yang berbeda, dan direduksi ruangnya secara terisolasi. Alur komputasi ini diuraikan ke dalam empat tahapan fundamental.
 
 \begin{enumerate}
-    \item \textbf{Representasi Solusi (\textit{Encoding}):}
-    Mengingat permasalahan ini merupakan varian JSSP diskrit, sedangkan algoritma CAOA bekerja pada ruang pencarian kontinu, diperlukan mekanisme pemetaan domain yang presisi. Implementasi teknik \textit{Ranked Order Value} (ROV) dalam penelitian ini mengacu pada skema \textit{Operation-based Permutation} yang telah didefinisikan pada Bab 2.
-
-    Setiap agen pencari (buaya) dalam algoritma direpresentasikan sebagai vektor posisi kontinu $X = [x_1, x_2, \dots, x_D]$ dengan dimensi $D$ sebesar total operasi seluruh pekerjaan ($D = \sum_{j \in J} m_j$). Proses encoding dilakukan dengan langkah-langkah sistematis sebagai berikut:
+    \item \textbf{Representasi Kromosom Hibrida (\textit{Encoding}):}
+    Setiap agen pencari (buaya) direpresentasikan sebagai vektor posisi kontinu $\vec{X} \in [0, 1]^D$. Untuk menangani dua domain yang berbeda (rute fisik dan parameter DDA), total dimensi ruang pencarian diperluas menjadi $D = (n \times m) + n$. Vektor ini dipartisi secara struktural:
     \begin{enumerate}
-        \item Mengurutkan elemen vektor $X$ secara menaik untuk mendapatkan vektor indeks posisi $\pi$.
-        \item Memetakan vektor $\pi$ terhadap daftar referensi pekerjaan tetap ($L_{ref}$) untuk menghasilkan urutan operasi diskrit $S$.
+        \item \textbf{Segmen 1 - Dimensi Rute ($1 \dots n \times m$):} Elemen pada segmen ini didenormalisasi menggunakan teknik \textit{Ranked Order Value} (ROV). Nilai kontinu diurutkan secara menaik untuk memetakan indeks ke dalam daftar pekerjaan tetap, menghasilkan permutasi diskrit berupa prioritas layanan kapal.
+        \item \textbf{Segmen 2 - Dimensi \textit{Slack} ($n \times m + 1 \dots D$):} Elemen sisanya sejumlah $n$ dimensi (satu untuk tiap kapal) dibiarkan sebagai nilai persentase kontinu $x_{slack, j} \in [0, 1]$. Nilai ini bertindak sebagai \textit{multiplier} untuk perhitungan \textit{due date} pada Fase 2.
     \end{enumerate}
-    Dalam urutan $S$ tersebut, kemunculan ke-$l$ dari bilangan $j$ merepresentasikan operasi ke-$l$ dari kapal $j$ ($O_{l,j}$). Pendekatan ini secara matematis menjamin bahwa setiap solusi kandidat yang dibangkitkan selalu memenuhi batasan presedensi, sehingga urutan kunjungan pelabuhan tetap terjaga valid tanpa memerlukan algoritma perbaikan tambahan.
 
-    \item \textbf{Mekanisme \textit{Decoding} dan Evaluasi \textit{Fitness}:}
-    Urutan operasi $S$ yang dihasilkan dari tahap \textit{encoding} selanjutnya ditransformasikan menjadi jadwal operasional semi-aktif. Algoritma membaca urutan $S$ dari kiri ke kanan dan menjadwalkan setiap operasi pada ketersediaan waktu paling awal yang memungkinkan. Dengan menerapkan skema jadwal operasional semi-aktif ini, satu permutasi solusi dipetakan ke tepat satu jadwal fisik yang unik, sehingga menghilangkan ambiguitas ruang pencarian waktu yang kontinu.
-    
-    Prosedur ini menghitung waktu mulai ($S_{l,j}$) untuk setiap operasi dengan mengevaluasi kondisi ketersediaan sumber daya dan kelayakan akses pelabuhan secara simultan. Persamaan matematisnya direpresentasikan sebagai:
+    \item \textbf{Fase 1: Dekoding Rute dan Evaluasi Fisik ($t \le T_{shift}$):}
+    Pada iterasi awal hingga mencapai titik transisi ($T_{shift}$), algoritma mengabaikan Segmen 2 dan berfokus murni untuk mencari jadwal fisik yang valid dari Segmen 1. Algoritma mengeksekusi \textit{clash avoidance} dan validasi pasang surut secara simultan melalui persamaan:
     \begin{equation}
     \label{eq:start_time_calc}
         S_{l,j} = \min \left\{ t \mid t \ge \max(A_{l,j}, C_{l,k}) \land W_{j, r_{l,j}, t} = 1 \right\}
     \end{equation}
-    Persamaan di atas menggabungkan dua logika batasan utama:
-    \begin{enumerate}
-        \item Ketersediaan Sumber Daya dan Kedatangan ($\max(A_{l,j}, C_{l,k})$):
-        Waktu mulai $t$ harus lebih besar atau sama dengan batas bawah waktu operasional, yang dievaluasi dari nilai maksimum antara waktu kedatangan kapal ($A_{l,j}$) dan waktu penyelesaian operasi kapal pendahulu $k$ ($C_{l,k}$) pada dermaga yang sama. Komponen ini menerapkan logika \textit{clash avoidance} untuk mencegah benturan jadwal (\textit{overlap}) dalam penggunaan fasilitas pelabuhan.
-
-        \item Validasi Kelayakan Operasional Melalui \textit{Mask} Pasang Surut ($W_{j, r_{l,j}, t} = 1$):
-        Berbeda dengan evaluasi durasi secara mentah, algoritma mendelegasikan validasi kompleksitas pasang surut ke dalam pembacaan matriks ketersediaan biner $W_{j, r_{l,j}, t}$ yang telah dihitung pada tahap pra-pemrosesan. Syarat ini menjamin bahwa waktu mulai $t$ yang dipilih oleh jadwal hanya akan dieksekusi jika matriks bernilai 1. Hal ini mengonfirmasi secara instan bahwa seluruh jendela waktu kritis (\textit{time windows}), baik fase manuver alur yang melibatkan \textit{buffer time} maupun durasi sandar aktual yang mempertimbangkan parameter fisik seperti \textit{rampdoor}, telah divalidasi dan terjamin keamanannya dari risiko elevasi ekstrem.
-    \end{enumerate}
-
-    Dengan demikian, $S_{l,j}$ adalah titik waktu paling awal di mana kapal sudah tersedia di area pelabuhan, fasilitas dermaga telah dibebaskan oleh kapal pendahulu, dan kondisi pasang surut memvalidasi seluruh rangkaian manuver operasi. Setelah waktu mulai ditetapkan, waktu penyelesaian operasi (\textit{Completion Time}, $C_{l,j}$) dievaluasi secara deterministik sebagai akumulasi dari waktu mulai dan durasi sandar:
+    Persamaan ini menjamin waktu mulai ($S_{l,j}$) adalah titik paling awal di mana kapal telah tiba, dermaga kosong dari kapal $k$, dan matriks pasang surut ($W=1$) mengonfirmasi keamanan draf. Waktu penyelesaian dan kedatangan direkursi melalui:
     \begin{equation}
         C_{l,j} = S_{l,j} + p_{l,j}
     \end{equation}
-
-    Selanjutnya, variabel $A_{l,j}$ merepresentasikan waktu kedatangan kapal di pelabuhan tujuan. Nilai ini dihitung secara rekursif berdasarkan waktu selesai operasi di pelabuhan sebelumnya ($C_{l-1,j}$), ditambah dengan waktu penyangga manuver keluar dari pelabuhan sebelumnya ($B_{j, r_{l-1}}$), dan durasi pelayaran($TSail_{l-1,j}$):
     \begin{equation}
-        A_{l,j} = C_{l-1,j} + B_{j, r_{l-1}} + TSail_{l-1,j}
+        A_{l+1,j} = C_{l,j} + B_{j, r_{l}} + TSail_{l,j}
     \end{equation}
-    Untuk operasi pertama pada rute pelayaran ($l=1$), nilai $A_{1,j}$ disesuaikan dengan waktu kedatangan awal kapal (inisialisasi sistem) pada pelabuhan keberangkatan pertama.
-
-    Setelah urutan operasi dikodekan menjadi jadwal yang utuh, kualitas solusi dievaluasi menggunakan fungsi \textit{fitness} untuk meminimalkan total keterlambatan jadwal operasional sesuai fungsi tujuan utama pada Persamaan (\ref{eq:tardiness}). Nilai \textit{fitness} ($f$) dihitung sebagai akumulasi penalti \textit{tardiness}:
+    Kualitas permutasi rute ini dievaluasi secara eksklusif menggunakan fungsi objektif fisik dengan menjatuhkan \textit{death penalty} ($M$) jika total durasi pelayaran melanggar kontrak SLA ($T_{SLA, j}$):
     \begin{equation}
-        f = \sum_{j=1}^{n} \sum_{l=1}^{m} \max(0, C_{l,j} - T_{l,j})
+        \text{Fitness}_1 = C_{max} + \sum_{j=1}^{n}\sum_{l=1}^{m} W_{l,j}^{queue} + M \cdot \sum_{j=1}^{n} \max(0, (C_{m,j} - A_{1,j}) - T_{SLA, j})
+        \label{eq:fitness1_calc}
     \end{equation}
-    di mana $C_{l,j}$ adalah waktu selesai aktual yang dihasilkan oleh algoritma penugasan, dan $T_{l,j}$ adalah tenggat waktu (\textit{due date}) penyelesaian operasi yang direferensikan dari transformasi data historis PT. PELNI pada~\ref{tab:transformasi_data}.
 
-    \item \textbf{Mekanisme \textit{Search Space Reduction} (SSR):} 
-    Untuk menangani stagnasi pada ruang pencarian berdimensi tinggi, diterapkan strategi SSR. Dalam penelitian ini, mekanisme SSR yang diusulkan oleh~\cite{huang2024pc} dimodifikasi untuk mengakomodasi karakteristik \textit{Ranked Order Value} (ROV) yang bersifat non-linear. Mengingat ROV memetakan nilai kontinu ke dalam permutasi berdasarkan peringkat, analisis korelasi Pearson pada referensi asli menjadi bias karena adanya ketidakcocokkan topologi antara nilai posisi dan struktur jadwal. Oleh karena itu, diterapkan pendekatan \textit{Proximity-based Reduction}.
+    \item \textbf{Transisi Fase dan Evaluasi DDA ($t > T_{shift}$):}
+    Tepat pada iterasi $T_{shift}$, algoritma mengaktifkan protokol isolasi elite. Posisi rute terbaik (Segmen 1) dari \textit{Global Best} dikunci secara permanen dan disalin ke seluruh agen. Energi buaya ($E_i$) direinisialisasi penuh.
     
-    Proses diawali dengan penetapan jadwal evaluasi stagnasi ($IT$) yang dimodifikasi dari Persamaan~\ref{eq:interval_check}. Mengingat dimensi permasalahan yang sangat besar, $IT$ dimodifikasi menjadi proporsional terhadap durasi evolusi, yakni sebesar 10\% dari total iterasi maksimum ($Max_{iter}$):
+    Selanjutnya, algoritma memasuki Fase 2 dengan mengeksploitasi Segmen 2 (Dimensi \textit{Slack}). Ruang \textit{slack} dinamis dihitung berdasarkan sisa waktu dari SLA:
     \begin{equation}
-        IT = \lceil Max_{iter}  \times 0.1 \rceil
-        \label{eq:interval_check_bab3}
+        q_{\max, j} = T_{SLA, j} - (C_{m,j} - A_{1,j})
     \end{equation}
-    
-    Pada setiap kelipatan iterasi $IT$, dilakukan pengecekan stagnasi menggunakan indikator tingkat perbaikan ($FI$). Jika kondisi $FI < DTh$ terpenuhi, mekanisme SSR diaktifkan untuk memfokuskan pencarian. Namun, guna mencegah fenomena \textit{interval collapse} yang dapat mematikan kemampuan eksplorasi struktur permutasi pada skema ROV, diterapkan mekanisme \textit{Safety Clamp}. Interval reduksi ($RI_j$) dihitung dengan mempertimbangkan rasio jarak posisi terbaik ($Dis_j$) namun dibatasi oleh ambang batas minimum ($\delta_{\min}$):
     \begin{equation}
-        Range_j = \max(x_{j,G}) - \min(x_{j,G})
+        q_j = x_{slack, j} \times q_{\max, j}
     \end{equation}
-    
+    Nilai $q_j$ ini diintegrasikan ke dalam metode SLK untuk menghitung \textit{due date} aktual ($d_{l,j}$) dan penalti keterlambatan ($\delta_{l,j}$). Algoritma kini bermanuver meminimalkan fungsi komposit komersial:
     \begin{equation}
-        Dis_j = \frac{\max(x_{j,G}) - x_{best, j}}{Range_j}
+        \text{Fitness}_2 = \sum_{j=1}^{n} \sum_{l=1}^{m} \delta_{l,j} + \beta \sum_{j=1}^{n} q_j + \omega \cdot C_{max}
+        \label{eq:fitness2_calc}
     \end{equation}
 
-    \begin{equation}
-        RI_j = \max \left( Range_j \times \max(Dis_j, 1 - Dis_j), \delta_{\min} \right)
-        \label{eq:safety_ssr}
-    \end{equation}
-    di mana $Dis_j$ adalah rasio posisi relatif solusi terbaik, dan nilai $\delta_{\min}$ ditetapkan secara proporsional sebesar 5\% hingga 10\% dari rentang inisialisasi awal untuk menjamin terjadinya tumpang tindih interval antar-dimensi. Hal ini krusial dalam skema ROV untuk memastikan algoritma tetap memiliki peluang melakukan pertukaran peringkat meskipun ruang pencarian telah direduksi. Selanjutnya, batas atas ($up_{j}$) dan batas bawah ($low_{j}$) diperbarui untuk memusatkan area pencarian di sekitar posisi terbaik pada dimensi ke-$j$ ($x_{best, j}$):
-    \begin{equation}
-        \begin{aligned}
-             low_{j}^{baru} &= x_{best, j} - \frac{RI_j}{2} \\
-             up_{j}^{baru} &= x_{best, j} + \frac{RI_j}{2}
-        \end{aligned}
-        \label{eq:ssr_update_method}
-    \end{equation}
-    mekanisme ini tidak sepenuhnya menjaga hubungan kedekatan antar-solusi, namun dipilih untuk menyeimbangkan stabilitas peringkat dan fokus eksploitasi.
-
-    \item \textbf{Mekanisme Pengaman (\textit{Boundary Check}):} 
-    Guna memastikan validitas ruang pencarian, dilakukan pengecekan agar batas baru tidak melanggar domain inisialisasi awal ($x_{\min}, x_{\max}$). Hal ini krusial untuk menjaga agar elemen vektor posisi tetap berada dalam rentang yang valid sesuai skema \textit{encoding}:
-    \begin{equation}
-        \begin{aligned}
-            low_{j} &= \max(low_{j}^{baru}, x_{\min}) \\
-            up_{j} &= \min(up_{j}^{baru}, x_{\max})
-        \end{aligned}
-        \label{eq:boundary_check}
-    \end{equation}
-    Melalui mekanisme modifikasi ini, algoritma menghindari risiko kesalahan prediksi arah yang disebabkan oleh sifat pengurutan ROV, dan secara efektif mengintensifkan eksploitasi di wilayah yang terbukti memuat solusi berkualitas tinggi.
-
-    \item \textbf{Prosedur Integrasi Algoritma Hibrida:} 
-    Struktur utama algoritma bekerja dalam dua fase. Fase pertama adalah eksplorasi-eksploitasi global menggunakan strategi \textit{ambushing} CAOA sesuai Persamaan (\ref{eq:posiupdate}) dan peluruhan energi (\ref{eq:energydecay}). Fase kedua adalah reduksi ruang lokal, di mana jika kondisi stagnasi terpenuhi pada poin 3, mekanisme SSR akan memangkas batas pencarian ($up_{j}, low_{j}$) secara dinamis. Integrasi ini bertujuan untuk mengintensifkan pencarian di area prospektif serta mempercepat konvergensi solusi menuju optimum global.
+    \item \textbf{Isolasi \textit{Search Space Reduction} (SSR):}
+    Untuk menangani stagnasi iterasi, modifikasi \textit{Proximity-based SSR} diaplikasikan dengan interval pengecekan $IT = \lceil Max_{iter} \times 0.1 \rceil$. 
+    Agar tidak merusak arsitektur dua fase, pembaruan batas ($up_j, low_j$) diisolasi:
+    \begin{itemize}
+        \item Saat Fase 1 ($t \le T_{shift}$), SSR hanya diizinkan untuk mereduksi batas ruang pencarian pada dimensi Segmen 1 (RPI). Batas ruang dilengkapi \textit{Safety Clamp} $\delta_{\min}$ (5\% rentang inisialisasi) agar pengurutan ROV tetap dapat melakukan pertukaran (\textit{swapping}) prioritas jadwal.
+        \item Saat Fase 2 ($t > T_{shift}$), batas ruang Segmen 1 dikunci mati. SSR di-reset dan difokuskan murni untuk memangkas dimensi Segmen 2, memungkinkan \textit{fine-tuning} presisi mikro pada nilai koma kontinu untuk penetapan toleransi \textit{slack}.
+    \end{itemize}
 \end{enumerate}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{foto/flowchartalgoritma.png} % Pastikan file ada
-    \caption{Diagram Alir Konstruksi Algoritma \textit{Hybrid} CAOA-SSR untuk Penyelesaian JSSP}
-    \label{fig:hybridalgflowchart}
-\end{figure}
 
 \subsection{Desain Eksperimen}
 Rancangan eksperimen disusun untuk memvalidasi kinerja algoritma \textit{hybrid} CAOA-SSR dalam menyelesaikan permasalahan JSSP pelayaran liner menggunakan data operasional nyata. Eksperimen ini bertujuan untuk menguji \textit{robustness} algoritma dalam mengurai konflik penjadwalan pada jaringan pelayaran yang padat serta mengukur efisiensi komputasi yang dihasilkan dibandingkan metode konvensional.
@@ -330,10 +290,10 @@ Data kuantitatif yang diperoleh dari eksperimen komputasi dianalisis secara komp
 
     \item \textbf{Analisis Komputasi dan Konvergensi:} Kurva konvergensi dari setiap skenario diplot untuk memvisualisasikan perilaku penurunan nilai fungsi tujuan terhadap jumlah iterasi. Analisis ini difokuskan untuk mengevaluasi dampak mekanisme SSR. Efektivitas metode divalidasi dengan kemampuan algoritma \textit{hybrid} untuk keluar dari jebakan optimum lokal lebih cepat dibandingkan versi standar. Hal ini diindikasikan secara visual oleh penurunan kurva yang tajam pada fase stagnasi setelah mekanisme reduksi ruang diaktifkan. Analisis ini diperkaya dengan perbandingan kuantitatif terhadap indikator \textit{iteration-to-best} dan \textit{convergence slope} untuk memvalidasi bahwa percepatan konvergensi yang terjadi bukan sekadar artefak visual, melainkan refleksi peningkatan efisiensi eksploitasi akibat mekanisme SSR.
 
-   \item \textbf{Visualisasi Jadwal} Solusi terbaik ($G_{best}$) yang dihasilkan di-\textit{decode} dan divisualisasikan dengan \textit{Gantt Chart} untuk memverifikasi validitas jadwal secara operasional. Verifikasi ini memastikan seluruh batasan matematis terpenuhi, meliputi validasi \textit{resource constraint} agar tidak terjadi tumpang tindih penggunaan dermaga pada indeks mesin $r$ yang sama sesuai logika Persamaan (\ref{eq:clash_avoidance}), serta validasi \textit{precedence constraint} untuk menjamin urutan kunjungan pelabuhan dan waktu tempuh ($TSail$) tanpa pelanggaran. Selain itu, grafik ini juga memberikan ilustrasi kualitatif terhadap perbaikan jadwal yang dihasilkan.
+   \item \textbf{Visualisasi Jadwal} Solusi terbaik ($G_{best}$) yang dihasilkan di-\textit{decode} dan divisualisasikan dengan \textit{Gantt Chart} untuk memverifikasi validitas jadwal secara operasional. Verifikasi ini memastikan seluruh batasan matematis terpenuhi, meliputi validasi \textit{resource constraint} agar tidak terjadi tumpang tindih penggunaan dermaga pada indeks mesin $r$ yang sama sesuai logika Persamaan (\ref{eq:start_time_calc}), serta validasi \textit{precedence constraint} untuk menjamin urutan kunjungan pelabuhan dan waktu tempuh ($TSail$) tanpa pelanggaran. Selain itu, grafik ini juga memberikan ilustrasi kualitatif terhadap perbaikan jadwal yang dihasilkan.
 \end{enumerate}
 
-\subsection{Jadwal Kegiatan}
+\section{Jadwal Kegiatan}
 Berikut ini disajikan tabel jadwal kegiatan yang akan dilakukan selama pengerjaan tugas akhir dan berkoresponden dengan metodologi sebagai berikut.
 
 \begin{table}[H]
