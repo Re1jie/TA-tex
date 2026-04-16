@@ -26,27 +26,47 @@ Berdasarkan literatur~\cite{elmi2022uncertainties}, jumlah kapal yang dialokasik
     \label{fig:pelayaranliner}
 \end{figure}
 
-Operasional pada pelabuhan juga memiliki dampak signifikan terhadap proses pelayaran kapal. Salah satu permasalahan umum yang sering dihadapkan adalah kemacetan pada pelabuhan (\textit{port congestion}). Keterbatasan fasilitas dermaga dalam menangani proses pelayanan kapal memakan waktu yang signifikan, sehingga kapal lain yang dijadwalkan untuk sandar pada waktu yang bersamaan terpaksa harus berlabuh jangkar dan mengantre sampai fasilitas dermaga tersebut dibebaskan oleh kapal~\cite{qu2024liner}. Mekanisme antrean fisik di pelabuhan ini memiliki ekuivalensi matematis dengan operasi \textit{non-preemptive} pada penjadwalan mesin. Dengan mengadaptasi formulasi evaluasi waktu penyelesaian dari \cite{fernandez2025speed}, permasalahan ini dapat dimodelkan secara matematis dengan persamaan (\ref{eq:servicetime}):
+Operasional pada pelabuhan memiliki dampak signifikan terhadap keseluruhan proses pelayaran. Keterbatasan kapasitas infrastruktur pelabuhan seringkali menjadi \textit{bottleneck} utama yang memicu kemacetan (\textit{port congestion})~\cite{qu2024liner}. Dalam konteks operasional, dinamika interaksi ini dimodelkan sebagai sistem antrean peladen jamak (\textit{multi-server}). Setiap pelabuhan direpresentasikan memiliki sejumlah $c$ fasilitas tambatan paralel (\textit{berths}). Apabila seluruh fasilitas dermaga terokupansi penuh oleh kapal yang sedang dilayani, armada yang baru tiba ($A_{l,j}$) dipaksa berlabuh jangkar dan menunggu di area labuh. Hal ini menghasilkan waktu tunggu antrean ($W_{l,j}^{queue}$) yang secara umum mematuhi disiplin pelayanan \textit{First-Come First-Served} (FCFS).
+
+Selain keterbatasan infrastruktur fisik, pelabuhan seringkali terikat oleh konstrain alam yang membatasi manuver sandar kapal, yaitu jendela waktu pasang surut (\textit{tidal windows}). Batasan hidrologis ini mendikte apakah sebuah kapal memiliki kebebasan draf yang cukup untuk melintasi alur pelayaran atau bersandar di dermaga dengan aman. Area berwarna merah pada Gambar~\ref{fig:antrean_multiberth} merepresentasikan blokade waktu di mana elevasi air berada di bawah batas draf aman armada, sehingga tidak ada aktivitas penyandaran atau keberangkatan yang diizinkan pada interval tersebut.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{foto/antrean_multiberth.png}
+    \caption{Representasi antrean \textit{multi-berth} dengan kendala \textit{tidal windows}}
+    \label{fig:antrean_multiberth}
+\end{figure}
+
+Mekanisme antrean fisik dan konstrain lingkungan di pelabuhan ini memiliki ekuivalensi matematis dengan operasi \textit{non-preemptive} pada penjadwalan mesin. Mengadaptasi rumusan dari \cite{fernandez2025speed}, waktu penyelesaian operasi penjadwalan pelabuhan dapat dihitung secara deterministik menggunakan persamaan (\ref{eq:servicetime}):
 \begin{equation}
     C_{l,j} = S_{l,j} + p_{l,j}
     \label{eq:servicetime}
 \end{equation}
-di mana waktu keberangkatan pekerjaan $j$ ($C_{l,j}$) merupakan fungsi dari waktu mulai kapal sandar $S_{l,j}$ ditambah durasi waktu pelayanan dermaga.
+di mana waktu keberangkatan pekerjaan $j$ ($C_{l,j}$) merupakan fungsi dari waktu mulai sandar aktual ($S_{l,j}$) ditambah durasi waktu pelayanan bongkar-muat atau penumpang di dermaga ($p_{l,j}$).
 
 \section{Permasalahan Penjadwalan dalam Sistem Pelayaran Kapal}
-Kemacetan pada pelabuhan akibat permintaan sandar yang melebihi kapasitas layanan merupakan kendala operasional yang krusial. Dalam sistem pelayaran, ketika dua atau lebih kapal dijadwalkan menggunakan dermaga yang sama secara bersamaan, sistem harus memiliki mekanisme \textit{clash avoidance}untuk mencegah tumpang tindih penggunaan fasilitas~\cite{pang2011ship}. Dalam kerangka model \textit{Job Shop Scheduling Problem} (JSSP), mekanisme penghindaran konflik ini diselesaikan melalui logika konstruksi jadwal semi-aktif. Mengadaptasi formulasi evaluasi waktu penyelesaian dari \cite{fernandez2025speed}, penentuan waktu mulai eksekusi sebuah operasi sangat bergantung pada kesiapan pekerjaan dan ketersediaan mesin. Untuk konteks pelayaran liner kapal penumpang ini, formulasi tersebut diadaptasi menjadi penentuan waktu sandar aktual ($S_{l,j}$) sebagai berikut:
-\begin{equation}
-    S_{l,j} = \max(A_{l,j}, C_{l,k})
-    \label{eq:clash_avoidance}
-\end{equation}
-persamaan adaptasi ini menegaskan bahwa kapal $j$ pada urutan kunjungan ke-$l$ hanya dapat mulai dilayani berdasarkan nilai maksimum antara dua kondisi: waktu kedatangan kapal itu sendiri di perairan pelabuhan ($A_{l,j}$), atau waktu selesainya kapal pendahulu $k$ yang sedang menggunakan dermaga tersebut ($C_{l,k}$).
+Kemacetan pada pelabuhan akibat permintaan sandar yang melebihi kapasitas layanan merupakan kendala operasional yang krusial. Dalam sistem pelayaran, ketika dua atau lebih kapal dijadwalkan menggunakan dermaga yang sama secara bersamaan, sistem harus memiliki mekanisme \textit{clash avoidance} untuk mencegah tumpang tindih penggunaan fasilitas~\cite{pang2011ship}. Dalam kerangka model \textit{Job Shop Scheduling Problem} (JSSP), mekanisme penghindaran konflik ini diselesaikan melalui logika konstruksi jadwal semi-aktif yang memastikan kesiapan mesin. 
 
-Akibat dari keterlambatan ini tidak hanya berdampak pada pelabuhan yang sedang dituju, namun juga terpropagasi terhadap pelabuhan yang dikunjungi dalam satu rotasi~\cite{chang2025port}. Permasalahan ini juga telah dibuktikan kebenarannya secara formal oleh~\cite{talley2016port}. Berdasarkan formulasi kendala perjalanan dari \cite{pang2011ship} yang ditranslasikan ke dalam notasi operasional model ini, propagasi waktu tersebut didefinisikan pada persamaan berikut:
+Namun, mengadopsi pendekatan penalti lingkungan dari \cite{qu2024liner}, waktu mulai sandar aktual ($S_{l,j}$) tidak dapat dieksekusi secara naif hanya dengan mengevaluasi ketersediaan fasilitas dermaga yang telah ditinggalkan oleh kapal pendahulu ($C_{l,k}$). Waktu mulai operasi harus diformulasikan sebagai titik maksimum yang mensintesis tiga faktor: waktu kedatangan kapal ($A_{l,j}$), durasi penyelesaian antrean fisik akibat fasilitas penuh ($W_{l,j}^{queue}$), dan pembukaan jendela pasang surut yang valid ($TW_{r}^{start}$). Formulasi komprehensif ini diwujudkan dalam persamaan:
+\begin{equation}
+    S_{l,j} = \max \{ TW_{r}^{start}, A_{l,j} + W_{l,j}^{queue} \}
+    \label{eq:start_time}
+\end{equation}
+Persamaan adaptasi ini menegaskan bahwa kapal $j$ pada kunjungan ke-$l$ hanya dapat mulai dilayani apabila fasilitas dermaga telah sepenuhnya terbebas dari siklus antrean dan kondisi pasang air laut berada pada ambang batas operasional yang diizinkan. 
+
+Realitas fisik lingkungan ini juga mewajibkan waktu penyelesaian operasi ($C_{l,j}$) untuk dievaluasi terhadap batas akhir penurunan elevasi air sebelum draf kembali mencapai batas kritis ($TW_{r}^{end}$). Hambatan hidrologis ini direpresentasikan sebagai konstrain absolut yang tidak dapat dilanggar:
+\begin{equation}
+    C_{l,j} \le TW_{r}^{end}
+    \label{eq:end_window}
+\end{equation}
+Apabila kondisi keterlambatan operasi menyebabkan nilai $C_{l,j} > TW_{r}^{end}$, maka eksekusi sandar seluruhnya menjadi tidak \textit{feasible}, yang secara sistematis akan memaksa penundaan operasi menuju siklus pasang surut berikutnya dan mendisrupsi jadwal pelayaran.
+
+Akibat dari penundaan ini tidak hanya berdampak pada pelabuhan yang sedang dituju, namun juga terpropagasi terhadap pelabuhan selanjutnya yang dikunjungi dalam satu rotasi~\cite{chang2025port}. Permasalahan ini telah dibuktikan kebenarannya secara formal oleh~\cite{talley2016port}. Berdasarkan formulasi kendala perjalanan dari \cite{pang2011ship} yang ditranslasikan ke dalam notasi operasional model ini, propagasi waktu keterlambatan didefinisikan pada persamaan berikut:
 \begin{equation}
     C_{l,j} + TSail_{l,j} \le A_{l+1,j}
     \label{eq:delaytime}
 \end{equation}
-dengan mengasumsikan waktu tempuh pelayaran ($TSail_{l,j}$) untuk pekerjaan $j$ bersifat konstan, persamaan ini mengimplikasikan bahwa setiap kemunduran pada waktu keberangkatan ($C_{l,j}$) akibat antrean akan secara langsung menyebabkan keterlambatan pada waktu kedatangan di perairan pelabuhan berikutnya ($A_{l+1,j}$).
+Dengan mengasumsikan waktu tempuh pelayaran ($TSail_{l,j}$) untuk pekerjaan $j$ bersifat konstan, persamaan ini mengimplikasikan bahwa setiap kemunduran ekstrem pada waktu keberangkatan ($C_{l,j}$) akibat antrean atau blokade pasang surut akan secara langsung menciptakan efek domino berupa keterlambatan kedatangan di perairan pelabuhan berikutnya ($A_{l+1,j}$).
 
 \section{Job Shop Scheduling Problem (JSSP)}
 Dari permasalahan dalam penjadwalan pelayaran liner yang telah dibahas sebelumnya, fungsi tujuan dari model \textit{Job Shop Scheduling Problem} (JSSP) pada penelitian ini adalah untuk minimasi total waktu keterlambatan atau \textit{tardiness}. JSSP yang digunakan merupakan varian klasik yang mendefinisikan himpunan pekerjaan $J$ ($j=1,2,\dots,n$) dan himpunan mesin $M$. Setiap pekerjaan $j$ terdiri dari serangkaian operasi yang harus diproses secara berurutan. Didefinisikan $O_{l,j}$ sebagai operasi urutan ke-$l$ ($l=1,2,\dots,m$) dari pekerjaan $j$. Operasi tersebut membutuhkan waktu pemrosesan $p_{l,j}$ dan harus dikerjakan pada mesin yang ditentukan secara spesifik, yaitu $r_{l,j}$ ($r_{l,j} \in M$)~\cite{fernandez2025speed}. Ilustrasi mengenai pengalokasian pekerjaan pada mesin dalam kerangka JSSP disajikan pada \ref{fig:jssp_gantt}.
@@ -211,52 +231,6 @@ Mengacu pada struktur \textit{Operation-based} dari~\cite{gaham2018effective}, i
     \end{enumerate}
 \end{enumerate}
 mekanisme ini memastikan pemetaan yang valid dari ruang pencarian kontinu ke domain diskrit, di mana setiap vektor solusi $X$ berkorespondensi dengan satu jadwal yang \textit{feasible}.
-
-\section{Algoritma Metaheuristik Pembanding}
-Dalam kerangka evaluasi kinerja algoritma metaheuristik baru, validasi objektivitas kualitas solusi memerlukan komparasi terhadap algoritma yang telah mapan. Validasi ini bertujuan untuk membuktikan hipotesis bahwa algoritma yang diusulkan memiliki daya saing kompetitif atau superioritas terhadap metode \textit{state-of-the-art}. Dua algoritma yang diakui secara luas sebagai standar tolak ukur dalam literatur optimasi kombinatorial, khususnya pada \textit{Job Shop Scheduling Problem} (JSSP), adalah \textit{Genetic Algorithm} (GA) dan \textit{Particle Swarm Optimization} (PSO). Studi terbaru menunjukkan bahwa kedua algoritma ini masih menjadi basis pengembangan metode hibrida yang dominan dalam penyelesaian masalah penjadwalan kompleks~\cite{park2021unified}.
-
-\subsection{Genetic Algorithm (GA)}
-\textit{Genetic Algorithm} (GA) merupakan algoritma pencarian stokastik berbasis populasi yang mengadopsi prinsip seleksi alam. Diperkenalkan oleh~\cite{holland1975}, GA memanipulasi populasi solusi kandidat untuk mendapatkan fungsi tujuan yang diinginkan. Dalam literatur penjadwalan produksi, penggunaan GA untuk meminimalkan keterlambatan (\textit{Tardiness}) pada permasalahan \textit{Job Shop} telah dikaji secara luas, salah satunya dalam studi~\cite{mattfeld2004efficient} yang menyoroti pentingnya efisiensi pencarian pada ruang solusi yang kompleks.
-
-Namun, implementasi GA standar menghadapi kendala pada fungsi tujuan minimasi. Mengacu pada prinsip dasar transformasi fungsi tujuan oleh~\cite{goldberg1989genetic}, mekanisme seleksi proporsional (\textit{roulette wheel}) mensyaratkan nilai \textit{fitness} yang positif dan berbanding lurus dengan kualitas solusi. Oleh karena itu, penelitian ini menerapkan model transformasi invers untuk memetakan fungsi objektif minimasi ke dalam fungsi \textit{fitness} maksimasi sebagai berikut:
-
-\begin{equation}
-f_i = \frac{1}{1 + \sum_{j=1}^{N} T_j}
-\label{eq:ga_fitness}
-\end{equation}
-di mana $\sum T_j$ merepresentasikan total waktu keterlambatan. Penambahan konstanta 1 pada penyebut berfungsi sebagai parameter stabilitas numerik guna menjamin nilai \textit{fitness} tetap terdefinisi apabila algoritma mencapai solusi optimal dengan keterlambatan nol.
-
-Selanjutnya, proses evolusi dijalankan melalui operator: seleksi, \textit{crossover}, dan mutasi. Pada persamaan (\ref{eq:ga_selection}), probabilitas seleksi $p_i$ bagi individu $i$ untuk terpilih sebagai induk dalam tahap reproduksi ditentukan secara proporsional menggunakan metode \textit{roulette wheel}~\cite{kramer2017genetic}.
-
-\begin{equation}
-p_i = \frac{f_i}{\sum_{j=1}^{N} f_j}
-\label{eq:ga_selection}
-\end{equation}
-di mana $N$ adalah ukuran populasi. Berbeda dengan GA konvensional yang menggunakan representasi biner, penerapan pada JSSP memerlukan skema \textit{encoding} permutasi. Penelitian ini mengadopsi pendekatan representasi \textit{Random Keys} yang diperkenalkan oleh~\cite{bean1994genetic}, atau yang dalam literatur modern sering disebut sebagai \textit{Ranked Order Value} (ROV).
-
-Mekanisme ini bekerja dengan memetakan vektor posisi kontinu menjadi representasi permutasi diskrit melalui pengurutan nilai. Pendekatan ini dipilih karena keunggulannya dalam mengatasi masalah kelayakan pada penjadwalan. Sebagaimana dibuktikan oleh~\cite{bean1994genetic}, penggunaan representasi ini memungkinkan penerapan operator \textit{crossover} aritmatika standar pada domain bilangan riil tanpa risiko melanggar batasan struktur mesin, sehingga menjamin terbentuknya jadwal yang selalu valid tanpa memerlukan algoritma perbaikan tambahan.
-
-\subsection{Particle Swarm Optimization (PSO)}
-\textit{Particle Swarm Optimization} (PSO) adalah algoritma \textit{swarm intelligence} yang dikembangkan oleh~\cite{kennedy1995}, terinspirasi dari simulasi perilaku sosial kawanan burung (\textit{bird flocking}). Berbeda dengan GA yang berbasis evolusi genetik, PSO menggunakan pendekatan kooperatif di mana setiap individu, disebut sebagai partikel, bergerak melalui ruang pencarian multidimensi untuk menemukan solusi global.
-
-Setiap partikel $i$ memiliki atribut posisi ($x_i$) dan kecepatan ($v_i$). Pergerakan partikel dipandu oleh pengalaman terbaik pribadinya ($pbest$) dan pengalaman terbaik global yang ditemukan oleh kawanan ($gbest$). Secara matematis, pembaruan kecepatan pada iterasi $t+1$ diformulasikan sebagai:
-
-\begin{equation}
-v_{i}^{t+1} = w \cdot v_{i}^{t} + c_1 r_1 (pbest_{i} - x_{i}^{t}) + c_2 r_2 (gbest - x_{i}^{t})
-\label{eq:pso_velocity}
-\end{equation}
-
-Setelah kecepatan diperbarui, posisi partikel dikalkulasi ulang menggunakan persamaan gerak standar:
-
-\begin{equation}
-x_{i}^{t+1} = x_{i}^{t} + v_{i}^{t+1}
-\label{eq:pso_position}
-\end{equation}
-di mana $w$ adalah bobot inersia yang diperkenalkan oleh~\cite{shi1998modified} untuk menyeimbangkan kemampuan eksplorasi global dan eksploitasi lokal, $c_1$ dan $c_2$ adalah koefisien akselerasi kognitif dan sosial, serta $r_1, r_2 \sim U(0,1)$ adalah bilangan acak distribusi seragam.
-
-Mengingat JSSP merupakan permasalahan kombinatorial diskrit sementara PSO pada dasarnya beroperasi pada domain kontinu, diperlukan suatu mekanisme transformasi yang konsisten untuk memetakan posisi partikel ke representasi solusi diskrit. Penelitian ini mengadopsi teknik representasi berbasis pengurutan nilai posisi yang dikenal sebagai aturan \textit{Ranked Order Value} (ROV). Teknik ini secara konseptual ekuivalen dengan aturan \textit{Smallest Position Value} (SPV) sebagaimana diperkenalkan oleh~\cite{tasgetiren2007particle}, dengan perbedaan hanya terletak pada terminologi yang digunakan dalam literatur.
-
-Mekanisme ini bekerja dengan mengurutkan vektor posisi kontinu $x_i$ yang dihasilkan persamaan (\ref{eq:pso_position}) dari nilai terkecil ke terbesar untuk mendapatkan permutasi urutan pekerjaan yang valid. Pendekatan ini dipilih karena telah terbukti \textit{robust} sebagai standar konversi domain dalam optimasi penjadwalan, mulai dari studi fundamental oleh~\cite{tasgetiren2007particle} hingga penelitian oleh~\cite{ma2025enhanced} yang menerapkan mekanisme pengurutan posisi serupa (\textit{shortest processing time sorting}) untuk menangani kendala permutasi. Dengan teknik ini, PSO dapat beroperasi pada ruang pencarian aslinya tanpa modifikasi operator yang merusak struktur algoritmanya.
 
 \section{Evaluasi Statistik}
 Mengingat sifat stokastik dari algoritma metaheuristik, solusi yang dihasilkan pada setiap eksekusi independen merupakan variabel acak. Oleh karena itu, validasi kinerja algoritma tidak dapat dilakukan hanya dengan membandingkan nilai rata-rata (\textit{mean}). Diperlukan kerangka uji hipotesis statistik yang ketat untuk memastikan signifikansi hasil~\cite{derrac2011}.
