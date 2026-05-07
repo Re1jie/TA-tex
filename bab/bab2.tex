@@ -1,246 +1,706 @@
 \chapter{TINJAUAN PUSTAKA}
 
 \section{Penelitian Terdahulu}
-Penelitian terkait optimasi dengan \textit{Job Shop Scheduling Problem} (JSSP) merupakan permasalahan optimasi yang telah dikaji secara ekstensif dalam literatur riset operasional. Berdasarkan survey komprehensif dari~\cite{xiong2022survey}, penerapan JSSP masih dominan pada lingkungan manufaktur. Meskipun demikian, fleksibilitas model JSSP telah terbukti dapat diadaptasi pada sektor transportasi, seperti ditunjukkan oleh~\cite{jamili2014train} yang berhasil memodelkan penjadwalan kereta api jalur tunggal (\textit{single-track railway}) menggunakan kerangka JSSP. Dalam penelitian tersebut, segmen lintasan dipetakan sebagai mesin dan kereta api sebagai pekerjaan, yang membuktikan bahwa kendala operasional transportasi dapat diselesaikan dengan pendekatan ini. Penelitian tersebut memvalidasi analogi yang dibangun dalam penelitian ini, di mana skema pelayaran liner memandang kapal ($j$) sebagai pekerjaan dan pelabuhan ($r$) sebagai mesin. Hal ini menjadi motivasi utama untuk memperluas penerapan JSSP ke dalam ranah operasional pelayaran liner kapal penumpang yang belum banyak terklasifikasi dalam literatur.
+Penelitian terkait optimasi dengan \textit{Job Shop Scheduling Problem} (JSSP) merupakan permasalahan optimasi yang telah dikaji secara ekstensif dalam literatur riset operasional. Berdasarkan survey komprehensif dari~\citep{xiong2022survey}, penerapan JSSP masih dominan pada lingkungan manufaktur. Meskipun demikian, fleksibilitas model JSSP telah terbukti dapat diadaptasi pada sektor transportasi, seperti ditunjukkan oleh~\citep{jamili2014train} yang berhasil memodelkan penjadwalan kereta api jalur tunggal (\textit{single-track railway}) menggunakan kerangka JSSP. Dalam penelitian tersebut, segmen lintasan dipetakan sebagai mesin dan kereta api sebagai pekerjaan, yang membuktikan bahwa kendala operasional transportasi dapat diselesaikan dengan pendekatan ini. Penelitian tersebut memvalidasi analogi yang dibangun dalam penelitian ini, di mana skema pelayaran liner memandang kapal ($j$) sebagai pekerjaan dan pelabuhan ($r$) sebagai mesin. Hal ini menjadi motivasi utama untuk memperluas penerapan JSSP ke dalam ranah operasional pelayaran liner kapal penumpang yang belum banyak terklasifikasi dalam literatur.
 
-Secara konvensional, penyelesaian standar untuk JSSP dilakukan menggunakan metode eksak seperti \textit{Branch and Bound} (B\&B) yang bekerja dengan prinsip enumerasi sistematis pada pohon pencarian untuk menjamin solusi optimal global. Namun, pendekatan yang bersifat \textit{brute force} terstruktur ini memiliki keterbatasan fundamental pada skalabilitas. Sebagaimana dibuktikan dalam studi komparasi oleh~\cite{ouhadi2025integrating}, algoritma \textit{Classic} B\&B harus mengevaluasi jumlah \textit{node} yang meningkat secara eksponensial untuk menyelesaikan instansi masalah standar, yang mengakibatkan biaya komputasi menjadi sangat mahal. Untuk permasalahan skala industri dengan dimensi besar seperti penjadwalan armada kapal, penggunaan metode eksak menjadi tidak layak, sehingga diperlukan pendekatan dengan metode aproksimasi.
+Secara konvensional, penyelesaian standar untuk JSSP dilakukan menggunakan metode eksak seperti \textit{Branch and Bound} (B\&B) yang bekerja dengan prinsip enumerasi sistematis pada pohon pencarian untuk menjamin solusi optimal global. Namun, pendekatan yang bersifat \textit{brute force} terstruktur ini memiliki keterbatasan fundamental pada skalabilitas. Sebagaimana dibuktikan dalam studi komparasi oleh~\citep{ouhadi2025integrating}, algoritma \textit{Classic} B\&B harus mengevaluasi jumlah \textit{node} yang meningkat secara eksponensial untuk menyelesaikan instansi masalah standar, yang mengakibatkan biaya komputasi menjadi sangat mahal. Untuk permasalahan skala industri dengan dimensi besar seperti penjadwalan armada kapal, penggunaan metode eksak menjadi tidak layak, sehingga diperlukan pendekatan dengan metode aproksimasi.
 
-Dari segi pencarian solusi JSSP menggunakan pendekatan aproksimasi, penelitian yang dilakukan oleh~\cite{fernandez2025speed} menggunakan algoritma heuristik konstruktif untuk menyelesaikan JSSP dengan tujuan untuk minimasi \textit{makespan}. Fokus utama dalam penelitian tersebut adalah menyelesaikan permasalahan optimasi dengan JSSP untuk mendapatkan solusi yang dapat diterima dalam waktu komputasi yang singkat. Namun, sebagai konsekuensi dari kecepatan waktu komputasi, algoritma yang dibangun rentan untuk terjebak dalam optima lokal. Hal ini ditunjukkan berdasarkan struktur algoritma yang disajikan di mana solusi baru hanya diterima jika nilai fungsi tujuannya lebih baik dari solusi saat ini ($C_{new} < C_{current}$). Oleh karena itu, penelitian ini mengusulkan penggunaan metaheuristik untuk menjangkau ruang pencarian yang lebih luas, guna menghasilkan keseimbangan yang lebih baik antara kualitas solusi dan waktu komputasi.
+Dari segi pencarian solusi JSSP menggunakan pendekatan aproksimasi, penelitian yang dilakukan oleh~\citep{fernandez2025speed} menggunakan algoritma heuristik konstruktif untuk menyelesaikan JSSP dengan tujuan untuk minimasi \textit{makespan}. Fokus utama dalam penelitian tersebut adalah menyelesaikan permasalahan optimasi dengan JSSP untuk mendapatkan solusi yang dapat diterima dalam waktu komputasi yang singkat. Namun, sebagai konsekuensi dari kecepatan waktu komputasi, algoritma yang dibangun rentan untuk terjebak dalam optima lokal. Hal ini ditunjukkan berdasarkan struktur algoritma yang disajikan di mana solusi baru hanya diterima jika nilai fungsi tujuannya lebih baik dari solusi saat ini ($C_{new} < C_{current}$). Oleh karena itu, penelitian ini mengusulkan penggunaan metaheuristik untuk menjangkau ruang pencarian yang lebih luas, guna menghasilkan keseimbangan yang lebih baik antara kualitas solusi dan waktu komputasi.
 
-Dalam konteks hibridasi dalam algoritma metaheuristik, penelitian oleh~\cite{raeesi2011machine} mengusulkan \textit{Memetic Algorithm} baru dengan menggabungkan \textit{Genetic Algo
+Dalam konteks hibridasi dalam algoritma metaheuristik, penelitian oleh~\citep{raeesi2011machine} mengusulkan \textit{Memetic Algorithm} baru dengan menggabungkan \textit{Genetic Algo
 rithm} (GA) dengan \textit{Local Search} (LS) dalam menyelesaikan JSSP. Dengan membandingkan algoritma hibrida yang diusulkan dengan algoritma metaheuristik tunggal, yang dalam kasus ini adalah GA, diperoleh hasil bahwa pendekatan hibrida secara konsisten mengungguli algoritma tunggal murni dalam hal kualitas solusi yang dihasilkan \textit{makespan} dan konvergensi.
 
-Dalam penelitian ini, digunakan algoritma metaheuristik \textit{Crocodile Ambush Optimization Algorithm} (CAOA) yang diusulkan oleh~\cite{xu2025crocodile}. Algoritma ini mengintegrasikan tiga mekanisme utama: model peluruhan energi adaptif untuk memitigasi jebakan optima lokal, pemilihan pemimpin stokastik untuk mempertahankan diversitas, dan inisiasi pergerakan adaptif untuk meminimalkan komputasi redundan. Kombinasi ini menjadikan CAOA kandidat kuat dalam menyeimbangkan eksplorasi dan eksploitasi ruang pencarian. Disebutkan bahwa algoritma ini terbukti mengungguli stabilitas algoritma metaheuristik klasik seperti \textit{Particle Swarm Optimization} (PSO) dan metaheuristik baru seperti \textit{Whale Optimization Algorithm} (WOA) khususnya pada masalah berdimensi tinggi, menghasilkan kualitas solusi yang lebih presisi dengan waktu komputasi yang kompetitif.
+Dalam penelitian ini, digunakan algoritma metaheuristik \textit{Crocodile Ambush Optimization Algorithm} (CAOA) yang diusulkan oleh~\citep{xu2025crocodile}. Algoritma ini mengintegrasikan tiga mekanisme utama: model peluruhan energi adaptif untuk memitigasi jebakan optima lokal, pemilihan pemimpin stokastik untuk mempertahankan diversitas, dan inisiasi pergerakan adaptif untuk meminimalkan komputasi redundan. Kombinasi ini menjadikan CAOA kandidat kuat dalam menyeimbangkan eksplorasi dan eksploitasi ruang pencarian. Disebutkan bahwa algoritma ini terbukti mengungguli stabilitas algoritma metaheuristik klasik seperti \textit{Particle Swarm Optimization} (PSO) dan metaheuristik baru seperti \textit{Whale Optimization Algorithm} (WOA) khususnya pada masalah berdimensi tinggi, menghasilkan kualitas solusi yang lebih presisi dengan waktu komputasi yang kompetitif.
 
-Algoritma metaheuristik diketahui mengalami penurunan kinerja pada masalah berdimensi tinggi akibat meningkatnya kompleksitas ruang pencarian secara eksponensial, yang berdampak pada menurunnya efektivitas eksplorasi dan meningkatnya biaya komputasi~\cite{zhang2024survey}. Maka dari itu, digunakan teknik \textit{Search Space Reduction} (SSR) dengan pendekatan seperti pada penelitian oleh~\cite{huang2024pc}. Mekanisme reduksi ruang pencarian ini bekerja dengan mereduksi area pencarian yang tidak relevan berdasarkan posisi populasi saat ini, sehingga algoritma dapat fokus untuk mengeksploitasi area yang lebih sempit dan menjanjikan di sekitar solusi terbaik. Proses reduksi ini dilakukan secara dinamis seiring dengan berjalannya proses pencarian atau eksplorasi.
+Algoritma metaheuristik diketahui mengalami penurunan kinerja pada masalah berdimensi tinggi akibat meningkatnya kompleksitas ruang pencarian secara eksponensial, yang berdampak pada menurunnya efektivitas eksplorasi dan meningkatnya biaya komputasi~\citep{zhang2024survey}. Maka dari itu, digunakan teknik \textit{Search Space Reduction} (SSR) dengan pendekatan seperti pada penelitian oleh~\citep{huang2024pc}. Mekanisme reduksi ruang pencarian ini bekerja dengan mereduksi area pencarian yang tidak relevan berdasarkan posisi populasi saat ini, sehingga algoritma dapat fokus untuk mengeksploitasi area yang lebih sempit dan menjanjikan di sekitar solusi terbaik. Proses reduksi ini dilakukan secara dinamis seiring dengan berjalannya proses pencarian atau eksplorasi.
 
-\section{Konsep Pelayaran Liner dan Operasional Pelabuhan}
-Dalam industri maritim, spesifiknya transportasi kapal laut, terdapat dua model operasional yang secara global digunakan, yaitu pelayaran tramp (\textit{tramp shipping}) dan pelayaran liner (\textit{liner shipping}). Pelayaran tramp memiliki operasi pelayanan \textit{on-demand}, hal ini berakibat pada rute yang tidak tetap dan berubah setiap operasi pelayaran sesuai dengan permintaan yang ada. Jenis ini sering digunakan pada kapal kargo curah atau \textit{bulk cargo} yang mengangkut satu jenis komoditas dalam jumlah besar. Di sisi lain, pelayaran liner menggunakan operasi pelayanan rutin dengan jadwal tetap dan rotasi pelabuhan yang teratur. Mayoritas kapal kontainer dan penumpang menggunakan model operasional ini dikarenakan karakteristik layanan umum transportasi untuk melayani banyak pelanggan sekaligus~\cite{koritarov2025strategic, campisi2024evolution}. 
+\section{Pelayaran Liner dan Penjadwalan Voyage}
+Dalam transportasi laut, terdapat dua model operasional yang umum digunakan, yaitu pelayaran tramp (\textit{tramp shipping}) dan pelayaran liner (\textit{liner shipping}). Pelayaran tramp memiliki karakteristik pelayanan \textit{on-demand}, sehingga rute pelayaran tidak bersifat tetap dan dapat berubah pada setiap operasi sesuai dengan permintaan yang ada. Model ini umumnya digunakan pada kapal curah atau tanker yang mengangkut komoditas dalam jumlah besar, seperti biji-bijian, batu bara, bijih besi, atau minyak. Di sisi lain, pelayaran liner memiliki karakteristik pelayanan rutin dengan jadwal tetap dan rotasi pelabuhan yang teratur. Model operasi ini umum ditemukan pada layanan kapal kontainer, serta relevan pada layanan kapal penumpang yang beroperasi secara terjadwal dan berulang~\citep{koritarov2025strategic, campisi2024evolution}.
 
-Berdasarkan literatur~\cite{elmi2022uncertainties}, jumlah kapal yang dialokasikan pada rute pelayaran liner ditetapkan berdasarkan frekuensi pelayanan pelabuhan. Dalam segi operasionalnya, setiap kapal harus kembali berlayar ke pelabuhan singgah pertama keberangkatan, sehingga berakibat pada rotasi kunjungan pelabuhan (\textit{port calls}) yang terjadwal secara siklik tertutup (\ref{fig:pelayaranliner}). Untuk memetakan realitas operasional ini ke dalam kerangka pemodelan \textit{Job Shop Scheduling Problem} (JSSP), penelitian ini mengadopsi struktur notasi dari~\cite{fernandez2025speed}. Dalam konteks adaptasi ini, setiap unit siklus pelayaran (\textit{voyage}) didefinisikan sebagai pekerjaan ($j$), dan setiap urutan kunjungan pelabuhan diformulasikan sebagai tahap operasi ($l$), dengan $l$ adalah kunjungan terkini dan $l+1$ adalah kunjungan berikutnya ($l \in 1, 2, \dots, m$).
+Karakteristik utama pelayaran liner terletak pada keteraturan layanan. Kapal yang beroperasi pada jaringan pelayaran liner umumnya mengikuti rute tetap, jadwal pelayanan yang telah direncanakan, frekuensi layanan tertentu, serta rotasi kunjungan pelabuhan yang berulang. Berdasarkan literatur~\citet{elmi2022uncertainties}, jumlah kapal yang dialokasikan pada suatu rute pelayaran liner berkaitan dengan frekuensi pelayanan pelabuhan, sehingga rute dengan frekuensi layanan yang lebih tinggi membutuhkan alokasi kapal yang lebih besar. Dengan demikian, penentuan jumlah armada, frekuensi layanan, dan rotasi pelabuhan merupakan bagian penting dalam menjaga kesinambungan layanan pelayaran liner. Dalam pelaksanaannya, kapal pada rute liner beroperasi mengikuti rotasi pelabuhan atau \textit{port rotation} yang telah ditentukan. Rotasi tersebut terdiri atas sejumlah kunjungan pelabuhan atau \textit{port calls}. Kapal umumnya kembali ke pelabuhan awal setelah menyelesaikan satu siklus pelayaran, sehingga membentuk pola rotasi pelabuhan yang bersifat siklik tertutup sebagaimana ditunjukkan pada~\ref{fig:pelayaranliner}. Satu siklus perjalanan kapal tersebut dapat dipandang sebagai \textit{voyage}. Setiap \textit{voyage} terdiri atas rangkaian \textit{port call} yang dilakukan secara berurutan sesuai dengan rute operasionalnya.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{foto/linershipping.png}
     \caption{Rotasi pelabuhan pada model operasi pelayaran liner}
+    \citep{elmi2022uncertainties}
     \label{fig:pelayaranliner}
 \end{figure}
 
-Operasional pada pelabuhan memiliki dampak signifikan terhadap keseluruhan proses pelayaran. Keterbatasan kapasitas infrastruktur pelabuhan seringkali menjadi \textit{bottleneck} utama yang memicu kemacetan (\textit{port congestion})~\cite{qu2024liner}. Dalam konteks operasional, dinamika interaksi ini dimodelkan sebagai sistem antrean peladen jamak (\textit{multi-server}). Setiap pelabuhan direpresentasikan memiliki sejumlah $c$ fasilitas tambatan paralel (\textit{berths}). Apabila seluruh fasilitas dermaga terokupansi penuh oleh kapal yang sedang dilayani, armada yang baru tiba ($A_{l,j}$) dipaksa berlabuh jangkar dan menunggu di area labuh. Hal ini menghasilkan waktu tunggu antrean ($W_{l,j}^{queue}$) yang secara umum mematuhi disiplin pelayanan \textit{First-Come First-Served} (FCFS).
+\textit{Port call} dapat dipahami sebagai titik singgah atau kunjungan kapal pada suatu pelabuhan dalam rangkaian perjalanan atau \textit{voyage}. Penelitian oleh~\citet{wang2017cruise} menjelaskan bahwa \textit{port of call} merupakan perhentian antara dalam suatu perjalanan pelayaran, dan perancangan jadwal perjalanan mencakup penentuan urutan \textit{ports of call} serta waktu kedatangan dan keberangkatan pada setiap pelabuhan tersebut. Dalam konteks operasional, setiap \textit{port of call} dapat melibatkan aktivitas kedatangan kapal, proses sandar, pelayanan di pelabuhan, dan keberangkatan menuju pelabuhan berikutnya. Oleh karena itu, \textit{voyage} dalam pelayaran liner tidak hanya merepresentasikan perpindahan kapal dari satu titik ke titik lain, tetapi juga mencakup rangkaian aktivitas pelabuhan yang saling terhubung.
 
-Selain keterbatasan infrastruktur fisik, pelabuhan seringkali terikat oleh konstrain alam yang membatasi manuver sandar kapal, yaitu jendela waktu pasang surut (\textit{tidal windows}). Batasan hidrologis ini mendikte apakah sebuah kapal memiliki kebebasan draf yang cukup untuk melintasi alur pelayaran atau bersandar di dermaga dengan aman. Area berwarna merah pada Gambar~\ref{fig:antrean_multiberth} merepresentasikan blokade waktu di mana elevasi air berada di bawah batas draf aman armada, sehingga tidak ada aktivitas penyandaran atau keberangkatan yang diizinkan pada interval tersebut.
+Penjadwalan \textit{voyage} bertujuan mengatur waktu kedatangan dan keberangkatan kapal pada setiap pelabuhan dalam suatu rotasi pelayaran. Desain penjadwalan tersebut mempertimbangkan beberapa komponen utama, antara lain estimasi waktu kedatangan, estimasi waktu keberangkatan, waktu layanan di pelabuhan, serta waktu pelayaran antar pelabuhan. Dalam konteks pelayaran liner, penjadwalan \textit{voyage} juga berperan dalam menjaga keteraturan rotasi kapal agar frekuensi layanan yang direncanakan tetap dapat dipenuhi. Pada level operasional terminal, \citet{jia2023vessel} menunjukkan bahwa penjadwalan kapal berkaitan dengan pengaturan urutan layanan kapal, alokasi tambatan, proses penanganan, serta waktu tunggu kapal. Dengan demikian, keberhasilan penjadwalan tidak hanya dinilai dari kemampuan kapal menyelesaikan satu perjalanan, tetapi juga dari kemampuan sistem menjaga kesinambungan layanan pada jaringan pelabuhan yang dilayani.
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{foto/antrean_multiberth.png}
-    \caption{Representasi antrean \textit{multi-berth} dengan kendala \textit{tidal windows}}
-    \label{fig:antrean_multiberth}
-\end{figure}
+Operasional pelabuhan memiliki pengaruh signifikan terhadap kelancaran jadwal pelayaran. Keterbatasan kapasitas infrastruktur pelabuhan dapat menjadi \textit{bottleneck} yang memicu kemacetan atau \textit{port congestion}~\citep{qu2024liner}. Keterbatasan ini berkaitan dengan jumlah fasilitas tambatan atau \textit{berths}, ketersediaan area pelayanan, serta kemampuan pelabuhan dalam melayani kapal yang datang pada periode waktu tertentu. Apabila seluruh fasilitas tambatan sedang digunakan, kapal yang baru tiba tidak dapat langsung dilayani dan harus menunggu di area labuh sampai fasilitas tersedia. Kondisi ini dapat menyebabkan waktu tunggu, penundaan proses sandar, serta pergeseran waktu keberangkatan dari pelabuhan.
 
-Mekanisme antrean fisik dan konstrain lingkungan di pelabuhan ini memiliki ekuivalensi matematis dengan operasi \textit{non-preemptive} pada penjadwalan mesin. Mengadaptasi rumusan dari \cite{fernandez2025speed}, waktu penyelesaian operasi penjadwalan pelabuhan dapat dihitung secara deterministik menggunakan persamaan (\ref{eq:servicetime}):
+Selain keterbatasan kapasitas fisik, operasi pelabuhan juga dapat dipengaruhi oleh kendala alam, salah satunya adalah pasang surut air laut. Kendala pasang surut berkaitan dengan perubahan elevasi air yang memengaruhi kecukupan kedalaman perairan terhadap kebutuhan draf kapal. Pada pelabuhan pasang surut, kapal tertentu hanya dapat memasuki atau meninggalkan pelabuhan ketika kedalaman alur pelayaran memenuhi kondisi operasional yang aman. \citet{zhong2022bi} menjelaskan bahwa pada \textit{tidal port}, kapal besar bergantung pada kondisi kedalaman alur selama periode pasang untuk melakukan aktivitas masuk dan keluar pelabuhan, sehingga lalu lintas kapal dapat terkonsentrasi pada periode pasang tersebut. Dalam konteks penjadwalan, kondisi ini dapat dipandang sebagai jendela waktu operasional atau \textit{tidal port time windows} yang membatasi kapan aktivitas pelabuhan dapat dilakukan.
+
+Keterbatasan kapasitas pelabuhan dan kendala pasang surut dapat menimbulkan penundaan pada satu atau lebih \textit{port call}. Penundaan tersebut tidak hanya berdampak pada pelabuhan tempat gangguan terjadi, tetapi juga dapat memengaruhi pelabuhan berikutnya dalam rotasi pelayaran~\citep{chang2025port}. Hal ini sejalan dengan kajian~\citet{talley2016port} yang menunjukkan bahwa gangguan pada satu pelabuhan dapat memengaruhi kinerja jaringan pelabuhan secara keseluruhan. Dalam pelayaran liner, keterlambatan keberangkatan dari suatu pelabuhan dapat menyebabkan keterlambatan kedatangan pada pelabuhan berikutnya, sehingga menciptakan efek propagasi keterlambatan dalam satu rangkaian \textit{voyage}.
+
+Propagasi keterlambatan merupakan salah satu faktor yang memengaruhi reliabilitas jadwal pelayaran. Reliabilitas jadwal menunjukkan kemampuan layanan pelayaran untuk menjaga kesesuaian antara jadwal yang direncanakan dengan realisasi operasionalnya. Pada jaringan pelayaran liner, reliabilitas menjadi penting karena keterlambatan pada satu kapal atau satu \textit{port call} dapat berdampak pada rotasi layanan berikutnya. Oleh karena itu, penjadwalan \textit{voyage} kapal liner perlu mempertimbangkan keterkaitan antar \textit{port call}, kapasitas layanan pelabuhan, kendala pasang surut, serta potensi propagasi keterlambatan agar jadwal yang dihasilkan tetap layak dan reliabel secara operasional.
+
+\section{\textit{Job Shop Scheduling Problem} (JSSP)}
+
+\textit{Job Shop Scheduling Problem} (JSSP) merupakan salah satu permasalahan penjadwalan dalam optimasi kombinatorial. Secara umum, JSSP terdiri atas himpunan \textit{job} dan himpunan \textit{machine}. Setiap \textit{job} terdiri atas sejumlah operasi yang harus diproses pada \textit{machine} tertentu sesuai urutan yang telah ditentukan. Urutan \textit{machine} yang dilalui setiap \textit{job} bersifat tetap, tetapi tidak harus sama antar-\textit{job}~\citep{fernandez2025speed}.
+
+Misalkan $\mathcal{J}=\{1,2,\dots,n\}$ menyatakan himpunan indeks \textit{job} dan $\mathcal{M}=\{1,2,\dots,m\}$ menyatakan himpunan indeks \textit{machine}. Machine ke-$k$ dinotasikan sebagai $M_k$, dengan $k \in \mathcal{M}$. Setiap \textit{job} $j \in \mathcal{J}$ terdiri atas rangkaian operasi $\mathcal{O}_j = (O_{j,1}, O_{j,2}, \dots, O_{j,n_j})$, dengan $O_{j,l}$ menyatakan operasi ke-$l$ dari \textit{job} $j$, untuk $l=1,2,\dots,n_j$. Setiap operasi $O_{j,l}$ diproses pada \textit{machine} tertentu $M_{r_{j,l}}$, dengan $r_{j,l} \in \mathcal{M}$, dan memiliki waktu pemrosesan $p_{j,l}$. Jika $S_{j,l}$ dan $C_{j,l}$ masing-masing menyatakan waktu mulai dan waktu selesai operasi $O_{j,l}$, maka dapat dituliskan dalam persamaan berikut:
 \begin{equation}
-    C_{l,j} = S_{l,j} + p_{l,j}
-    \label{eq:servicetime}
+    C_{j,l} = S_{j,l} + p_{j,l}.
+    \label{eq:jssp_completion_time}
 \end{equation}
-di mana waktu keberangkatan pekerjaan $j$ ($C_{l,j}$) merupakan fungsi dari waktu mulai sandar aktual ($S_{l,j}$) ditambah durasi waktu pelayanan bongkar-muat atau penumpang di dermaga ($p_{l,j}$).
 
-\section{Permasalahan Penjadwalan dalam Sistem Pelayaran Kapal}
-Kemacetan pada pelabuhan akibat permintaan sandar yang melebihi kapasitas layanan merupakan kendala operasional yang krusial. Dalam sistem pelayaran, ketika dua atau lebih kapal dijadwalkan menggunakan dermaga yang sama secara bersamaan, sistem harus memiliki mekanisme \textit{clash avoidance} untuk mencegah tumpang tindih penggunaan fasilitas~\cite{pang2011ship}. Dalam kerangka model \textit{Job Shop Scheduling Problem} (JSSP), mekanisme penghindaran konflik ini diselesaikan melalui logika konstruksi jadwal semi-aktif yang memastikan kesiapan mesin. 
-
-Namun, mengadopsi pendekatan penalti lingkungan dari \cite{qu2024liner}, waktu mulai sandar aktual ($S_{l,j}$) tidak dapat dieksekusi secara naif hanya dengan mengevaluasi ketersediaan fasilitas dermaga yang telah ditinggalkan oleh kapal pendahulu ($C_{l,k}$). Waktu mulai operasi harus diformulasikan sebagai titik maksimum yang mensintesis tiga faktor: waktu kedatangan kapal ($A_{l,j}$), durasi penyelesaian antrean fisik akibat fasilitas penuh ($W_{l,j}^{queue}$), dan pembukaan jendela pasang surut yang valid ($TW_{r}^{start}$). Formulasi komprehensif ini diwujudkan dalam persamaan:
+JSSP memiliki dua kendala utama, yaitu kendala presedensi antaroperasi dalam satu \textit{job} dan kendala kapasitas \textit{machine}. Kendala presedensi menyatakan bahwa operasi ke-$(l+1)$ pada \textit{job} $j$ tidak dapat dimulai sebelum operasi ke-$l$ selesai diproses, sehingga:
 \begin{equation}
-    S_{l,j} = \max \{ TW_{r}^{start}, A_{l,j} + W_{l,j}^{queue} \}
-    \label{eq:start_time}
+    S_{j,l+1} \geq C_{j,l},
+    \quad \forall j \in \mathcal{J},\; l=1,2,\dots,n_j-1.
+    \label{eq:jssp_precedence}
 \end{equation}
-Persamaan adaptasi ini menegaskan bahwa kapal $j$ pada kunjungan ke-$l$ hanya dapat mulai dilayani apabila fasilitas dermaga telah sepenuhnya terbebas dari siklus antrean dan kondisi pasang air laut berada pada ambang batas operasional yang diizinkan. 
 
-Realitas fisik lingkungan ini juga mewajibkan waktu penyelesaian operasi ($C_{l,j}$) untuk dievaluasi terhadap batas akhir penurunan elevasi air sebelum draf kembali mencapai batas kritis ($TW_{r}^{end}$). Hambatan hidrologis ini direpresentasikan sebagai konstrain absolut yang tidak dapat dilanggar:
+Sementara itu, kendala kapasitas \textit{machine} menyatakan bahwa dua operasi berbeda yang membutuhkan \textit{machine} yang sama tidak boleh dijadwalkan pada interval waktu yang saling tumpang tindih. Untuk setiap pasangan operasi berbeda $O_{j,l}$ dan $O_{i,q}$ yang membutuhkan \textit{machine} yang sama, yaitu $r_{j,l}=r_{i,q}$, berlaku salah satu dari dua kondisi berikut:
 \begin{equation}
-    C_{l,j} \le TW_{r}^{end}
-    \label{eq:end_window}
+    S_{j,l} \geq C_{i,q}
+    \quad \text{atau} \quad
+    S_{i,q} \geq C_{j,l},
+    \quad \forall (j,l)\neq(i,q),\; r_{j,l}=r_{i,q}.
+    \label{eq:jssp_machine_capacity}
 \end{equation}
-Apabila kondisi keterlambatan operasi menyebabkan nilai $C_{l,j} > TW_{r}^{end}$, maka eksekusi sandar seluruhnya menjadi tidak \textit{feasible}, yang secara sistematis akan memaksa penundaan operasi menuju siklus pasang surut berikutnya dan mendisrupsi jadwal pelayaran.
 
-Akibat dari penundaan ini tidak hanya berdampak pada pelabuhan yang sedang dituju, namun juga terpropagasi terhadap pelabuhan selanjutnya yang dikunjungi dalam satu rotasi~\cite{chang2025port}. Permasalahan ini telah dibuktikan kebenarannya secara formal oleh~\cite{talley2016port}. Berdasarkan formulasi kendala perjalanan dari \cite{pang2011ship} yang ditranslasikan ke dalam notasi operasional model ini, propagasi waktu keterlambatan didefinisikan pada persamaan berikut:
-\begin{equation}
-    C_{l,j} + TSail_{l,j} \le A_{l+1,j}
-    \label{eq:delaytime}
-\end{equation}
-Dengan mengasumsikan waktu tempuh pelayaran ($TSail_{l,j}$) untuk pekerjaan $j$ bersifat konstan, persamaan ini mengimplikasikan bahwa setiap kemunduran ekstrem pada waktu keberangkatan ($C_{l,j}$) akibat antrean atau blokade pasang surut akan secara langsung menciptakan efek domino berupa keterlambatan kedatangan di perairan pelabuhan berikutnya ($A_{l+1,j}$).
+Dalam JSSP klasik, operasi umumnya diasumsikan bersifat \textit{non-preemptive}, yaitu operasi yang telah dimulai pada suatu \textit{machine} harus diselesaikan terlebih dahulu sebelum \textit{machine} tersebut digunakan oleh operasi lain. Dengan demikian, solusi JSSP berupa jadwal yang menentukan waktu mulai dan waktu selesai setiap operasi dengan tetap memenuhi kendala presedensi dan kapasitas \textit{machine}. Jadwal tersebut dapat divisualisasikan menggunakan diagram Gantt, di mana setiap baris merepresentasikan \textit{machine} dan setiap blok merepresentasikan operasi pada interval waktu tertentu, sebagaimana ditunjukkan pada~\ref{fig:jssp_gantt}.
 
-\section{Job Shop Scheduling Problem (JSSP)}
-Dari permasalahan dalam penjadwalan pelayaran liner yang telah dibahas sebelumnya, fungsi tujuan dari model \textit{Job Shop Scheduling Problem} (JSSP) pada penelitian ini adalah untuk minimasi total waktu keterlambatan atau \textit{tardiness}. JSSP yang digunakan merupakan varian klasik yang mendefinisikan himpunan pekerjaan $J$ ($j=1,2,\dots,n$) dan himpunan mesin $M$. Setiap pekerjaan $j$ terdiri dari serangkaian operasi yang harus diproses secara berurutan. Didefinisikan $O_{l,j}$ sebagai operasi urutan ke-$l$ ($l=1,2,\dots,m$) dari pekerjaan $j$. Operasi tersebut membutuhkan waktu pemrosesan $p_{l,j}$ dan harus dikerjakan pada mesin yang ditentukan secara spesifik, yaitu $r_{l,j}$ ($r_{l,j} \in M$)~\cite{fernandez2025speed}. Ilustrasi mengenai pengalokasian pekerjaan pada mesin dalam kerangka JSSP disajikan pada \ref{fig:jssp_gantt}.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{foto/JSSP.png}
-    \caption{Representasi Visual Solusi JSSP menggunakan Gantt Chart}
+    \caption{Ilustrasi representasi model JSSP~\citep{fernandez2025speed}.}
     \label{fig:jssp_gantt}
 \end{figure}
 
-Sebagai penggambaran representasi solusi JSSP pada konteks pelayaran liner, disajikan sebuah kasus sederhana yang terdiri dari dua pekerjaan ($n=2$) dan tiga mesin ($m=3$). Berdasarkan definisi variabel dan notasi sebelumnya, permasalahan ini dapat diuraikan sebagai berikut:
-\begin{enumerate}
-    \item Himpunan Pekerjaan ($J$): $\{1, 2\}$
-    \item Himpunan Mesin ($M$): $\{1, 2, 3\}$
-\end{enumerate} 
-di mana setiap pekerjaan $j$ memiliki urutan operasi pada mesin $r$ sebagai berikut:
-\begin{enumerate}
-    \item Pekerjaan $j=1$: Mesin $1 \rightarrow 2 \rightarrow 3$
-    \item Pekerjaan $j=2$: Mesin $2 \rightarrow 1$
-\end{enumerate}
-yang dapat dituliskan secara formal sebagai himpunan operasi $O_{l,j}$ dengan pemetaan mesin $r_{l,j}$ dengan durasi waktu pemrosesan $p_{l,j}$ sebagai berikut:
-\begin{enumerate}
-    \item Untuk Pekerjaan $j=1$:
-    \begin{enumerate}
-        \item Operasi 1 ($O_{1,1}$): Proses pada mesin $r_{1,1} = 1$ dengan durasi $p_{1,1}$.
-        \item Operasi 2 ($O_{2,1}$): Proses pada mesin $r_{2,1} = 2$ dengan durasi $p_{2,1}$.
-        \item Operasi 3 ($O_{3,1}$): Proses pada mesin $r_{3,1} = 3$ dengan durasi $p_{3,1}$.
-    \end{enumerate}
-    \item Untuk Pekerjaan $j=2$:
-    \begin{enumerate}
-        \item Operasi 1 ($O_{1,2}$): Proses pada mesin $r_{1,2} = 2$ dengan durasi $p_{1,2}$.
-        \item Operasi 2 ($O_{2,2}$): Proses pada mesin $r_{2,2} = 1$ dengan durasi $p_{2,2}$.
-    \end{enumerate}
-\end{enumerate}
-Dalam representasi ini, konflik penjadwalan teridentifikasi ketika operasi $O_{2,1}$ (pekerjaan $j=1$ di mesin 2) dan operasi $O_{1,2}$ (pekerjaan $j=2$ di mesin 2) membutuhkan mesin $r=2$ pada interval waktu yang beririsan.
+JSSP termasuk permasalahan optimasi kombinatorial yang sulit diselesaikan secara eksak pada ukuran masalah dengan dimensi yang besar. Oleh karena itu, banyak penelitian mengembangkan pendekatan aproksimasi dengan menggunakan heuristik dan metaheuristik untuk memperoleh solusi berkualitas baik dalam waktu komputasi yang lebih wajar~\citep{fernandez2025speed}.
 
-Menurut penelitian oleh~\cite{fernandez2025speed}, dalam menemukan solusi yang \textit{feasible} pada JSSP, waktu penyelesaian dari setiap operasi ke-$l$ pada pekerjaan $j$ pada mesin yang ditentukan ($R_{lj}$) dievaluasi menggunakan mekanisme jadwal semi-aktif. Jika didefinisikan $\gamma$ sebagai urutan posisi pekerjaan $j$ dalam antrean pada mesin tersebut, maka waktu penyelesaiannya ($C_{R_{lj}, \gamma}$) diformulasikan sebagai:
-\begin{equation}
-\begin{split}
-    C_{R_{lj}, \gamma} = \max \left( C_{R_{l-1,j}, \gamma'}, C_{R_{lj}, \gamma-1} \right) + p_{R_{lj},j} \\
-    \forall j \in \{1, \dots, n\}, l \in \{1, \dots, m\}
-\end{split}
-\label{eq:standard_jssp}
-\end{equation}
-di mana $C_{R_{l-1,j}, \gamma'}$ adalah waktu penyelesaian operasi sebelumnya dari pekerjaan yang sama, dan $C_{R_{lj}, \gamma-1}$ adalah waktu penyelesaian dari pekerjaan lain yang mendahului di mesin yang sama. Fungsi $\max$ merepresentasikan mekanisme antrean di mana operasi baru dapat dimulai hanya jika operasi sebelumnya selesai dan mesin telah kosong.
+Walaupun istilah \textit{job} dan \textit{machine} berasal dari konteks manufaktur, keduanya dapat dipahami sebagai abstraksi umum dalam penjadwalan. Dalam pengertian yang lebih luas, \textit{job} merepresentasikan entitas yang harus dijadwalkan, \textit{machine} merepresentasikan sumber daya terbatas, sedangkan \textit{operation} merepresentasikan aktivitas penggunaan suatu sumber daya oleh sebuah \textit{job}. Dengan sudut pandang ini, JSSP dapat diadaptasi pada domain lain selama permasalahan tersebut memiliki urutan aktivitas, keterbatasan sumber daya, dan konflik penggunaan sumber daya.
 
-Nilai waktu penyelesaian ($C_{l,j}$) yang dihasilkan dari operasi ini selanjutnya digunakan untuk mengevaluasi kinerja jadwal. Mengadopsi konsep pengukuran keterlambatan dari~\cite{lamorgese2019noncompact}, setiap kemunduran dari target waktu dievaluasi sebagai \textit{tardiness}. Dengan menyesuaikan formulasi tersebut ke dalam notasi operasional model ini, besaran keterlambatan ($\delta_{l,j}$) dihitung sebagai:
-\begin{equation}
-    \delta_{l,j} = \max(0, C_{l,j} - T_{l,j})
-    \label{eq:tardiness}
-\end{equation}
-di mana $C_{l,j}$ merepresentasikan waktu penyelesaian aktual dan $T_{l,j}$ adalah batas waktu target (\textit{due date}) keberangkatan yang ditetapkan. Persamaan ini memastikan bahwa nilai keterlambatan bernilai positif hanya jika kapal selesai dilayani melewati batas waktu targetnya.
+Dalam konteks penjadwalan transportasi, \citet{lange2018approaches} memodelkan penjadwalan kereta api sebagai \textit{Job Shop Scheduling Problem} dengan \textit{blocking constraints}. \ref{fig:jssp_train} menunjukkan contoh jaringan \textit{single-track} yang menjadi dasar abstraksi pemodelan tersebut. Jaringan tersebut terdiri atas titik batas A, B, D, dan E yang diasumsikan sebagai stasiun berkapasitas tak terbatas, stasiun C dengan dua \textit{track} paralel, serta sebuah \textit{siding} pada lintasan tunggal antara stasiun C dan percabangan menuju D dan E.
 
-Berdasarkan evaluasi individual tiap operasi tersebut, fungsi tujuan dari model optimasi JSSP pelayaran ini diformulasikan. Mengacu pada objektif standar minimasi total keterlambatan (\textit{total tardiness}) dalam teori penjadwalan~\cite{pinedo2016scheduling,lamorgese2019noncompact}, fungsi tujuan pada penelitian ini ditranslasikan secara spesifik ke dalam notasi operasional matriks armada sebagai:
-\begin{equation}
-    \min \sum_{j=1}^{n} \sum_{l=1}^{m} \delta_{l,j}
-\end{equation}
-di mana $n$ merupakan total keseluruhan pekerjaan (armada kapal yang dievaluasi), $m$ adalah total urutan operasi (kunjungan pelabuhan) yang harus dilalui oleh setiap kapal, dan $\delta_{l,j}$ merepresentasikan besaran nilai keterlambatan aktual yang dialami oleh kapal $j$ pada operasi kunjungan ke-$l$.
+Dalam abstraksi JSSP tersebut, kereta direpresentasikan sebagai \textit{job}, lintasan direpresentasikan sebagai \textit{machine}, sedangkan aktivitas kereta ketika melewati suatu \textit{track section} direpresentasikan sebagai \textit{operation}. Rute perjalanan setiap kereta membentuk \textit{technological order}, yaitu urutan operasi yang harus dipenuhi oleh \textit{job} terkait. Konflik penjadwalan terjadi ketika lebih dari satu kereta membutuhkan \textit{track section} yang sama pada waktu yang saling beririsan. Selain itu, karakteristik \textit{blocking} muncul karena kereta dapat tetap menahan suatu \textit{track section} sampai \textit{track section} berikutnya pada rutenya tersedia.
 
-\section{Crocodile Ambush Optimization Algorithm (CAOA)}
-Penelitian oleh~\cite{xu2025crocodile} mengusulkan \textit{Crocodile Ambush Optimization Algorithm} (CAOA), yang merupakan algoritma metaheuristik dalam klasifikasi \textit{swarm intelligence} yang terinspirasi dari perilaku buaya yang efisien energi dalam berburu di alam liar. Faktor pembeda dari algoritma CAOA dengan algoritma \textit{bio inspired} lainnya adalah dari dua perilaku dalam memangsa: \textit{energy-saving waiting} dan \textit{fierce ambushing}. Pada fase \textit{energy saving waiting}, buaya menunggu di satu titik untuk menghemat energi, lalu pada fase \textit{fierce ambushing}, buaya melakukan penyergapan secara eksplosif saat mangsa mendekat atau dalam kondisi yang menguntungkan.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{foto/jssp_train.png}
+    \caption{Ilustrasi jaringan \textit{single-track} sebagai dasar abstraksi penjadwalan kereta ke dalam JSSP~\citep{lange2018approaches}.}
+    \label{fig:jssp_train}
+\end{figure}
 
-Mekanisme konservasi dan peluruhan energi adaptif dalam algoritma CAOA berguna untuk memastikan solusi yang dihasilkan dari algoritma tidak terjebak pada solusi yang suboptimal (\textit{local optima}). Diberikan energi $E$, buaya sebagai agen melakukan eksplorasi pada ruang pencarian hingga mendapatkan solusi atau mencapai $E \le 0$ sebelum di reinisialisasi. Dinamika energi ini direpresentasikan dalam CAOA pada persamaan:
-\begin{equation}
-    E_i^{t+1} = E_i^t - \gamma \cdot ||\Delta x_i||
-    \label{eq:energydecay}
-\end{equation}
-dengan $E_i^{t+1}$ dan $E_i^t$ sebagai level energi dari agen ke-$i$ dalam iterasi $t+1$ dan $t$. Parameter $\gamma$ didefinisikan sebagai yang menentukan laju pengurangan energi per satuan jarak. Sedangkan $||\Delta x_i||$ menghitung jarak Euclidean yang telah ditempuh agen pada iterasi saat ini. Adapun formulasi untuk mengkomputasi jarak Euclidean sebagai berikut:
-\begin{equation}
-    ||\Delta x_i|| = \sqrt{\sum_{j=1}^{D} (x_{i,j}^{t+1} - x_{i,j}^{t})^2}
-    \label{eq:euclidean}
-\end{equation}
-persamaan ini mendefinisikan $D$ sebagai dimensi dari ruang pencarian, dengan $x_{i,j}^{t+1}$ dan $x_{i,j}^{t}$ sebagai posisi agen ke-$i$ pada dimensi ke-$j$ untuk iterasi $t$ dan $t+1$.
+Dengan demikian, model JSSP menyediakan kerangka konseptual yang relevan untuk memodelkan permasalahan penjadwalan transportasi, karena mampu merepresentasikan entitas yang bergerak sebagai \textit{job}, sumber daya terbatas sebagai \textit{machine}, serta aktivitas berurutan sebagai \textit{operation}.
 
-Untuk menjaga diversitas populasi, algoritma CAOA mengimplementasikan seleksi pemimpin secara stokastik yang diberikan pada persamaan berikut:
-\begin{equation}
-    P(x_i) = \frac{1}{1 + f(x_i)}
-    \label{eq:stochasticleader}
-\end{equation}
-di mana $f(x_i)$ merupakan nilai \textit{fitness} dari agen ke-$i$, dan peluang agen untuk terpilih sebagai pemimpin $P(x_i)$. Terminologi $\frac{1}{1 + f(x_i)}$ memastikan bahwa agen dengan nilai \textit{fitness} yang lebih rendah memiliki probabilitas yang lebih tinggi untuk menjadi pemimpin. Hal ini menjadikan algoritma untuk tidak terpaku pada solusi terbaik saat ini, dengan demikian dapat terhindar dari konvergensi dini.
 
-Dalam kelas kompleksitas optimasi \textit{NP-hard}, pendekatan dengan algoritma metaheuristik digunakan untuk mendapatkan solusi \textit{quasi-optimal} dalam waktu komputasi yang wajar, dan untuk mendapatkan hasil ini, dibutuhkan algoritma yang dapat menyeimbangkan fase eksplorasi dan eksploitasi dengan baik. Dalam menyeimbangkan antara fase tersebut, algoritma CAOA menjawab tantangan ini dengan memodelkan perilaku buaya yang mampu menyesuaikan taktik penyergapannya secara dinamis berdasarkan isyarat dari lingkungan sekitarnya. Isyarat lingkungan ini dimodelkan melalui mekanisme timing of attacks yang memantau fluktuasi nilai fungsi tujuan ($\Delta f$). Pergerakan adaptif atau serangan hanya akan dipicu apabila perubahan absolut pada nilai \textit{fitness} ($|\Delta f(x_i)|$) melampaui suatu ambang batas parameter $\delta$:
+\subsection{Fungsi Objektif pada JSSP}
+
+Fungsi objektif pada JSSP bergantung pada ukuran performa yang ingin dioptimalkan. Salah satu fungsi objektif yang umum digunakan adalah minimasi \textit{makespan}, yaitu waktu penyelesaian seluruh \textit{job}. Waktu selesai \textit{job} $j$ dinyatakan sebagai waktu selesai operasi terakhirnya, yaitu:
 \begin{equation}
-    |\Delta f(x_i)| > \delta
+    C_j = C_{j,n_j}.
+    \label{eq:jssp_job_completion_time}
 \end{equation}
-mekanisme ini mencegah agen melakukan pergerakan yang tidak perlu saat perubahan solusi dianggap tidak signifikan, sehingga meningkatkan efisiensi komputasi. Setelah kondisi ambang batas terpenuhi, pembaruan posisi agen dieksekusi mengikuti formulasi berikut:
+
+Pada JSSP dengan objektif minimasi \textit{makespan}, ukuran performa dinyatakan sebagai waktu selesai maksimum dari seluruh \textit{job}, yaitu
 \begin{equation}
-    x_{i}^{t+1} = x_{i}^{t} + \alpha \cdot (best_j^t - x_{i,j}^t) + \beta \cdot (1 - 2r)
-    \label{eq:posiupdate}
+    C_{\max} = \max_{j \in \mathcal{J}} C_j.
+    \label{eq:jssp_makespan}
 \end{equation}
-dengan $x_{i}^{t+1}$ merupakan posisi yang di perbarui dari agen ke-$i$ dalam ruang pencarian, $x_{i}^{t}$ didefinisikan sebagai posisi saat ini dari agen ke-$i$, $best_j^t$ adalah komponen posisi ke-$j$ dari agen pemimpin dalam iterasi $t$, dan $\alpha$ sebagai \textit{step size parameter} yang mengendalikan pengaruh dari pemimpin, $\beta$ berfungsi sebagai pengukur besarnya gangguan acak, dan $r$ adalah bilangan acak yang terdistribusi secara seragam pada [0,1]. Secara keseluruhan, alur kerja dan logika keputusan dalam algoritma CAOA standar dapat dilihat pada~\ref{fig:caoaflowchart}.
+objektif \textit{makespan} banyak digunakan karena merepresentasikan durasi total yang dibutuhkan untuk menyelesaikan seluruh pekerjaan dalam sistem~\citep{fernandez2025speed}.
+
+Selain \textit{makespan}, ukuran performa berbasis keterlambatan juga digunakan pada permasalahan penjadwalan yang memiliki target waktu penyelesaian atau \textit{due date}. Dalam konteks JSSP dengan \textit{due date}, \citet{wang2025improved} menjelaskan bahwa minimasi \textit{total weighted tardiness} merupakan ukuran evaluasi penting ketika seluruh \textit{due date} tidak dapat dipenuhi. Ukuran ini mempertimbangkan keterlambatan penyelesaian \textit{job} terhadap \textit{due date}, sekaligus memperhitungkan bobot atau tingkat kepentingan setiap \textit{job}. Tardiness dari \textit{job} $j$ dapat dinyatakan sebagai formulasi berikut:
+\begin{equation}
+    T_j = \max\{0, C_j - d_j\},
+    \label{eq:jssp_tardiness}
+\end{equation}
+dengan $C_j$ menyatakan waktu selesai \textit{job} $j$ dan $d_j$ menyatakan \textit{due date} dari \textit{job} tersebut. Berdasarkan definisi tersebut, fungsi objektif minimasi \textit{total weighted tardiness} dapat dinyatakan sebagai:
+\begin{equation}
+    \min \sum_{j \in \mathcal{J}} w_j T_j
+    =
+    \min \sum_{j \in \mathcal{J}} w_j \max\{0, C_j - d_j\},
+    \label{eq:jssp_total_weighted_tardiness}
+\end{equation}
+dengan $w_j$ menyatakan bobot atau tingkat kepentingan dari \textit{job} $j$. Komponen $\max\{0,C_j-d_j\}$ menunjukkan bahwa keterlambatan hanya dihitung apabila waktu selesai \textit{job} melebihi \textit{due date}. Apabila suatu \textit{job} selesai sebelum atau tepat pada \textit{due date}, maka kontribusi keterlambatannya bernilai nol. Bobot $w_j$ digunakan untuk merepresentasikan bahwa keterlambatan pada \textit{job} tertentu dapat memiliki dampak yang lebih besar dibandingkan keterlambatan pada \textit{job} lainnya. Dengan demikian, objektif \textit{total weighted tardiness} tidak hanya berupaya mengurangi jumlah keterlambatan secara keseluruhan, tetapi juga memberi penalti lebih besar pada keterlambatan \textit{job} yang memiliki tingkat kepentingan lebih tinggi.
+
+Apabila seluruh \textit{job} memiliki bobot yang seragam, yaitu $w_j=1$ untuk setiap $j \in \mathcal{J}$, maka Persamaan~\eqref{eq:jssp_total_weighted_tardiness} tereduksi menjadi minimasi \textit{total tardiness}. Dalam konteks JSSP, \citet{lange2019solution} mendefinisikan \textit{tardiness} suatu \textit{job} sebagaimana pada Persamaan~\eqref{eq:jssp_tardiness}. Berdasarkan definisi tersebut, objektif minimasi \textit{total tardiness} dapat dituliskan sebagai:
+\begin{equation}
+    \min \sum_{j \in \mathcal{J}} T_j
+    =
+    \min \sum_{j \in \mathcal{J}} \max\{0, C_j - d_j\}.
+    \label{eq:jssp_total_tardiness}
+\end{equation}
+Dengan demikian, \textit{total tardiness} dapat dipandang sebagai kasus khusus dari \textit{total weighted tardiness} ketika seluruh \textit{job} memiliki tingkat kepentingan yang sama. Pada subbab selanjutnya, akan dibahas beberapa varian JSSP yang relevan dengan kendala yang dihadapi dalam penelitian ini.
+
+\subsection{JSSP dengan Jendela Ketersediaan \textit{Machine}}
+
+Pada JSSP klasik, \textit{machine} umumnya diasumsikan tersedia secara kontinu sepanjang horizon penjadwalan. Dengan asumsi tersebut, suatu operasi dapat dijadwalkan pada \textit{machine} yang dibutuhkan selama tidak melanggar kendala presedensi antaroperasi dan tidak menimbulkan tumpang tindih dengan operasi lain pada \textit{machine} yang sama. Namun, asumsi ketersediaan kontinu tersebut tidak selalu sesuai dengan kondisi riil. \citet{ma2010survey} menjelaskan bahwa sebagian besar penelitian penjadwalan mengasumsikan \textit{machine} tersedia sepanjang periode penjadwalan, padahal dalam lingkungan industri \textit{machine} dapat menjadi tidak tersedia pada periode tertentu, misalnya akibat \textit{breakdown}, perawatan preventif, atau pekerjaan yang telah dijadwalkan sebelumnya. Sejalan dengan itu, \citet{schmidt2000scheduling} mendefinisikan sistem dengan keterbatasan ketersediaan sebagai sistem \textit{machine} yang tidak beroperasi secara kontinu, melainkan hanya siap memproses pekerjaan pada interval waktu ketersediaan tertentu. Oleh karena itu, pada permasalahan penjadwalan yang lebih realistis, ketersediaan \textit{machine} perlu diperlakukan sebagai kendala tambahan selain kendala presedensi dan kapasitas \textit{machine}.
+
+Setiap \textit{machine} $M_k$, dengan $k \in \mathcal{M}$, dapat memiliki sejumlah jendela ketersediaan yang menunjukkan interval waktu ketika \textit{machine} tersebut dapat digunakan untuk memproses operasi. Himpunan jendela ketersediaan \textit{machine} $M_k$ dinyatakan sebagai:
+\begin{equation}
+    A_k = \{[a_{k,1}, b_{k,1}), [a_{k,2}, b_{k,2}), \dots, [a_{k,v_k}, b_{k,v_k})\},
+    \label{eq:machine_availability_windows}
+\end{equation}
+dengan $a_{k,v}$ dan $b_{k,v}$ masing-masing menyatakan waktu awal dan waktu akhir jendela ketersediaan ke-$v$ dari \textit{machine} $M_k$, untuk $v=1,2,\dots,v_k$. Formulasi ini mengikuti konsep \textit{limited machine availability} pada \citet{schmidt2000scheduling}, yang menyatakan bahwa suatu \textit{machine} hanya tersedia untuk pemrosesan pada sejumlah interval waktu tertentu. Di luar interval tersebut, \textit{machine} dianggap tidak tersedia sehingga operasi yang membutuhkan \textit{machine} tersebut tidak dapat dijadwalkan secara langsung pada waktu tersebut.
+
+Representasi jendela ketersediaan dalam bentuk interval waktu juga digunakan oleh \citet{son2021resolution} pada permasalahan penjadwalan \textit{single machine} dengan \textit{available time-windows}. Dalam model tersebut, himpunan jendela ketersediaan dinyatakan sebagai $W=\{W_1,W_2,\dots,W_m\}$, dengan $W_t$ menyatakan jendela waktu ke-$t$ dan $w_t$ menyatakan ukuran dari jendela tersebut. \citet{son2021resolution} juga menggunakan istilah \textit{break-time} untuk menyatakan titik batas antarjendela ketersediaan. Gambar~\ref{fig:available_time_windows_son} menunjukkan contoh representasi \textit{available time-windows}, yaitu interval $[0,7)$, $[7,15)$, $[15,25)$, $[25,38)$, dan $[38,+\infty)$ yang dipisahkan oleh \textit{break-time} pada $t=7$, $t=15$, $t=25$, dan $t=38$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{foto/available_time_windows_son.png}
+    \caption{Representasi \textit{available time-windows} pada sumbu waktu~\citep{son2021resolution}.}
+    \label{fig:available_time_windows_son}
+\end{figure}
+
+Meskipun \citet{son2021resolution} membahas permasalahan pada lingkungan \textit{single machine}, representasi jendela ketersediaan tersebut dapat digeneralisasi pada lingkungan JSSP yang melibatkan banyak \textit{machine}. Pada JSSP dengan jendela ketersediaan \textit{machine}, setiap \textit{machine} dapat memiliki himpunan interval ketersediaannya masing-masing. Oleh karena itu, suatu operasi tidak hanya harus memenuhi kendala presedensi antaroperasi dan kendala kapasitas \textit{machine}, tetapi juga harus dijadwalkan pada interval ketika \textit{machine} yang dibutuhkan berada dalam kondisi tersedia.
+
+Misalkan operasi $O_{j,l}$ membutuhkan \textit{machine} $M_k$, atau secara ekuivalen $r_{j,l}=k$. Jika seluruh durasi operasi harus berlangsung pada jendela ketersediaan \textit{machine}, maka operasi $O_{j,l}$ dikatakan feasible terhadap jendela ketersediaan apabila terdapat suatu interval $[a_{k,v},b_{k,v}) \in A_k$ sedemikian sehingga:
+\begin{equation}
+    a_{k,v} \leq S_{j,l}
+    \quad \text{dan} \quad
+    C_{j,l} \leq b_{k,v},
+    \quad \exists v \in \{1,2,\dots,v_k\},\; r_{j,l}=k.
+    \label{eq:operation_within_availability_window}
+\end{equation}
+dengan kata lain, interval pemrosesan operasi $[S_{j,l},C_{j,l})$ harus berada sepenuhnya di dalam salah satu jendela ketersediaan \textit{machine} yang digunakan.
+
+Pendekatan tersebut sejalan dengan \citet{tamssaouet2018metaheuristics}, yang membahas JSSP dengan periode ketidaktersediaan \textit{machine}. Dalam model tersebut, setiap operasi bersifat \textit{non-preemptive}, sehingga operasi yang telah dimulai harus diselesaikan tanpa terinterupsi oleh periode ketika \textit{machine} tidak tersedia. Jika himpunan periode ketidaktersediaan \textit{machine} $M_k$ dinyatakan sebagai:
+\begin{equation}
+    H_k = \{h_{k,1}, h_{k,2}, \dots, h_{k,u_k}\},
+    \label{eq:machine_unavailability_periods}
+\end{equation}
+dengan $h_{k,u}=[\alpha_{k,u},\beta_{k,u})$ menyatakan periode ketidaktersediaan ke-$u$ pada \textit{machine} $M_k$, maka secara ekuivalen operasi $O_{j,l}$ feasible apabila interval pemrosesannya tidak beririsan dengan setiap periode ketidaktersediaan pada \textit{machine} tersebut, yaitu:
+\begin{equation}
+    [S_{j,l},C_{j,l}) \cap [\alpha_{k,u},\beta_{k,u}) = \varnothing,
+    \quad \forall u=1,2,\dots,u_k,\; r_{j,l}=k.
+    \label{eq:no_overlap_unavailability}
+\end{equation}
+Persamaan~\eqref{eq:operation_within_availability_window} memandang kendala dari sisi jendela ketersediaan, sedangkan Persamaan~\eqref{eq:no_overlap_unavailability} memandang kendala dari sisi periode ketidaktersediaan. Keduanya merepresentasikan prinsip yang sama, yaitu operasi tidak boleh diproses ketika \textit{machine} berada dalam kondisi tidak tersedia.
+
+Apabila waktu mulai kandidat suatu operasi berada di luar jendela ketersediaan, atau apabila interval pemrosesannya akan beririsan dengan periode ketidaktersediaan \textit{machine}, maka operasi tersebut tidak dapat langsung dijadwalkan pada waktu tersebut. Dalam kondisi demikian, waktu mulai operasi perlu disesuaikan ke waktu berikutnya yang feasible. \citet{tamssaouet2018metaheuristics} menerapkan mekanisme ini melalui fungsi penyesuaian \textit{earliest start date}, yaitu dengan memeriksa apakah interval pemrosesan operasi beririsan dengan periode ketidaktersediaan \textit{machine}. Jika terjadi irisan, waktu mulai operasi ditunda hingga akhir periode ketidaktersediaan tersebut, kemudian kelayakannya diperiksa kembali terhadap periode ketidaktersediaan berikutnya. Mekanisme penundaan tersebut dapat dipahami sebagai proses penggeseran operasi ke jendela ketersediaan berikutnya yang feasible. Akibatnya, jendela ketersediaan \textit{machine} dapat menimbulkan waktu tunggu tambahan pada jadwal. Operasi yang secara presedensi dan kapasitas \textit{machine} sudah memungkinkan untuk dijalankan belum tentu dapat langsung diproses apabila \textit{machine} berada di luar interval ketersediaannya.
+
+
+\subsection{JSSP dengan Proses \textit{Reentrant}}
+
+Pada JSSP klasik, setiap \textit{job} terdiri atas sejumlah operasi yang harus diproses pada \textit{machine} tertentu dengan urutan yang telah ditentukan. Dalam banyak formulasi klasik, suatu \textit{job} umumnya diasumsikan mengunjungi setiap \textit{machine} paling banyak satu kali. Namun, asumsi tersebut tidak selalu sesuai dengan kondisi riil, karena pada beberapa sistem produksi maupun sistem layanan, suatu \textit{job} dapat membutuhkan \textit{machine} yang sama lebih dari satu kali pada tahapan operasi yang berbeda.
+
+Kondisi tersebut dikenal sebagai proses \textit{reentrant}. \citet{pan2005mixed} menjelaskan bahwa karakteristik dasar dari \textit{reentrant job shop} adalah adanya kemungkinan suatu \textit{job} mengunjungi \textit{machine} tertentu lebih dari satu kali. Dengan demikian, \textit{reentrant job shop scheduling problem} dapat dipandang sebagai perluasan dari JSSP klasik, karena urutan operasi suatu \textit{job} tidak hanya melibatkan perpindahan antar-\textit{machine}, tetapi juga dapat mencakup kunjungan berulang ke \textit{machine} yang sama.
+
+Secara umum, misalkan suatu \textit{job} $j \in \mathcal{J}$ terdiri atas urutan atau rangkaian operasi $\mathcal{O}_j = (O_{j,1}, O_{j,2}, \dots, O_{j,n_j})$, dengan setiap operasi $O_{j,l}$ membutuhkan \textit{machine} tertentu. Pada JSSP klasik, suatu \textit{machine} biasanya muncul paling banyak satu kali dalam rangkaian operasi suatu \textit{job}. Sebaliknya, pada JSSP dengan proses \textit{reentrant}, terdapat kemungkinan operasi berbeda dari \textit{job} yang sama membutuhkan \textit{machine} yang sama, misalnya $M_1 \rightarrow M_2 \rightarrow M_3 \rightarrow M_2 \rightarrow M_1$. Pada contoh tersebut, \textit{machine} $M_1$ dan $M_2$ dikunjungi lebih dari satu kali oleh \textit{job} yang sama, tetapi pada posisi operasi yang berbeda. Oleh karena itu, setiap kunjungan tetap dipandang sebagai operasi yang berbeda dan harus mengikuti urutan presedensi yang telah ditentukan.
+
+Dalam model \citet{pan2005mixed}, setiap \textit{job} $j$ memiliki sejumlah operasi $n_j$, dengan $O_{j,l}$ menyatakan operasi ke-$l$ dari \textit{job} $j$, $p_{j,l}$ menyatakan waktu proses operasi tersebut, dan $x_{j,l,k}$ bernilai 1 apabila operasi $O_{j,l}$ membutuhkan \textit{machine} $M_k$. Formulasi tersebut mempertahankan kendala presedensi antaroperasi dalam satu \textit{job}, yaitu operasi berikutnya tidak dapat dimulai sebelum operasi sebelumnya selesai. Selain itu, kendala kapasitas \textit{machine} tetap berlaku, sehingga dua operasi yang membutuhkan \textit{machine} yang sama tidak dapat diproses secara bersamaan.
+
+Untuk merepresentasikan struktur \textit{reentrant}, \citet{pan2005mixed} juga memperkenalkan konsep \textit{layer division}. Ide dasarnya adalah membagi urutan operasi suatu \textit{job} ke dalam beberapa \textit{layer}, dengan ketentuan bahwa dalam satu \textit{layer} suatu \textit{job} mengunjungi \textit{machine} tertentu paling banyak satu kali. Salah satu prosedur yang digunakan adalah \textit{Layer Division by Reentering} (LDR), yaitu prosedur pembentukan \textit{layer} baru ketika suatu operasi membutuhkan \textit{machine} yang sebelumnya sudah muncul pada \textit{layer} yang sedang dibentuk. Dengan demikian, kunjungan ulang ke \textit{machine} yang sama menjadi penanda terjadinya \textit{reentry} dan ditempatkan pada \textit{layer} berikutnya.
+
+Sebagai contoh, pada urutan \textit{machine} $M_1 \rightarrow M_2 \rightarrow M_3 \rightarrow M_2 \rightarrow M_1$, operasi pada $M_1$, $M_2$, dan $M_3$ dapat ditempatkan pada \textit{layer} pertama karena belum terdapat \textit{machine} yang berulang. Ketika operasi berikutnya kembali membutuhkan $M_2$, terjadi proses \textit{reentrant} karena $M_2$ sudah muncul pada \textit{layer} pertama. Oleh karena itu, operasi tersebut ditempatkan pada \textit{layer} berikutnya. Pembagian ini tidak mengubah urutan presedensi operasi, tetapi membantu merepresentasikan kunjungan berulang ke \textit{machine} yang sama secara lebih sistematis.
+
+Proses \textit{reentrant} menyebabkan struktur penjadwalan menjadi lebih kompleks karena suatu \textit{job} dapat kembali membutuhkan \textit{machine} yang sama pada tahap operasi yang berbeda. Meskipun operasi-operasi tersebut tetap diatur oleh kendala presedensi sehingga tidak saling tumpang tindih dalam satu \textit{job}, kunjungan ulang tersebut menambah kompleksitas alokasi \textit{machine} ketika berinteraksi dengan operasi dari \textit{job} lain. Oleh karena itu, meskipun suatu \textit{job} kembali ke \textit{machine} yang sama, kunjungan tersebut tetap harus diperlakukan sebagai operasi terpisah yang memiliki posisi tertentu dalam urutan operasi dari \textit{job} tersebut.
+
+Dalam konteks penjadwalan transportasi, konsep \textit{reentrant} dapat digunakan untuk merepresentasikan kondisi ketika suatu entitas bergerak kembali menggunakan sumber daya yang sama pada tahap perjalanan yang berbeda. Misalnya, pada penjadwalan pelayaran, sebuah kapal dapat mengunjungi pelabuhan yang sama lebih dari satu kali dalam satu rangkaian rute. Jika kapal direpresentasikan sebagai \textit{job}, pelabuhan sebagai \textit{machine}, dan kunjungan kapal ke pelabuhan sebagai \textit{operation}, maka kunjungan ulang ke pelabuhan yang sama dapat diabstraksikan sebagai proses \textit{reentrant}. Dengan demikian, proses \textit{reentrant} memungkinkan model JSSP merepresentasikan rute yang memiliki kunjungan berulang terhadap sumber daya yang sama.
+
+\section{Representasi Solusi dan Teknik \textit{Decoding} dalam JSSP}
+
+Pada JSSP, solusi akhir berupa jadwal yang menentukan waktu mulai dan waktu selesai setiap operasi pada \textit{machine} tertentu dengan tetap memenuhi kendala presedensi dan kendala kapasitas \textit{machine}. Namun, pada pendekatan metaheuristik, solusi tidak selalu direpresentasikan secara langsung sebagai jadwal lengkap. Hal ini karena banyak algoritma metaheuristik bekerja pada ruang pencarian kontinu, sedangkan JSSP merupakan permasalahan kombinatorial yang membutuhkan keputusan diskrit berupa urutan operasi. Oleh karena itu, diperlukan mekanisme representasi solusi yang dapat menghubungkan ruang kontinu algoritma dengan ruang diskrit penjadwalan.
+
+\subsection{Representasi Solusi Berbasis \textit{Random-Key}}
+
+Salah satu pendekatan yang dapat digunakan untuk menghubungkan ruang kontinu dan ruang diskrit pada permasalahan penjadwalan adalah \textit{random-key encoding}. Konsep \textit{random keys} diperkenalkan oleh \citet{bean1994genetic} sebagai representasi kromosom berbasis bilangan real untuk permasalahan \textit{sequencing} dan optimasi. Dalam pendekatan tersebut, setiap solusi direpresentasikan oleh sekumpulan bilangan acak yang berperan sebagai kunci pengurutan. Solusi diskrit kemudian diperoleh dengan mengurutkan nilai-nilai kunci tersebut dan menerjemahkan hasil pengurutan ke dalam urutan keputusan.
+
+Pada konteks JSSP, \citet{dao2018parallel} menggunakan prinsip \textit{random-key encoding} untuk menjembatani ruang solusi diskrit JSSP dengan algoritma metaheuristik yang bekerja pada representasi kontinu. JSSP membutuhkan keputusan diskrit berupa urutan pemrosesan operasi, sedangkan algoritma metaheuristik berbasis populasi sering kali memperbarui posisi individu dalam ruang kontinu. Oleh karena itu, \textit{random-key encoding} digunakan untuk mentransformasikan posisi individu berupa vektor bilangan real menjadi urutan diskrit yang dapat digunakan dalam proses penjadwalan.
+
+Misalkan $\mathcal{J}=\{1,2,\dots,n\}$ menyatakan himpunan indeks \textit{job}. Setiap \textit{job} $j \in \mathcal{J}$ terdiri atas rangkaian operasi $\mathcal{O}_j = (O_{j,1}, O_{j,2}, \dots, O_{j,n_j})$, dengan $n_j$ menyatakan jumlah operasi pada \textit{job} $j$. Jumlah seluruh operasi yang harus dijadwalkan dirumuskan sebagai berikut:
+\begin{equation}
+    N = \sum_{j \in \mathcal{J}} n_j.
+    \label{eq:total_operations_random_key}
+\end{equation}
+
+Suatu kandidat solusi dapat direpresentasikan sebagai vektor kontinu sebagai berikut:
+\begin{equation}
+    X = (x_1,x_2,\dots,x_N), 
+    \quad x_r \in [0,1],
+    \label{eq:random_key_vector}
+\end{equation}
+dengan $x_r$ menyatakan nilai kunci atau prioritas pada posisi ke-$r$. Nilai-nilai kontinu tersebut kemudian diurutkan secara menaik untuk membentuk urutan posisi:
+\begin{equation}
+    \pi_X = \operatorname{argsort}_{r \in \{1,\dots,N\}}(x_r),
+    \label{eq:random_key_argsort}
+\end{equation}
+dengan $\pi_X$ menyatakan urutan posisi berdasarkan nilai $x_r$ dari yang terkecil hingga terbesar.
+
+Pada representasi berbasis indeks \textit{job}, setiap posisi dalam $\pi_X$ dipetakan menjadi indeks \textit{job}. Mekanisme ini sejalan dengan contoh \textit{random-key encoding} pada JSSP yang ditunjukkan oleh \citet{dao2018parallel}, yaitu hasil pengurutan bilangan real diterjemahkan menjadi urutan indeks \textit{job}, kemudian setiap kemunculan indeks \textit{job} dibaca sebagai operasi berikutnya dari \textit{job} tersebut.
+
+Misalkan $g:\{1,2,\dots,N\}\rightarrow \mathcal{J}$ menyatakan fungsi yang memetakan posisi ke-$r$ ke indeks \textit{job} tertentu. Dengan demikian, urutan indeks \textit{job} hasil \textit{random-key} dapat dituliskan sebagai berikut:
+\begin{equation}
+    \Pi_X =
+    \big(
+        g(\pi_X(1)),
+        g(\pi_X(2)),
+        \dots,
+        g(\pi_X(N))
+    \big),
+    \label{eq:job_index_sequence}
+\end{equation}
+dengan $\Pi_X$ menyatakan urutan kemunculan indeks \textit{job}.
+
+Urutan $\Pi_X$ belum langsung menyatakan jadwal, tetapi dapat diterjemahkan menjadi urutan operasi dengan membaca kemunculan indeks \textit{job} dari kiri ke kanan. Kemunculan pertama dari indeks \textit{job} $j$ merepresentasikan operasi pertama $O_{j,1}$, kemunculan kedua merepresentasikan operasi kedua $O_{j,2}$, dan seterusnya. Secara umum, jika indeks \textit{job} $j$ muncul untuk ke-$q$ kalinya dalam $\Pi_X$, maka kemunculan tersebut merepresentasikan operasi
+\begin{equation}
+    j^{(q)} \longmapsto O_{j,q}.
+    \label{eq:job_occurrence_to_operation}
+\end{equation}
+dengan mekanisme ini, urutan operasi dalam setiap \textit{job} tetap mengikuti kendala presedensi, karena operasi $O_{j,q+1}$ hanya dapat direpresentasikan setelah kemunculan ke-$q$ dari indeks \textit{job} yang sama.
+
+Sebagai ilustrasi, apabila diperoleh urutan indeks \textit{job} $\Pi_X = (1,3,1,3,2,2,1,2,3)$, maka pembacaan dari kiri ke kanan menghasilkan urutan operasi $O_{1,1} \rightarrow O_{3,1} \rightarrow O_{1,2} \rightarrow O_{3,2} \rightarrow O_{2,1} \rightarrow O_{2,2} \rightarrow O_{1,3} \rightarrow O_{2,3} \rightarrow O_{3,3}$.
+Contoh tersebut menunjukkan bahwa representasi berbasis indeks \textit{job} dapat menghasilkan urutan operasi yang tetap menjaga presedensi internal setiap \textit{job}.
+
+Dalam konteks ini, vektor $X$ belum merepresentasikan jadwal secara langsung. Vektor tersebut menghasilkan urutan prioritas berbasis indeks \textit{job} yang kemudian diterjemahkan menjadi urutan operasi. Jadwal aktual tetap harus dibentuk melalui proses \textit{decoding}, karena urutan hasil \textit{random-key} masih perlu disesuaikan dengan ketersediaan \textit{machine}, kapasitas \textit{machine}, dan kendala operasional lain yang berlaku pada sistem penjadwalan.
+
+\subsection{\textit{Priority-Based Decoding} pada JSSP}
+
+Proses \textit{decoding} merupakan mekanisme untuk menerjemahkan representasi solusi menjadi jadwal aktual. Dalam JSSP, representasi berbasis prioritas tidak dapat langsung diperlakukan sebagai jadwal akhir, karena setiap operasi tetap harus memenuhi kendala presedensi dalam \textit{job} dan kendala penggunaan \textit{machine}. Oleh karena itu, proses \textit{decoding} dilakukan secara bertahap dengan hanya mempertimbangkan operasi yang telah memenuhi syarat untuk dijadwalkan.
+
+Konsep tersebut sejalan dengan skema \textit{priority dispatching rules} (PDR). \citet{zhang2020learning} menjelaskan bahwa metode berbasis PDR menyelesaikan JSSP melalui serangkaian keputusan berurutan. Pada setiap langkah, himpunan operasi yang \textit{eligible} terlebih dahulu diidentifikasi, yaitu operasi yang operasi pendahulunya telah dijadwalkan. Selanjutnya, suatu aturan prioritas digunakan untuk menghitung indeks prioritas bagi setiap operasi \textit{eligible}, kemudian operasi dengan prioritas tertinggi dipilih untuk dijadwalkan. Dengan demikian, proses pembentukan jadwal tidak dilakukan dengan mengeksekusi seluruh urutan prioritas secara langsung, melainkan melalui pemilihan bertahap terhadap operasi yang layak dijadwalkan pada kondisi saat itu.
+
+Misalkan $\mathcal{E}_t$ menyatakan himpunan operasi \textit{eligible} pada langkah \textit{decoding} ke-$t$. Himpunan ini berisi operasi-operasi yang telah memenuhi kendala presedensi, sehingga dapat dipertimbangkan untuk dijadwalkan pada langkah tersebut. Jika $P(o)$ menyatakan nilai prioritas operasi $o \in \mathcal{E}_t$, maka pemilihan operasi pada langkah tersebut dapat dinyatakan sebagai:
+\begin{equation}
+    o_t^* = \arg\min_{o \in \mathcal{E}_t} P(o),
+    \label{eq:priority_selection}
+\end{equation}
+apabila nilai prioritas yang lebih kecil didefinisikan sebagai prioritas yang lebih tinggi. Dalam representasi berbasis \textit{random-key}, nilai prioritas tersebut diperoleh dari nilai kunci pada vektor solusi yang berkaitan dengan operasi terkait.
+
+Setelah operasi $o_t^*$ dipilih, \textit{decoder} perlu menentukan periode waktu feasible untuk menempatkan operasi tersebut pada \textit{machine} yang dibutuhkan. \citet{zhang2020learning} menegaskan bahwa pemilihan operasi saja belum cukup, karena waktu mulai operasi juga perlu ditentukan. Untuk membentuk jadwal yang rapat, operasi yang dipilih ditempatkan pada periode waktu feasible paling awal pada \textit{machine} yang dibutuhkan. Secara konseptual, jika $o_t^*=O_{j,l}$, maka operasi tersebut membutuhkan \textit{machine} $M_{r_{j,l}}$, sehingga proses penempatan operasi dapat dipandang sebagai pencarian slot waktu feasible paling awal pada \textit{machine} tersebut.
+
+Dengan demikian, \textit{priority-based decoding} pada JSSP dapat dipahami sebagai proses pembentukan jadwal secara bertahap. Pada setiap langkah, \textit{decoder} mengidentifikasi operasi yang \textit{eligible}, memilih salah satu operasi berdasarkan aturan prioritas, kemudian menempatkan operasi tersebut pada waktu feasible paling awal. Skema ini memungkinkan representasi prioritas digunakan sebagai dasar pembentukan jadwal, sementara kelayakan jadwal tetap dijaga melalui kendala presedensi dan penggunaan \textit{machine}.
+
+\section{\textit{Crocodile Ambush Optimization Algorithm} (CAOA)}
+\textit{Crocodile Ambush Optimization Algorithm} (CAOA) merupakan algoritma metaheuristik berbasis populasi yang diusulkan oleh \citet{xu2025crocodile}. Algoritma ini terinspirasi dari perilaku buaya dalam melakukan penyergapan, khususnya kemampuan untuk menghemat energi ketika menunggu mangsa dan melakukan serangan ketika kondisi dianggap menguntungkan. Dalam kerangka optimasi, perilaku tersebut diterjemahkan ke dalam beberapa mekanisme utama, yaitu peluruhan energi adaptif, seleksi pemimpin secara stokastik, pembaruan posisi berbasis pemimpin, serta reinisialisasi solusi ketika kondisi tertentu terpenuhi.
+
+Secara umum, CAOA digunakan untuk menyelesaikan permasalahan optimasi berbentuk minimasi
+\begin{equation}
+    \min_{x \in \mathcal{S}} f(x),
+    \label{eq:caoa_general_optimization}
+\end{equation}
+dengan $x$ menyatakan kandidat solusi, $\mathcal{S}$ menyatakan ruang pencarian, dan $f(x)$ menyatakan fungsi objektif yang mengevaluasi kualitas kandidat solusi. Pada CAOA, setiap individu dalam populasi disebut sebagai buaya dan merepresentasikan satu kandidat solusi dalam ruang pencarian.
+
+Misalkan terdapat populasi yang terdiri atas $N$ agen pencarian. Populasi pada iterasi ke-$t$ dapat dinyatakan sebagai:
+\begin{equation}
+    \mathcal{P}^{t}
+    =
+    \{x_1^{t}, x_2^{t}, \dots, x_N^{t}\},
+    \label{eq:caoa_population}
+\end{equation}
+dengan $x_i^{t}$ menyatakan posisi atau kandidat solusi agen ke-$i$ pada iterasi ke-$t$. Jika ruang pencarian memiliki dimensi $D$, maka posisi agen ke-$i$ dapat dituliskan sebagai vektor
+\begin{equation}
+    x_i^{t}
+    =
+    \left(
+        x_{i,1}^{t},
+        x_{i,2}^{t},
+        \dots,
+        x_{i,D}^{t}
+    \right).
+    \label{eq:caoa_solution_vector}
+\end{equation}
+
+Pada tahap inisialisasi, setiap komponen posisi agen dibangkitkan secara acak dalam batas bawah dan batas atas ruang pencarian. Untuk dimensi ke-$d$, posisi awal agen dapat dinyatakan sebagai:
+\begin{equation}
+    x_{i,d}^{0}
+    =
+    lb_d + r_{i,d}(ub_d-lb_d),
+    \quad d=1,2,\dots,D,
+    \label{eq:caoa_initialization}
+\end{equation}
+dengan $lb_d$ dan $ub_d$ masing-masing menyatakan batas bawah dan batas atas pada dimensi ke-$d$, sedangkan $r_{i,d}$ merupakan bilangan acak yang terdistribusi seragam pada interval $[0,1]$.
+
+Salah satu mekanisme penting dalam CAOA adalah seleksi pemimpin secara stokastik. Pemimpin dipilih berdasarkan kualitas solusi, dengan agen yang memiliki nilai fungsi objektif lebih rendah memiliki peluang lebih besar untuk menjadi pemimpin pada kasus minimasi. Berdasarkan prinsip seleksi berbasis \textit{inverse fitness} pada \citet{xu2025crocodile}, bobot seleksi pemimpin dapat dinyatakan sebagai:
+\begin{equation}
+    w_i^t = \frac{1}{1+f(x_i^t)}.
+    \label{eq:caoa_leader_weight}
+\end{equation}
+bobot tersebut memberikan nilai lebih besar kepada agen dengan nilai fungsi objektif yang lebih rendah. Untuk membentuk distribusi peluang atas seluruh populasi, bobot tersebut dapat dinormalisasi menjadi:
+\begin{equation}
+    P_i^t =
+    \frac{w_i^t}
+    {\sum_{q=1}^{N} w_q^t}.
+    \label{eq:caoa_leader_probability}
+\end{equation}
+dengan $P_i^t$ menyatakan peluang agen ke-$i$ terpilih sebagai pemimpin pada iterasi ke-$t$. Mekanisme ini membuat proses pencarian tidak selalu bergantung pada solusi terbaik saat ini, sehingga dapat membantu menjaga diversitas populasi dan mengurangi risiko konvergensi dini.
+
+Setelah pemimpin terpilih, agen memperbarui posisinya berdasarkan kombinasi antara tarikan menuju pemimpin dan gangguan acak. Misalkan $x_{\mathrm{leader}}^t$ menyatakan posisi agen pemimpin pada iterasi ke-$t$. Pembaruan posisi agen ke-$i$ pada dimensi ke-$d$ dapat dituliskan sebagai:
+\begin{equation}
+    x_{i,d}^{t+1}
+    =
+    x_{i,d}^{t}
+    +
+    \alpha
+    \left(
+        x_{\mathrm{leader},d}^{t}
+        -
+        x_{i,d}^{t}
+    \right)
+    +
+    \beta
+    \left(
+        1-2r_{i,d}^{t}
+    \right),
+    \quad d=1,2,\dots,D,
+    \label{eq:caoa_position_update}
+\end{equation}
+dengan $\alpha$ menyatakan parameter yang mengendalikan pengaruh pemimpin, $\beta$ menyatakan parameter yang mengendalikan besarnya gangguan acak, dan $r_{i,d}^{t}$ merupakan bilangan acak yang terdistribusi seragam pada interval $[0,1]$. Komponen $\alpha(x_{\mathrm{leader},d}^{t} - x_{i,d}^{t})$ berperan sebagai komponen eksploitasi karena mengarahkan agen menuju wilayah solusi yang dipandu oleh pemimpin. Sementara itu, komponen $\beta(1-2r_{i,d}^{t})$ berperan sebagai komponen eksplorasi karena menghasilkan gangguan acak pada rentang yang simetris terhadap nol.
+
+Selain pembaruan posisi, CAOA juga memodelkan dinamika energi setiap agen. Setiap agen memiliki level energi yang berkurang seiring dengan perpindahan posisi dalam ruang pencarian. Energi awal setiap agen dapat dinyatakan sebagai:
+\begin{equation}
+    E_i^0 = E_{\mathrm{init}},
+    \quad i=1,2,\dots,N,
+    \label{eq:caoa_initial_energy}
+\end{equation}
+dengan $E_{\mathrm{init}}$ menyatakan energi awal yang diberikan kepada setiap agen. Setelah agen bergerak, energi agen diperbarui berdasarkan jarak perpindahan yang ditempuh. Aturan peluruhan energi dinyatakan sebagai:
+\begin{equation}
+    E_i^{t+1}
+    =
+    E_i^t
+    -
+    \gamma
+    \lVert \Delta x_i^t \rVert,
+    \label{eq:caoa_energy_decay}
+\end{equation}
+dengan $\gamma$ merupakan koefisien konsumsi energi dan $\lVert \Delta x_i^t \rVert$ menyatakan jarak perpindahan agen ke-$i$ pada iterasi ke-$t$. Jarak perpindahan tersebut dihitung menggunakan jarak Euclidean sebagai:
+\begin{equation}
+    \lVert \Delta x_i^t \rVert
+    =
+    \sqrt{
+        \sum_{d=1}^{D}
+        \left(
+            x_{i,d}^{t+1}
+            -
+            x_{i,d}^{t}
+        \right)^2
+    }.
+    \label{eq:caoa_euclidean_distance}
+\end{equation}
+Apabila energi agen telah habis, yaitu $E_i^{t+1} \leq 0$, maka agen dapat direinisialisasi pada posisi baru dalam ruang pencarian. Mekanisme ini bertujuan untuk menjaga diversitas populasi dan memberi kesempatan bagi agen untuk mengeksplorasi wilayah pencarian lain.
+
+CAOA juga menggunakan mekanisme berbasis ambang batas untuk mendeteksi perubahan signifikan pada nilai fungsi objektif. Perubahan nilai fungsi objektif agen ke-$i$ pada iterasi ke-$t$ dapat dinyatakan sebagai:
+\begin{equation}
+    \Delta f_i^t
+    =
+    f(x_i^{t+1})
+    -
+    f(x_i^t).
+    \label{eq:caoa_delta_f}
+\end{equation}
+Suatu perubahan dianggap signifikan apabila
+\begin{equation}
+    |\Delta f_i^t| > \delta,
+    \label{eq:caoa_delta_threshold}
+\end{equation}
+dengan $\delta$ merupakan parameter ambang batas. Pada kasus minimasi, deteriorasi terjadi ketika $\Delta f_i^t > 0$, yaitu ketika nilai fungsi objektif solusi baru lebih buruk daripada solusi sebelumnya. Oleh karena itu, kondisi deteriorasi signifikan dapat dinyatakan sebagai:
+\begin{equation}
+    |\Delta f_i^t| > \delta
+    \quad \text{dan} \quad
+    \Delta f_i^t > 0.
+    \label{eq:caoa_deterioration_condition}
+\end{equation}
+Ketika kondisi tersebut terpenuhi, agen dapat direinisialisasi untuk menghindari pemborosan pencarian pada wilayah yang kurang menjanjikan. Dengan demikian, mekanisme ini berfungsi untuk membantu menjaga keberagaman pencarian dan mengurangi risiko stagnasi.
+
+Selama proses iterasi, CAOA menyimpan solusi terbaik global yang ditemukan hingga iterasi berjalan. Jika solusi terbaik pada populasi saat ini memiliki nilai fungsi objektif lebih baik daripada solusi terbaik global sebelumnya, maka solusi terbaik global diperbarui. Secara konseptual, solusi terbaik global hingga iterasi ke-$t$ dapat dinyatakan sebagai:
+\begin{equation}
+    x_{\mathrm{global}}^t
+    =
+    \arg\min_{x_i^t \in \mathcal{P}^t}
+    f(x_i^t),
+    \label{eq:caoa_global_best}
+\end{equation}
+dengan $x_{\mathrm{global}}^t$ menyatakan posisi agen dengan nilai fungsi objektif terbaik pada populasi sampai iterasi tersebut. Proses iterasi dilakukan hingga kriteria penghentian terpenuhi, misalnya jumlah iterasi maksimum tercapai.
+
+Secara keseluruhan, CAOA membentuk proses pencarian dengan mengombinasikan eksploitasi di sekitar pemimpin, eksplorasi melalui gangguan acak, serta reinisialisasi berdasarkan energi dan deteriorasi solusi. Kombinasi mekanisme tersebut dirancang untuk menjaga keseimbangan antara eksplorasi dan eksploitasi dalam menyelesaikan permasalahan optimasi. Dalam konteks penelitian ini, karakteristik tersebut menjadikan CAOA berpotensi relevan untuk diterapkan pada permasalahan penjadwalan yang memiliki ruang pencarian besar dan kompleks, termasuk JSSP.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{foto/caoaflowchart.jpg}
-    \caption{Diagram Alir Standar Crocodile Ambush Optimization Algorithm (CAOA)}
+    \caption{Diagram alir standar \textit{Crocodile Ambush Optimization Algorithm} (CAOA)~\citep{xu2025crocodile}.}
     \label{fig:caoaflowchart}
 \end{figure}
 
-Mekanisme transisi dinamis antara fase diam (\textit{waiting}) dan penyergapan (\textit{ambushing}) pada CAOA memiliki relevansi teoretis yang signifikan terhadap karakteristik permasalahan JSSP. Sebagaimana dikonfirmasi dalam studi komputasional oleh~\cite{xu2025crocodile}, arsitektur ini dirancang untuk mencapai keseimbangan optimal (\textit{balanced trade-off}) antara eksplorasi dan eksploitasi. 
+\section{Teknik dan Mekanisme \textit{Search Space Reduction} (SSR)}
 
-Dalam konteks JSSP yang memiliki lanskap pencarian \textit{multimodal} penuh dengan \textit{local optima}, fase \textit{waiting} yang didukung oleh mekanisme \textit{stochastic leader selection} berfungsi sebagai strategi diversifikasi untuk mencegah konvergensi dini. Sementara itu, fase \textit{ambushing} bertindak sebagai mekanisme intensifikasi yang agresif ketika area solusi menjanjikan terdeteksi. Sinergi kedua fase ini dihipotesiskan mampu mengatasi stagnasi yang sering dialami algoritma klasik, menjadikan CAOA sangat sesuai untuk menangani kompleksitas ruang pencarian berdimensi tinggi pada penjadwalan.
+\subsection{Konsep Dasar \textit{Search Space Reduction}}
 
-\section{Search Space Reduction (SSR)}
-Kompleksitas komputasi pada permasalahan optimasi berdimensi tinggi sering kali berakar pada luasnya ruang pencarian yang harus dieksplorasi oleh agen. Fenomena ini, yang dikenal sebagai \textit{curse of dimensionality}, menyebabkan penurunan kinerja algoritma secara eksponensial seiring bertambahnya variabel keputusan. Untuk memitigasi tantangan ini, strategi \textit{Search Space Reduction} (SSR) telah diadopsi secara luas dalam literatur metaheuristik modern sebagai mekanisme untuk meningkatkan efisiensi pencarian~\cite{li2021improved}. Secara konseptual, SSR bertujuan untuk memangkas area pencarian yang tidak produktif secara dinamis, sehingga algoritma dapat memfokuskan sumber daya komputasinya pada wilayah yang menjanjikan~\cite{mahesh2021novel}. Pendekatan ini terbukti tidak hanya mempercepat laju konvergensi dengan mempersempit batas pencarian di sekitar solusi optimal~\cite{pervez2022reduced}, tetapi juga efektif dalam meningkatkan presisi solusi akhir dengan mereduksi risiko terjebak pada optima lokal yang tersebar di ruang pencarian yang luas.
+Pada permasalahan optimasi berdimensi tinggi, peningkatan jumlah variabel keputusan menyebabkan ruang pencarian menjadi semakin besar dan kompleks. Kondisi ini dapat memperlambat konvergensi algoritma metaheuristik karena populasi perlu mengeksplorasi wilayah pencarian yang luas dan berpotensi mengandung banyak optimum lokal. Strategi \textit{search space reduction} (SSR) bertujuan untuk mengarahkan pencarian menuju wilayah yang lebih menjanjikan, mengurangi eksplorasi pada wilayah yang kurang informatif, dan mempercepat pergerakan populasi menuju area solusi potensial~\citep{huang2024pc}.
 
-Mengingat kompleksitas ruang pencarian JSSP yang berdimensi tinggi, algoritma metaheuristik seringkali mengalami penurunan efisiensi pada fase akhir pencarian akibat area eksplorasi yang terlalu luas. Untuk mengatasi inefisiensi tersebut, penelitian ini mengadopsi mekanisme SSR berbasis statistik yang dikembangkan oleh~\cite{huang2024pc}. Berbeda dengan pendekatan reduksi statis, metode ini bekerja secara adaptif untuk mengintensifkan fase eksploitasi, khususnya ketika algoritma terdeteksi mengalami stagnasi. Dalam kondisi di mana tidak terjadi perbaikan solusi signifikan, mekanisme ini secara dinamis membatasi ruang pencarian generasi berikutnya di sekitar solusi terbaik global ($x_{best}$), sehingga memungkinkan pencarian lokal yang lebih presisi dan mempercepat konvergensi menuju optimum global.
+\citet{huang2024pc} menjelaskan bahwa reduksi ruang pencarian dapat dilakukan pada level dimensi, bukan hanya secara global. Hal ini penting karena setiap dimensi pada vektor solusi dapat memiliki pola konvergensi yang berbeda. Dengan demikian, SSR dapat dipahami sebagai mekanisme intensifikasi pencarian yang perlu diimbangi dengan strategi penjagaan diversitas agar populasi tidak mengalami konvergensi dini.
 
-Implementasi strategi SSR dalam penelitian ini bersifat adaptif dan bergantung pada status evolusi populasi. Mengacu pada protokol~\cite{huang2024pc}, proses reduksi diaktifkan melalui mekanisme evaluasi keadaan optimasi yang memantau tingkat perbaikan solusi terbaik secara periodik. Periode evaluasi atau interval pengecekan ($IT$) ditentukan secara proporsional terhadap dimensi permasalahan ($D$) menggunakan parameter kontrol interval ($SDI$), dengan formulasi matematis:
+\subsection{Reduksi Ruang Pencarian Berbasis Dimensi}
+
+Salah satu gagasan utama SSR berbasis dimensi adalah bahwa setiap dimensi pada vektor solusi tidak selalu memiliki kontribusi yang sama terhadap perubahan nilai fungsi objektif. Oleh karena itu, analisis korelasi antara nilai setiap dimensi dan nilai \textit{fitness} dapat digunakan untuk mengidentifikasi kecenderungan pergerakan populasi pada dimensi tertentu. Dengan informasi tersebut, reduksi ruang pencarian dapat diarahkan pada dimensi yang telah menunjukkan pola konvergensi tertentu, bukan diterapkan secara serentak pada seluruh dimensi~\citep{huang2024pc}.
+
+Misalkan populasi pada suatu iterasi terdiri atas $N_p$ individu, dan $x_{i,d}$ menyatakan nilai individu ke-$i$ pada dimensi ke-$d$. Jika $f_i$ menyatakan nilai \textit{fitness} individu ke-$i$, maka hubungan antara dimensi ke-$d$ dan nilai \textit{fitness} dapat dianalisis menggunakan koefisien korelasi Pearson:
 \begin{equation}
-    IT = D \times SDI
-    \label{eq:interval_check}
+    \rho_d =
+    \frac{1}{N_p-1}
+    \sum_{i=1}^{N_p}
+    \left(
+        \frac{x_{i,d}-\bar{x}_d}{\sigma_{x_d}}
+    \right)
+    \left(
+        \frac{f_i-\bar{f}}{\sigma_f}
+    \right),
+    \label{eq:ssr_pearson_dimension}
 \end{equation}
-pada setiap akhir interval $IT$ tersebut, tingkat perbaikan relatif ($FI$) dihitung sebagai selisih absolut antara nilai fungsi tujuan terbaik pada periode sebelumnya ($f(x_{best}^p)$) dan periode saat ini ($f(x_{best}^c)$):
+dengan $\bar{x}_d$ dan $\sigma_{x_d}$ masing-masing menyatakan rata-rata dan simpangan baku nilai populasi pada dimensi ke-$d$, sedangkan $\bar{f}$ dan $\sigma_f$ menyatakan rata-rata dan simpangan baku nilai \textit{fitness}. Nilai $\rho_d \in [-1,1]$ menunjukkan arah dan kekuatan hubungan antara suatu dimensi dan nilai \textit{fitness}. Dalam permasalahan minimasi, informasi arah korelasi dapat digunakan untuk membaca kecenderungan apakah peningkatan atau penurunan nilai pada suatu dimensi berkaitan dengan perbaikan nilai fungsi objektif~\citep{huang2024pc}.
+
+Selain korelasi, tingkat penyebaran populasi pada setiap dimensi juga dapat digunakan untuk membaca kondisi konvergensi. Untuk dimensi ke-$d$, rata-rata nilai populasi dapat dituliskan sebagai:
 \begin{equation}
-    FI = |f(x_{best}^p) - f(x_{best}^c)|
-    \label{eq:stagnation_check}
+    \bar{x}_d =
+    \frac{1}{N_p}
+    \sum_{i=1}^{N_p} x_{i,d},
+    \label{eq:ssr_dimension_mean}
 \end{equation}
-eksekusi SSR dipicu hanya apabila $FI$ berada di bawah ambang batas toleransi ($DTh$), yang mengindikasikan bahwa algoritma telah memasuki fase konvergensi lambat atau stagnasi. Dalam studi ini, nilai $DTh$ ditetapkan sebesar $10^{-8}$ sesuai rekomendasi referensi, di mana fluktuasi nilai di bawah ambang tersebut dianggap tidak signifikan. Selain itu, untuk menjaga efektivitas, reduksi hanya diterapkan pada dimensi ke-$j$ yang telah menunjukkan tanda-tanda konvergensi, yang diidentifikasi melalui nilai standar deviasi ($std_{j,G}$) yang rendah pada dimensi tersebut.
-
-Guna memastikan pemangkasan ruang dilakukan secara terarah, metode ini memanfaatkan koefisien korelasi Pearson ($\rho_j$) untuk menganalisis hubungan linear antara nilai variabel keputusan pada dimensi $j$ dengan nilai \textit{fitness} populasi. Analisis ini menentukan arah dan interval reduksi ($RI_j$) yang dihitung secara adaptif dengan mempertimbangkan rasio jarak ($Dis_j$) posisi solusi terbaik relatif terhadap rentang populasi saat ini:
+sedangkan simpangan baku pada dimensi tersebut dapat dinyatakan sebagai:
 \begin{equation}
-    Dis_j = \frac{\max(x_{j,G}) - best(x_{j,G})}{\max(x_{j,G}) - \min(x_{j,G})}
+    \sigma_{x_d}
+    =
+    \sqrt{
+        \frac{1}{N_p-1}
+        \sum_{i=1}^{N_p}
+        \left(x_{i,d}-\bar{x}_d\right)^2
+    }.
+    \label{eq:ssr_dimension_std}
 \end{equation}
+Nilai $\sigma_{x_d}$ yang kecil menunjukkan bahwa populasi telah terkonsentrasi pada rentang nilai yang sempit pada dimensi ke-$d$. Dengan demikian, dimensi yang telah menunjukkan arah pencarian lebih jelas dapat diberi pembatasan ruang pencarian yang lebih kuat, sedangkan dimensi yang masih belum stabil tetap memerlukan ruang eksplorasi lebih luas.
+
+\subsection{Stagnasi dan \textit{Diversity Exploration}}
+
+SSR umumnya tidak diaktifkan pada setiap iterasi, melainkan ketika proses pencarian menunjukkan indikasi stagnasi atau konvergensi dini. \citet{huang2024pc} mengevaluasi stagnasi dengan memantau perubahan nilai \textit{fitness} terbaik pada dua periode evaluasi yang berurutan. Misalkan $x_{\mathrm{best}}^{p}$ menyatakan solusi terbaik pada akhir periode sebelumnya, sedangkan $x_{\mathrm{best}}^{c}$ menyatakan solusi terbaik pada akhir periode saat ini. Besar perubahan nilai \textit{fitness} terbaik dapat dinyatakan sebagai:
 \begin{equation}
-    RI_j = \max(Dis_j, 1 - Dis_j)
+    FI =
+    \left|
+        f(x_{\mathrm{best}}^{p})
+        -
+        f(x_{\mathrm{best}}^{c})
+    \right|.
+    \label{eq:ssr_fitness_improvement}
 \end{equation}
-di mana $best(x_{j,G})$ adalah posisi partikel terbaik global pada dimensi $j$. Nilai $RI_j$ merepresentasikan agresivitas pemangkasan batas ruang pencarian. Berdasarkan arah korelasi ($r_{j,G}$) dan interval tersebut, batas atas ($up_{j,G}$) dan batas bawah ($low_{j,G}$) diperbarui secara dinamis menggunakan fungsi keputusan berikut:
+Apabila nilai $FI$ lebih kecil daripada ambang batas diskriminasi $DTh$, maka peningkatan kualitas solusi dianggap sangat kecil sehingga algoritma dapat dipandang mengalami stagnasi:
 \begin{equation}
-    \begin{cases}
-        up_{j,G} = up_{j,G} - RI_j & \text{jika } \rho_j \geq 0.6 \\
-        low_{j,G} = low_{j,G} + RI_j & \text{jika } \rho_j \leq -0.6 \\
-        up_{j,G} = up_{j,G} - RI_j; \ low_{j,G} = low_{j,G} + RI_j & \text{lainnya}
-    \end{cases}
-    \label{eq:ssr_update}
+    FI < DTh.
+    \label{eq:ssr_stagnation_condition}
 \end{equation}
-Melalui mekanisme ini, algoritma secara efektif membuang area yang secara statistik berkorelasi negatif atau lemah terhadap kualitas solusi, sehingga memandu agen pencari menuju optimalitas dengan efisiensi komputasi yang lebih tinggi.
 
-\section{Teknik Representasi Solusi pada Metaheuristik}
-Algoritma CAOA yang diusulkan oleh~\cite{xu2025crocodile} secara fundamental diklasifikasikan sebagai metaheuristik yang beroperasi dalam ruang pencarian kontinu. Karakteristik ini ditegaskan dalam model matematisnya, di mana setiap kandidat solusi direpresentasikan sebagai vektor variabel keputusan kontinu $x = (x_{1}, x_{2},\dots, x_{n})$ dan diperbarui menggunakan operasi aritmatika bilangan riil. Sebaliknya, permasalahan JSSP yang menjadi fokus penelitian ini berada pada domain optimasi kombinatorial diskrit. Oleh karena itu, penerapan langsung CAOA pada JSSP mensyaratkan adanya mekanisme konversi domain yang presisi.
+Meskipun SSR dapat mempercepat konvergensi, penyempitan ruang pencarian yang terlalu agresif dapat menurunkan diversitas populasi. Oleh karena itu, \citet{huang2024pc} mengombinasikan SSR dengan mekanisme \textit{diversity exploration}. Mekanisme ini bertujuan untuk meningkatkan keberagaman populasi ketika pencarian mulai stagnan atau kehilangan variasi. Berbeda dari reinisialisasi acak pada seluruh dimensi, \textit{diversity exploration} berbasis dimensi memberikan perlakuan berbeda pada setiap dimensi sesuai dengan informasi korelasi dan kondisi konvergensinya. Dengan demikian, SSR berperan sebagai mekanisme intensifikasi, sedangkan \textit{diversity exploration} berperan sebagai mekanisme diversifikasi.
 
-Untuk menjembatani perbedaan antara domain pencarian kontinu dan ruang solusi diskrit, penelitian ini mengadopsi teknik \textit{Ranked Order Value} (ROV). Secara konseptual, teknik ini merupakan adaptasi dari metode \textit{Random Keys} yang diperkenalkan oleh~\cite{bean1994genetic}, yang kemudian dibakukan dalam literatur \textit{swarm intelligence} sebagai aturan \textit{Smallest Position Value} (SPV) oleh~\cite{tasgetiren2007particle}. Dalam studi modern, teknik ini sering dirujuk sebagai ROV, sebagaimana diterapkan oleh~\cite{zeidan2021improved} untuk menyelesaikan masalah penjadwalan kompleks. Penggunaan ROV menjamin validitas komparasi karena seluruh solusi dievaluasi dan dibandingkan dalam ruang representasi yang identik, sehingga pemetaan nilai kontinu ke dalam permutasi diskrit yang valid dapat dilakukan secara konsisten tanpa melanggar batasan presedensi.
+\subsection{Reinisialisasi Berbasis Pengetahuan}
 
-Representasi solusi dalam penelitian ini mengadopsi \textit{Operation-based Permutation} yang didefinisikan oleh~\cite{gaham2018effective}, di mana vektor solusi dikonstruksi berdasarkan urutan operasi dari setiap pekerjaan. Sebagai contoh \textit{encoding}, diberikan vektor posisi kontinu $X = [x_1, x_2, \dots, x_D]$ dengan dimensi $D$ yang setara dengan akumulasi total operasi seluruh pekerjaan ($D = \sum_{j \in J} m_j$). Permutasi indeks $\pi = [\pi_1, \pi_2, \dots, \pi_D]$ diperoleh dengan mengurutkan elemen $X$ secara menaik (\textit{ascending sort}) sedemikian rupa sehingga:
+Selain melalui \textit{diversity exploration}, diversitas populasi juga dapat dipulihkan melalui mekanisme reinisialisasi. Namun, reinisialisasi yang sepenuhnya acak dapat mengabaikan informasi penting dari solusi-solusi berkualitas baik. Oleh karena itu, reinisialisasi dapat dibuat lebih terarah dengan memanfaatkan informasi historis dari populasi elite. \citet{yuan2025mathematical} mengembangkan mekanisme \textit{knowledge-driven reinitialization} yang membangkitkan individu baru berdasarkan pengetahuan dari populasi elite historis.
+
+Secara umum, informasi dari individu elite dapat direpresentasikan dalam bentuk matriks pengetahuan. Matriks tersebut menyimpan kecenderungan pola solusi yang muncul pada individu berkualitas baik. Dalam mekanisme reinisialisasi berbasis pengetahuan, informasi baru dari elite pada iterasi berjalan dapat digabungkan dengan pengetahuan historis melalui suatu laju pembelajaran. Secara konseptual, proses pembaruan pengetahuan dapat dituliskan sebagai:
 \begin{equation}
-x_{\pi_1} \le x_{\pi_2} \le \dots \le x_{\pi_D}
+    K^{t}
+    =
+    R \cdot \widehat{K}^{t}
+    +
+    (1-R)\cdot K^{t-1},
+    \label{eq:knowledge_update_general}
 \end{equation}
+dengan $K^{t}$ menyatakan matriks pengetahuan pada iterasi ke-$t$, $\widehat{K}^{t}$ menyatakan pengetahuan yang diperoleh dari populasi elite pada iterasi saat ini, $K^{t-1}$ menyatakan pengetahuan historis dari iterasi sebelumnya, dan $R$ menyatakan laju pembelajaran. Bentuk umum tersebut merangkum prinsip pembaruan pengetahuan pada mekanisme \textit{knowledge-driven reinitialization}. Pada formulasi spesifik, pengetahuan dapat direpresentasikan sesuai struktur solusi yang digunakan, misalnya melalui pengetahuan pemilihan \textit{machine} atau hubungan presedensi operasi~\citep{yuan2025mathematical}.
 
-Mengacu pada struktur \textit{Operation-based} dari~\cite{gaham2018effective}, interpretasi permutasi dilakukan dengan menggunakan daftar referensi pekerjaan ($L_{ref}$) yang berisi indeks pekerjaan $j$ yang berulang sebanyak jumlah operasinya. Sebagai ilustrasi numerik, dimisalkan terdapat himpunan pekerjaan $J=\{1, 2\}$ dengan total 5 operasi, di mana pekerjaan $j=1$ memiliki 3 operasi ($O_{1,1}, O_{2,1}, O_{3,1}$) dan pekerjaan $j=2$ memiliki 2 operasi ($O_{1,2}, O_{2,2}$). Proses transformasi dijelaskan sebagai berikut:
-\begin{enumerate}
-    \item Daftar referensi didefinisikan sebagai $L_{ref} = [1, 1, 1, 2, 2]$.
-    \item Dibangkitkan vektor posisi acak $X = [x_1, \dots, x_5]$ dengan batasan elemen $x_k \in [-5, 5]$, sebagai berikut: $X = [1.43, -3.52, 0.51, -1.78, 3.27]$.
-    \item Mekanisme ROV mengurutkan nilai tersebut secara menaik ($-3.52 < -1.78 < 0.51 < 1.43 < 3.27$) yang menghasilkan indeks posisi $\pi = [2, 4, 3, 1, 5]$.
-    \item Dengan memetakan indeks $\pi$ ke dalam $L_{ref}$, diperoleh urutan jadwal $S = [1, 2, 1, 1, 2]$.
-    \item Berdasarkan aturan \textit{decoding}~\cite{gaham2018effective}, interpretasi urutan $S$ adalah:
-    \begin{enumerate}
-        \item Kemunculan pertama indeks $j=1$ merepresentasikan operasi $O_{1,1}$.
-        \item Kemunculan pertama indeks $j=2$ merepresentasikan operasi $O_{1,2}$.
-        \item Kemunculan kedua indeks $j=1$ merepresentasikan operasi $O_{2,1}$.
-        \item Kemunculan ketiga indeks $j=1$ merepresentasikan operasi $O_{3,1}$.
-        \item Kemunculan kedua indeks $j=2$ merepresentasikan operasi $O_{2,2}$.
-    \end{enumerate}
-\end{enumerate}
-mekanisme ini memastikan pemetaan yang valid dari ruang pencarian kontinu ke domain diskrit, di mana setiap vektor solusi $X$ berkorespondensi dengan satu jadwal yang \textit{feasible}.
+Dalam konteks pengetahuan berbasis probabilitas, setiap elemen matriks pengetahuan perlu dinormalisasi agar dapat digunakan untuk membangkitkan individu baru secara probabilistik. Misalkan $K_{g,h}^{t}$ menyatakan nilai pengetahuan untuk alternatif ke-$h$ pada komponen solusi ke-$g$. Normalisasi dapat dinyatakan sebagai:
+\begin{equation}
+    \widetilde{K}_{g,h}^{t}
+    =
+    \frac{K_{g,h}^{t}}
+    {\sum_{h' \in \mathcal{H}_g} K_{g,h'}^{t}},
+    \label{eq:knowledge_normalization}
+\end{equation}
+dengan $\mathcal{H}_g$ menyatakan himpunan alternatif yang mungkin untuk komponen solusi ke-$g$. Setelah normalisasi, alternatif $h$ untuk komponen ke-$g$ dapat dipilih berdasarkan peluang:
+\begin{equation}
+    P(z_g = h)
+    =
+    \widetilde{K}_{g,h}^{t},
+    \quad h \in \mathcal{H}_g,
+    \label{eq:knowledge_guided_generation}
+\end{equation}
+dengan $z_g$ menyatakan nilai komponen solusi ke-$g$ yang akan dibangkitkan.
 
-\section{Evaluasi Statistik}
-Mengingat sifat stokastik dari algoritma metaheuristik, solusi yang dihasilkan pada setiap eksekusi independen merupakan variabel acak. Oleh karena itu, validasi kinerja algoritma tidak dapat dilakukan hanya dengan membandingkan nilai rata-rata (\textit{mean}). Diperlukan kerangka uji hipotesis statistik yang ketat untuk memastikan signifikansi hasil~\cite{derrac2011}.
+Selain pemilihan berbasis probabilitas, mekanisme reinisialisasi berbasis pengetahuan juga dapat melibatkan perturbasi acak agar individu baru tidak sepenuhnya mengikuti pola elite secara deterministik. Pada komponen solusi yang merepresentasikan urutan atau prioritas, misalkan $K_{\mathrm{seq}}^{t}$ menyatakan pengetahuan urutan pada iterasi ke-$t$, maka pengetahuan yang digunakan untuk membangkitkan individu baru dapat diberi perturbasi sebagai:
+\begin{equation}
+    \widehat{K}_{\mathrm{seq}}^{t}
+    =
+    K_{\mathrm{seq}}^{t}
+    +
+    \Delta,
+    \label{eq:knowledge_perturbation}
+\end{equation}
+dengan $\Delta$ menyatakan vektor gangguan acak yang berdimensi sama dengan $K_{\mathrm{seq}}^{t}$. Penambahan $\Delta$ bertujuan untuk mempertahankan variasi pada individu baru, sehingga proses reinisialisasi tetap memiliki unsur eksplorasi meskipun diarahkan oleh pengetahuan dari solusi elite. Setelah perturbasi diberikan, komponen urutan atau prioritas dapat dibentuk berdasarkan hasil pengurutan nilai $\widehat{K}_{\mathrm{seq}}^{t}$, misalnya:
+\begin{equation}
+    z_{\mathrm{seq}}
+    =
+    \operatorname{argsort}
+    \left(
+        \widehat{K}_{\mathrm{seq}}^{t}
+    \right),
+    \label{eq:knowledge_sequence_generation}
+\end{equation}
+apabila nilai yang lebih kecil didefinisikan sebagai prioritas yang lebih tinggi. Mekanisme ini sejalan dengan gagasan pembangkitan individu berbasis pengetahuan yang tetap mempertahankan gangguan acak untuk menjaga diversitas~\citep{yuan2025mathematical}.
 
-Karena distribusi data hasil metaheuristik seringkali melanggar asumsi normalitas, penggunaan uji parametrik seperti t-test menjadi tidak valid dan berpotensi bias~\cite{arcuri2011practical}. Penelitian ini mengadopsi \textit{Wilcoxon Rank-Sum Test} sebagai uji non-parametrik. Evaluasi dilakukan melalui serangkaian uji secara berpasangan untuk menganalisis perbedaan kinerja antara \textit{Hybrid} CAOA-SSR dengan CAOA (Standar), \textit{Hybrid} CAOA-SSR dengan GA, serta antara \textit{Hybrid} CAOA-SSR dengan PSO. Hipotesis Nol ($H_0$) pada setiap pengujian menyatakan bahwa kedua algoritma memiliki distribusi kinerja yang setara. Penolakan $H_0$ dilakukan jika nilai $p$-value $<\alpha$ ($0.05$).
+Dengan demikian, reinisialisasi berbasis pengetahuan berada di antara reinisialisasi acak murni dan eksploitasi penuh terhadap solusi elite. Reinisialisasi acak memberikan diversitas tinggi tetapi kurang memanfaatkan informasi historis, sedangkan eksploitasi berlebihan terhadap elite dapat mempercepat konvergensi tetapi berisiko menurunkan diversitas. Oleh karena itu, reinisialisasi berbasis pengetahuan berupaya membangkitkan solusi baru yang tetap memiliki unsur eksplorasi, tetapi tetap diarahkan oleh karakteristik solusi berkualitas. Dalam kerangka yang lebih luas, SSR, \textit{diversity exploration}, dan reinisialisasi berbasis pengetahuan dapat dipahami sebagai mekanisme yang saling melengkapi untuk menjaga keseimbangan antara eksploitasi dan eksplorasi dalam algoritma metaheuristik berbasis populasi.
 
-Namun, dengan jumlah sampel yang cukup besar ($N=30$), perbedaan kinerja yang kecil pun dapat menghasilkan $p$-value yang signifikan, meskipun perbedaan tersebut tidak berarti secara praktis~\cite{arcuri2011practical}. Oleh karena itu, evaluasi ini dilengkapi dengan analisis \textit{Effect Size} menggunakan statistik Vargha-Delaney $\hat{A}_{12}$. Statistik ini mengukur probabilitas bahwa algoritma usulan menghasilkan solusi yang lebih baik daripada algoritma pembanding. Nilai $\hat{A}_{12}$ dihitung menggunakan Persamaan~\eqref{eq:a12}:
+\section{Evaluasi Kinerja Algoritma Metaheuristik}
+
+Algoritma metaheuristik umumnya memiliki karakteristik stokastik, sehingga hasil yang diperoleh dapat berbeda antar percobaan meskipun algoritma dijalankan pada permasalahan yang sama. Variasi tersebut dapat muncul akibat proses inisialisasi populasi, mekanisme pembaruan solusi, maupun komponen acak lain yang terdapat di dalam algoritma. Oleh karena itu, evaluasi algoritma metaheuristik tidak cukup hanya dilakukan berdasarkan satu kali eksekusi, tetapi perlu dilakukan melalui beberapa kali percobaan independen dengan pengaturan seed yang terkontrol.
+
+Dalam evaluasi algoritma berbasis \textit{evolutionary} dan \textit{swarm intelligence}, \citet{derrac2011practical} menjelaskan bahwa penggunaan uji statistik diperlukan untuk menentukan apakah perbedaan performa antar algoritma bersifat signifikan atau hanya muncul akibat variasi eksperimen. Uji parametrik seperti \textit{t-test} dan ANOVA memiliki asumsi tertentu, seperti normalitas, independensi, dan homogenitas varians. Namun, asumsi tersebut tidak selalu terpenuhi pada hasil eksperimen algoritma metaheuristik. Oleh karena itu, uji nonparametrik menjadi pendekatan yang lebih sesuai karena tidak bergantung secara ketat pada asumsi distribusi tertentu.
+
+Pada penelitian ini, evaluasi performa algoritma dilakukan berdasarkan metrik utama berupa \textit{total tardiness}. Misalkan terdapat $k$ algoritma yang dibandingkan pada $n$ percobaan atau instance yang sama. Nilai performa algoritma ke-$j$ pada percobaan ke-$i$ dinotasikan sebagai $x_{i,j}$, dengan $i = 1,2,\ldots,n$ dan $j = 1,2,\ldots,k$. Karena \textit{total tardiness} merupakan metrik minimisasi, nilai yang lebih kecil menunjukkan performa yang lebih baik.
+
+\subsection{Friedman Test sebagai Uji Signifikansi Global}
+
+Friedman test digunakan sebagai uji nonparametrik global untuk membandingkan lebih dari dua algoritma pada data yang berpasangan. Uji ini merupakan analog nonparametrik dari \textit{repeated-measures ANOVA} dan bertujuan untuk mengetahui apakah terdapat perbedaan performa yang signifikan di antara algoritma-algoritma yang diuji. Hipotesis nol pada Friedman test menyatakan bahwa seluruh algoritma memiliki performa yang setara, atau berasal dari populasi dengan median performa yang sama. Sebaliknya, hipotesis alternatif menyatakan bahwa setidaknya terdapat satu algoritma yang memiliki performa berbeda secara signifikan.
+
+Prosedur Friedman test dilakukan dengan mengubah nilai performa algoritma menjadi peringkat pada setiap percobaan atau instance. Untuk setiap percobaan ke-$i$, algoritma dengan performa terbaik diberi peringkat $1$, algoritma terbaik kedua diberi peringkat $2$, dan seterusnya hingga peringkat $k$. Jika terdapat nilai performa yang sama, maka diberikan peringkat rata-rata. Peringkat algoritma ke-$j$ pada percobaan ke-$i$ dinotasikan sebagai $r_{i,j}$, sedangkan rata-rata peringkat algoritma ke-$j$ dinotasikan sebagai:
 
 \begin{equation}
-    \hat{A}_{12} = \frac{(R_1/m) - (m+1)/2}{n}
-    \label{eq:a12}
+R_j = \frac{1}{n}\sum_{i=1}^{n} r_{i,j}.
 \end{equation}
-di mana $R_1$ adalah jumlah peringkat (\textit{rank sum}) dari algoritma pertama, serta $m$ dan $n$ adalah ukuran sampel dari kedua algoritma. Merujuk pada~\cite{vargha2000}, nilai $\hat{A}_{12} > 0.5$ mengindikasikan keunggulan performa algoritma pertama, dengan kategori efek: kecil ($\ge 0.56$), sedang ($\ge 0.64$), dan besar ($\ge 0.71$).
+
+Berdasarkan rata-rata peringkat tersebut, statistik Friedman dapat dituliskan sebagai:
+
+\begin{equation}
+F_f =
+\frac{12n}{k(k+1)}
+\left[
+\sum_{j=1}^{k} R_j^2 -
+\frac{k(k+1)^2}{4}
+\right],
+\end{equation}
+dengan $n$ menyatakan jumlah percobaan atau instance, dan $k$ menyatakan jumlah algoritma yang dibandingkan. Statistik $F_f$ digunakan untuk memperoleh \textit{p-value} berdasarkan distribusi acuannya, yaitu distribusi $\chi^2$ dengan derajat bebas $k-1$ pada kondisi jumlah data yang memadai.
+
+Jika \textit{p-value} lebih kecil dari tingkat signifikansi yang ditentukan, misalnya $\alpha = 0{,}05$, maka hipotesis nol ditolak. Artinya, terdapat perbedaan performa yang signifikan secara global di antara algoritma yang dibandingkan. Namun, Friedman test hanya menunjukkan adanya perbedaan secara keseluruhan. Uji ini tidak menunjukkan pasangan algoritma mana yang berbeda secara signifikan. Oleh karena itu, apabila Friedman test menghasilkan perbedaan yang signifikan, analisis perlu dilanjutkan dengan uji berpasangan, seperti Wilcoxon signed-rank test yang akan dijelaskan pada sub-bab berikutnya.
+
+\subsection{Wilcoxon Signed-Rank Test sebagai Uji Berpasangan}
+
+Wilcoxon signed-rank test digunakan sebagai uji nonparametrik berpasangan untuk membandingkan dua algoritma pada percobaan atau instance yang sama. Uji ini merupakan alternatif nonparametrik dari \textit{paired t-test} dan digunakan untuk mendeteksi apakah terdapat perbedaan performa yang signifikan antara dua algoritma. Dalam konteks perbandingan algoritma, Wilcoxon signed-rank test membandingkan selisih performa dua algoritma pada setiap percobaan atau instance yang sama \citep{derrac2011practical}.
+
+Misalkan dua algoritma yang dibandingkan adalah algoritma $A$ dan algoritma $B$. Selisih performa pada percobaan ke-$i$ dinyatakan sebagai:
+
+\begin{equation}
+d_i = x_{i,A} - x_{i,B},
+\end{equation}
+
+dengan $x_{i,A}$ dan $x_{i,B}$ masing-masing menyatakan nilai performa algoritma $A$ dan algoritma $B$ pada percobaan ke-$i$. Selanjutnya, nilai $|d_i|$ diberi peringkat berdasarkan besar selisih absolutnya. Jika terdapat nilai selisih absolut yang sama, maka digunakan peringkat rata-rata.
+
+Jumlah peringkat untuk kasus ketika algoritma $A$ lebih baik daripada algoritma $B$ dinotasikan sebagai $R^+$, sedangkan jumlah peringkat untuk kasus sebaliknya dinotasikan sebagai $R^-$. Mengikuti formulasi \citet{derrac2011practical}, kedua jumlah peringkat tersebut dapat dituliskan sebagai:
+
+\begin{equation}
+R^+ =
+\sum_{d_i>0} \operatorname{rank}(d_i)
++
+\frac{1}{2}
+\sum_{d_i=0} \operatorname{rank}(d_i),
+\end{equation}
+
+\begin{equation}
+R^- =
+\sum_{d_i<0} \operatorname{rank}(d_i)
++
+\frac{1}{2}
+\sum_{d_i=0} \operatorname{rank}(d_i).
+\end{equation}
+
+Statistik uji Wilcoxon diperoleh dari nilai terkecil antara kedua jumlah peringkat tersebut, yaitu:
+
+\begin{equation}
+T = \min(R^+, R^-).
+\end{equation}
+
+Jika nilai statistik $T$ berada pada daerah kritis distribusi Wilcoxon, atau jika \textit{p-value} yang diperoleh lebih kecil dari tingkat signifikansi yang digunakan, maka hipotesis nol ditolak. Dengan demikian, terdapat perbedaan performa yang signifikan antara kedua algoritma.
+
+Dalam konteks penelitian ini, Wilcoxon signed-rank test digunakan setelah Friedman test untuk mengidentifikasi pasangan algoritma yang memiliki perbedaan performa signifikan. Karena penelitian ini membandingkan lebih dari dua algoritma, uji Wilcoxon tidak boleh dilakukan secara berulang tanpa koreksi. Pengujian banyak pasangan algoritma secara langsung dapat meningkatkan peluang terjadinya kesalahan tipe I, sehingga diperlukan koreksi \textit{multiple comparisons}.
+
+\subsection{Holm Correction untuk Multiple Comparisons}
+
+Ketika beberapa uji berpasangan dilakukan secara bersamaan, diperlukan prosedur koreksi untuk mengendalikan risiko kesalahan akibat \textit{multiple comparisons}. \citet{derrac2011practical} menjelaskan bahwa penggunaan banyak uji berpasangan tanpa koreksi dapat menyebabkan hilangnya kontrol terhadap \textit{Family-Wise Error Rate} (FWER), yaitu peluang terjadinya setidaknya satu kesalahan tipe I dalam satu keluarga pengujian. Oleh karena itu, koreksi \textit{multiple comparisons} diperlukan agar keputusan signifikansi tetap dapat dipertanggungjawabkan.
+
+Pada penelitian ini, prosedur \textit{post-hoc} dilakukan dengan pendekatan \textit{control-based comparison}. Dalam pendekatan ini, algoritma CAOASSR ditetapkan sebagai algoritma kontrol karena menjadi algoritma utama yang dievaluasi dalam penelitian. Selanjutnya, CAOASSR dibandingkan secara berpasangan dengan setiap algoritma pembanding menggunakan Wilcoxon signed-rank test.
+
+Misalkan terdapat $k$ algoritma yang dibandingkan. Karena pendekatan yang digunakan adalah \textit{control-based comparison}, maka jumlah hipotesis berpasangan yang diuji adalah:
+
+\begin{equation}
+m = k - 1,
+\end{equation}
+dengan $m$ menyatakan jumlah perbandingan antara algoritma kontrol dan algoritma pembanding. Jika terdapat lima algoritma, yaitu CAOASSR dan empat algoritma pembanding, maka jumlah pengujian berpasangan yang dikoreksi adalah $m = 4$.
+
+Holm correction digunakan untuk menyesuaikan \textit{p-value} dari hasil uji berpasangan tersebut. Misalkan terdapat $m$ hipotesis hasil perbandingan berpasangan dengan \textit{p-value} yang telah diurutkan dari yang terkecil hingga terbesar sebagai berikut:
+
+\begin{equation}
+p_{(1)} \leq p_{(2)} \leq \cdots \leq p_{(m)}.
+\end{equation}
+
+Holm correction merupakan prosedur \textit{step-down}. Prosedur ini dimulai dari \textit{p-value} terkecil, kemudian membandingkan setiap $p_{(i)}$ dengan batas signifikansi bertahap sebagai berikut:
+
+\begin{equation}
+p_{(i)} \leq \frac{\alpha}{m-i+1}.
+\end{equation}
+jika kondisi tersebut terpenuhi, maka hipotesis nol ke-$i$ ditolak dan pengujian dilanjutkan ke \textit{p-value} berikutnya. Sebaliknya, jika pada suatu tahap hipotesis nol gagal ditolak, maka hipotesis-hipotesis berikutnya juga tidak ditolak. Dengan demikian, Holm correction mengontrol risiko kesalahan akibat banyaknya perbandingan, tetapi tidak sekonservatif koreksi Bonferroni satu-langkah.
+
+Selain menggunakan ambang signifikansi bertahap, hasil Holm correction juga dapat dinyatakan dalam bentuk \textit{adjusted p-value}. Untuk hipotesis ke-$i$, \textit{adjusted p-value} Holm dapat dituliskan sebagai:
+
+\begin{equation}
+\tilde{p}_{(i)}
+=
+\min
+\left\{
+1,
+\max_{1 \leq j \leq i}
+\left[
+(m-j+1)p_{(j)}
+\right]
+\right\}.
+\end{equation}
+nilai $\tilde{p}_{(i)}$ kemudian dapat dibandingkan langsung dengan tingkat signifikansi $\alpha$. Jika $\tilde{p}_{(i)} < \alpha$, maka pasangan algoritma terkait dinyatakan memiliki perbedaan performa yang signifikan setelah koreksi \textit{multiple comparisons}.
+
+Dengan menggunakan Friedman test, Wilcoxon signed-rank test, dan Holm correction, evaluasi statistik pada penelitian ini dilakukan secara bertahap. Friedman test digunakan terlebih dahulu untuk mendeteksi adanya perbedaan performa secara global antar algoritma. Jika hasil Friedman test signifikan, analisis dilanjutkan dengan Wilcoxon signed-rank test menggunakan pendekatan \textit{control-based comparison}, yaitu membandingkan CAOASSR dengan setiap algoritma pembanding. Selanjutnya, Holm correction diterapkan pada hasil \textit{p-value} dari pengujian berpasangan tersebut untuk mengontrol risiko kesalahan akibat banyaknya perbandingan.
+
+Hasil uji statistik tersebut tidak hanya perlu dilihat dari signifikansi \textit{p-value}, tetapi juga perlu diinterpretasikan bersama metrik performa lain, seperti nilai rata-rata, median, standar deviasi, nilai terbaik, nilai terburuk, serta \textit{effect size}. Dengan demikian, kesimpulan performa algoritma tidak hanya didasarkan pada apakah perbedaannya signifikan secara statistik, tetapi juga pada seberapa besar dan seberapa konsisten perbedaan performa tersebut muncul dalam eksperimen.
+
+\subsection[Ukuran Efek Vargha--Delaney A12]{Ukuran Efek dengan Vargha--Delaney $A_{12}$}
+
+Selain signifikansi statistik, evaluasi algoritma juga perlu mempertimbangkan ukuran efek untuk mengetahui seberapa besar dominasi performa suatu algoritma terhadap algoritma lain. Nilai \textit{p-value} hanya menunjukkan apakah perbedaan yang diamati signifikan secara statistik, tetapi tidak menjelaskan besar atau kuatnya perbedaan tersebut. Oleh karena itu, penelitian ini menggunakan ukuran efek Vargha--Delaney $A_{12}$ untuk melengkapi hasil uji signifikansi.
+
+\citet{vargha2000critique} memperkenalkan ukuran $A$ sebagai ukuran \textit{stochastic superiority}. Ukuran ini menyatakan peluang bahwa suatu nilai yang diambil secara acak dari populasi pertama lebih besar daripada nilai yang diambil secara acak dari populasi kedua, dengan memperhitungkan separuh peluang ketika kedua nilai tersebut sama. Misalkan $X$ menyatakan nilai performa dari algoritma pertama dan $Y$ menyatakan nilai performa dari algoritma kedua. Secara umum, ukuran tersebut didefinisikan sebagai:
+
+\begin{equation}
+A_{12} = P(X > Y) + \frac{1}{2}P(X = Y).
+\end{equation}
+
+Nilai $A_{12}$ berada pada interval $[0,1]$. Nilai $A_{12}=0{,}5$ menunjukkan kondisi \textit{stochastic equality}, yaitu tidak terdapat kecenderungan dominasi antara kedua algoritma. Nilai $A_{12} > 0{,}5$ menunjukkan bahwa algoritma pertama cenderung menghasilkan nilai yang lebih besar daripada algoritma kedua, sedangkan nilai $A_{12} < 0{,}5$ menunjukkan kecenderungan sebaliknya.
+
+Untuk dua sampel berukuran $m$ dan $n$, estimator $A_{12}$ dapat dihitung berdasarkan jumlah pasangan nilai yang menunjukkan dominasi algoritma pertama terhadap algoritma kedua. Misalkan $X_1, X_2, \ldots, X_m$ merupakan sampel performa algoritma pertama dan $Y_1, Y_2, \ldots, Y_n$ merupakan sampel performa algoritma kedua. Estimator $A_{12}$ dapat dituliskan sebagai:
+
+\begin{equation}
+\hat{A}_{12}
+=
+\frac{\#(X_i > Y_j)}{mn}
++
+\frac{1}{2}
+\frac{\#(X_i = Y_j)}{mn},
+\end{equation}
+dengan $\#(X_i > Y_j)$ menyatakan banyaknya pasangan $(X_i,Y_j)$ yang memenuhi $X_i > Y_j$, sedangkan $\#(X_i = Y_j)$ menyatakan banyaknya pasangan yang bernilai sama. Lalu, hubungan antara $A_{12}$ dan \textit{stochastic difference} dapat dinyatakan sebagai:
+
+\begin{equation}
+\delta = 2A_{12} - 1.
+\end{equation}
+nilai $\delta = 0$ ekuivalen dengan $A_{12}=0{,}5$, sedangkan nilai $\delta > 0$ menunjukkan dominasi algoritma pertama terhadap algoritma kedua.
+
+Karena metrik utama pada penelitian ini adalah \textit{total tardiness} yang bersifat minimisasi, interpretasi arah dominasi perlu disesuaikan. Apabila algoritma pertama adalah CAOASSR dan algoritma kedua adalah algoritma pembanding, maka performa CAOASSR dikatakan lebih baik ketika nilai \textit{total tardiness} CAOASSR lebih kecil. Oleh karena itu, untuk konteks minimisasi, ukuran efek digunakan dalam bentuk:
+
+\begin{equation}
+\hat{A}_{12}^{\min}
+=
+\frac{\#(X_i < Y_j)}{mn}
++
+\frac{1}{2}
+\frac{\#(X_i = Y_j)}{mn},
+\end{equation}
+dengan $X_i$ menyatakan nilai \textit{total tardiness} dari CAOASSR dan $Y_j$ menyatakan nilai \textit{total tardiness} dari algoritma pembanding. Nilai $\hat{A}_{12}^{\min} > 0{,}5$ menunjukkan bahwa CAOASSR lebih sering menghasilkan \textit{total tardiness} yang lebih rendah dibandingkan algoritma pembanding. Sebaliknya, nilai $\hat{A}_{12}^{\min} < 0{,}5$ menunjukkan bahwa algoritma pembanding lebih sering menghasilkan \textit{total tardiness} yang lebih rendah.
+
+Sebagai pedoman interpretasi, \citet{vargha2000critique} menyajikan korespondensi nilai $A_{12}$ terhadap ukuran efek kecil, sedang, dan besar. Nilai sekitar $A_{12}=0{,}56$ dapat diinterpretasikan sebagai efek kecil, nilai sekitar $A_{12}=0{,}64$ sebagai efek sedang, dan nilai sekitar $A_{12}=0{,}71$ sebagai efek besar. Nilai tersebut digunakan sebagai pedoman interpretatif, bukan sebagai batas mutlak.
+
+Dalam penelitian ini, Vargha--Delaney $A_{12}$ digunakan sebagai pelengkap hasil Wilcoxon signed-rank test dan Holm correction. Wilcoxon signed-rank test digunakan untuk mengetahui apakah perbedaan performa antara CAOASSR dan algoritma pembanding signifikan secara statistik, sedangkan $A_{12}$ digunakan untuk mengukur besar dominasi performa CAOASSR terhadap algoritma pembanding. Dengan demikian, interpretasi hasil eksperimen tidak hanya bergantung pada signifikansi statistik, tetapi juga mempertimbangkan besarnya efek performa yang dihasilkan.
