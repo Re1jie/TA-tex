@@ -15,7 +15,7 @@ Penelitian ini dilakukan melalui serangkaian tahapan sebagaimana ditunjukkan pad
 
 Tahap berikutnya adalah pra-pemrosesan data, yang mencakup pembersihan data, validasi waktu, transformasi data ke dalam struktur JSSP, pemotongan atau \textit{slicing} data sesuai kebutuhan eksperimen, serta pembentukan \textit{tidal feasible windows}. Hasil pra-pemrosesan tersebut kemudian digunakan untuk menyusun formulasi model JSSP, yang meliputi pendefinisian \textit{job}, \textit{operation}, dan \textit{machine}, penetapan kendala atau \textit{constraints}, serta penentuan fungsi objektif berupa minimisasi \textit{total tardiness}.
 
-Berdasarkan formulasi model tersebut, dilakukan perancangan dekoder yang berfungsi menerjemahkan solusi kontinu dari algoritma metaheuristik menjadi jadwal diskrit yang layak. Dekoder dirancang menggunakan pendekatan representasi solusi \textit{random-key encoding}, pemilihan \textit{eligible operation}, pencarian \textit{earliest feasible slot}, serta pemeriksaan kapasitas dan kendala pasang surut. Setelah mekanisme dekoder terbentuk, penelitian dilanjutkan dengan perancangan algoritma CAOA-SSR, implementasi algoritma, dan pelaksanaan eksperimen komputasi.
+Berdasarkan formulasi model tersebut, dilakukan perancangan \textit{decoder} yang berfungsi menerjemahkan representasi kontinu berbasis \textit{random-key} menjadi keputusan penjadwalan diskrit berupa pemilihan operasi \textit{eligible}, kemudian menentukan waktu mulai dan waktu selesai operasi secara deterministik melalui mekanisme \textit{earliest feasible slot}. \textit{decoder} dirancang menggunakan pendekatan representasi solusi \textit{random-key encoding}, pemilihan \textit{eligible operation}, pencarian \textit{earliest feasible slot}, serta pemeriksaan kapasitas dan kendala pasang surut. Setelah mekanisme \textit{decoder} terbentuk, penelitian dilanjutkan dengan perancangan algoritma CAOASSR, implementasi algoritma, dan pelaksanaan eksperimen komputasi.
 
 Hasil eksperimen kemudian dievaluasi dan dianalisis berdasarkan kualitas solusi, kelayakan jadwal, serta kinerja algoritma terhadap fungsi objektif yang telah ditentukan. Tahap akhir dari penelitian ini adalah penarikan kesimpulan berdasarkan hasil evaluasi dan analisis yang telah dilakukan.
 
@@ -82,25 +82,25 @@ Secara umum, pra-pemrosesan data dalam penelitian ini terdiri atas beberapa taha
 
     Data jadwal pelayaran yang diperoleh masih berada dalam bentuk tanggal dan jam operasional. Oleh karena itu, dilakukan proses validasi dan standardisasi terhadap atribut waktu, terutama ETA dan ETD. Proses ini mencakup konversi format tanggal dan jam kedatangan maupun keberangkatan menjadi format timestamp yang seragam. Selain itu, dilakukan penyesuaian format penulisan bulan agar data waktu dapat dibaca secara komputasional.
 
-    Setelah format waktu distandardisasi, seluruh timestamp dikonversi ke dalam satuan jam relatif terhadap waktu acuan. Misalkan $T_0$ menyatakan waktu acuan awal horizon penjadwalan, maka waktu kedatangan relatif atau \textit{release time} operasi ke-$l$ pada voyage $j$ dinyatakan sebagai:
+    Setelah format waktu distandardisasi, seluruh timestamp dikonversi ke dalam satuan jam relatif terhadap waktu acuan. Misalkan $T_0$ menyatakan waktu acuan awal, maka waktu kedatangan relatif atau \textit{release time} operasi ke-$l$ pada voyage $j$ dinyatakan sebagai:
     \begin{equation}
-        A_{l,j} = \mathrm{ETA}_{l,j} - T_0.
+        A_{j,l} = \mathrm{ETA}_{j,l} - T_0.
         \label{eq:arrival_offset}
     \end{equation}
 
     Durasi proses atau waktu sandar operasi diperoleh dari selisih antara waktu keberangkatan dan waktu kedatangan pada pelabuhan yang sama. Dengan demikian, waktu proses operasi ke-$l$ pada voyage $j$ dinyatakan sebagai:
     \begin{equation}
-        p_{l,j} = \mathrm{ETD}_{l,j} - \mathrm{ETA}_{l,j}.
+        p_{j,l} = \mathrm{ETD}_{j,l} - \mathrm{ETA}_{j,l}.
         \label{eq:processing_time_preprocessing}
     \end{equation}
 
     Selain itu, waktu layar antaroperasi dihitung berdasarkan selisih antara waktu kedatangan operasi berikutnya dan waktu keberangkatan operasi saat ini. Jika operasi ke-$(l+1)$ merupakan operasi berikutnya setelah operasi ke-$l$ pada voyage yang sama, maka waktu layar dinyatakan sebagai:
     \begin{equation}
-        TSail_{l,j} = A_{l+1,j} - \mathrm{ETD}_{l,j}.
+        TSail_{j,l} = A_{j,l+1} - \mathrm{ETD}_{j,l}.
         \label{eq:sailing_time_preprocessing}
     \end{equation}
 
-    Parameter $A_{l,j}$, $p_{l,j}$, dan $TSail_{l,j}$ selanjutnya digunakan untuk membentuk kendala waktu pada proses \textit{decoding}. Nilai $A_{l,j}$ berperan sebagai batas bawah waktu mulai operasi, $p_{l,j}$ menentukan durasi okupansi pelabuhan, sedangkan $TSail_{l,j}$ menentukan jeda waktu minimum sebelum operasi berikutnya pada \textit{voyage} yang sama dapat dimulai.
+    Parameter $A_{j,l}$, $p_{j,l}$, dan $TSail_{j,l}$ selanjutnya digunakan untuk membentuk kendala waktu pada proses \textit{decoding}. Nilai $A_{j,l}$ berperan sebagai batas bawah waktu mulai operasi, $p_{j,l}$ menentukan durasi okupansi pelabuhan, sedangkan $TSail_{j,l}$ menentukan jeda waktu minimum sebelum operasi berikutnya pada \textit{voyage} yang sama dapat dimulai.
 
     \item \textbf{Transformasi Data Jadwal Pelayaran ke Struktur JSSP}
 
@@ -152,12 +152,12 @@ Secara umum, pra-pemrosesan data dalam penelitian ini terdiri atas beberapa taha
 
     ETA &
     \textit{Release time} operasi &
-    $A_{l,j}$ &
+    $A_{j,l}$ &
     ETA dikonversi menjadi waktu kedatangan relatif dalam satuan jam terhadap waktu acuan $T_0$. \\
 
     ETD dan ETA &
     Waktu proses &
-    $p_{l,j}$ &
+    $p_{j,l}$ &
     Durasi proses atau waktu sandar dihitung sebagai selisih antara ETD dan ETA pada operasi yang sama. \\
 
     \bottomrule
@@ -186,7 +186,7 @@ Secara umum, pra-pemrosesan data dalam penelitian ini terdiri atas beberapa taha
 
     ETA operasi berikutnya dan ETD operasi saat ini &
     Waktu layar &
-    $TSail_{l,j}$ &
+    $TSail_{j,l}$ &
     Waktu layar dihitung sebagai selisih antara waktu kedatangan operasi berikutnya dan waktu keberangkatan operasi saat ini. \\
 
     Aturan trayek &
@@ -208,7 +208,7 @@ Secara umum, pra-pemrosesan data dalam penelitian ini terdiri atas beberapa taha
     \end{tabularx}
     \end{table}
 
-    Berdasarkan transformasi tersebut, data mentah jadwal pelayaran disusun ulang menjadi data operasi yang memuat atribut utama seperti \texttt{job\_id}, \texttt{voyage}, \texttt{machine\_id}, \texttt{op\_seq}, $A_{l,j}$, $p_{l,j}$, $TSail_{l,j}$, \texttt{rute}, \texttt{layer\_id}, dan \texttt{ship\_name}. Struktur data ini menjadi dasar bagi decoder untuk membangun jadwal feasible berdasarkan urutan prioritas yang diberikan oleh algoritma optimasi.
+    Berdasarkan transformasi tersebut, data mentah jadwal pelayaran disusun ulang menjadi data operasi yang memuat atribut utama seperti \texttt{job\_id}, \texttt{voyage}, \texttt{machine\_id}, \texttt{op\_seq}, $A_{j,l}$, $p_{j,l}$, $TSail_{j,l}$, \texttt{rute}, \texttt{layer\_id}, dan \texttt{ship\_name}. Struktur data ini menjadi dasar bagi \textit{decoder} untuk membangun jadwal feasible berdasarkan urutan prioritas yang diberikan oleh algoritma optimasi.
 
     \item \textbf{Pemotongan Data Eksperimen}
 
@@ -249,15 +249,15 @@ Secara umum, pra-pemrosesan data dalam penelitian ini terdiri atas beberapa taha
 
     Dengan demikian, untuk operasi yang terkena kendala mode \textit{alur}, waktu mulai operasi harus berada pada jendela kedatangan dan waktu selesai operasi harus berada pada jendela keberangkatan. Jika operasi ke-$l$ pada voyage $j$ diproses pada \textit{machine} $m$, maka kelayakan mode \textit{alur} dapat dituliskan secara konseptual sebagai:
     \begin{equation}
-        S_{l,j} \in W^{arr}_m
+        S_{j,l} \in W^{arr}_m
         \quad \text{dan} \quad
-        C_{l,j} \in W^{dep}_m.
+        C_{j,l} \in W^{dep}_m.
         \label{eq:alur_feasibility}
     \end{equation}
 
-    Sementara itu, pada mode \textit{sandar}, jendela feasible disimpan berdasarkan interval pasang surut mentah, dan kelayakan operasi diperiksa berdasarkan hubungan interval antara waktu operasi dan jendela feasible yang tersedia. Secara konseptual, operasi dikatakan memenuhi kendala mode \textit{sandar} apabila interval operasi $[S_{l,j}, C_{l,j})$ beririsan dengan setidaknya satu jendela feasible pada \textit{machine} terkait, yaitu:
+    Sementara itu, pada mode \textit{sandar}, jendela feasible disimpan berdasarkan interval pasang surut mentah, dan kelayakan operasi diperiksa berdasarkan hubungan interval antara waktu operasi dan jendela feasible yang tersedia. Secara konseptual, operasi dikatakan memenuhi kendala mode \textit{sandar} apabila interval operasi $[S_{j,l}, C_{j,l})$ beririsan dengan setidaknya satu jendela feasible pada \textit{machine} terkait, yaitu:
     \begin{equation}
-        [S_{l,j}, C_{l,j}) \cap [a_{m,q}, b_{m,q}] \neq \emptyset
+        [S_{j,l}, C_{j,l}) \cap [a_{m,q}, b_{m,q}] \neq \emptyset
         \quad \text{untuk suatu } [a_{m,q}, b_{m,q}] \in W_m.
         \label{eq:sandar_feasibility}
     \end{equation}
@@ -266,7 +266,7 @@ Secara umum, pra-pemrosesan data dalam penelitian ini terdiri atas beberapa taha
 
     \item \textbf{Luaran Pra-pemrosesan}
 
-    Keluaran dari tahap pra-pemrosesan adalah beberapa artefak data yang digunakan pada proses optimasi. Data operasi memuat daftar operasi lengkap beserta atribut \texttt{job\_id}, \texttt{voyage}, \texttt{machine\_id}, \texttt{op\_seq}, $A_{l,j}$, $p_{l,j}$, dan $TSail_{l,j}$. Data \textit{machine} memuat daftar pelabuhan logis beserta kapasitas \textit{berth}. Data target voyage memuat nilai $T_j$ untuk setiap pasangan kapal dan voyage. Sementara itu, data pasang surut memuat aturan kendala dan jendela waktu feasible yang digunakan dalam pemeriksaan kelayakan jadwal. Ringkasan artefak hasil pra-pemrosesan ditunjukkan pada~\ref{tab:ringkasan_output_preprocessing}.
+    Keluaran dari tahap pra-pemrosesan adalah beberapa artefak data yang digunakan pada proses optimasi. Data operasi memuat daftar operasi lengkap beserta atribut \texttt{job\_id}, \texttt{voyage}, \texttt{machine\_id}, \texttt{op\_seq}, $A_{j,l}$, $p_{j,l}$, dan $TSail_{j,l}$. Data \textit{machine} memuat daftar pelabuhan logis beserta kapasitas \textit{berth}. Data target voyage memuat nilai $T_j$ untuk setiap pasangan kapal dan voyage. Sementara itu, data pasang surut memuat aturan kendala dan jendela waktu feasible yang digunakan dalam pemeriksaan kelayakan jadwal. Ringkasan artefak hasil pra-pemrosesan ditunjukkan pada~\ref{tab:ringkasan_output_preprocessing}.
 
     \begin{table}[H]
     \centering
@@ -321,18 +321,45 @@ Secara umum, pra-pemrosesan data dalam penelitian ini terdiri atas beberapa taha
     \end{tabularx}
     \end{table}
 
-    Secara konseptual, hasil pra-pemrosesan ini menjadi penghubung antara data operasional pelayaran dan model JSSP. Data yang telah diproses tidak langsung menentukan jadwal akhir, melainkan menjadi parameter masukan bagi decoder. Jadwal akhir tetap dibentuk pada tahap berikutnya melalui mekanisme \textit{decoding} berbasis prioritas, yaitu ketika solusi kontinu dari algoritma optimasi diterjemahkan menjadi urutan operasi dan ditempatkan pada slot waktu feasible paling awal dengan mempertimbangkan presedensi, kapasitas \textit{machine}, waktu layar, dan kendala pasang surut.
+    Secara konseptual, hasil pra-pemrosesan ini menjadi penghubung antara data operasional pelayaran dan formulasi JSSP yang digunakan dalam penelitian. Data operasi, data \textit{machine}, data target voyage, dan data pasang surut yang dihasilkan pada tahap ini tidak langsung menentukan jadwal akhir, melainkan membentuk himpunan, parameter, dan kendala yang digunakan dalam model penjadwalan. Dengan demikian, tahap pra-pemrosesan menyediakan dasar formal untuk mendefinisikan voyage sebagai \textit{job}, kunjungan pelabuhan sebagai operasi, pelabuhan sebagai \textit{machine}, serta parameter waktu seperti $A_{j,l}$, $p_{j,l}$, $TSail_{j,l}$, $Cap_m$, $T_j$, dan $d_j$. Berdasarkan keluaran tersebut, subsection berikutnya merumuskan permasalahan penjadwalan voyage sebagai varian JSSP dengan \textit{release time}, waktu layar, kapasitas \textit{machine}, kendala pasang surut, dan fungsi objektif minimisasi \textit{total tardiness}.
 \end{enumerate}
 
-\subsection{Konstruksi Algoritma}
-Pada tahap ini, data hasil pra-pemrosesan diintegrasikan dengan decoder dan algoritma optimasi untuk membentuk prosedur penyelesaian JSSP. Konstruksi algoritma dalam penelitian ini didasarkan pada pemisahan antara \textit{optimizer} dan \textit{decoder}. \textit{Optimizer}, yaitu CAOA-SSR, bekerja pada ruang pencarian kontinu berupa vektor prioritas. Sementara itu, decoder bertugas menerjemahkan vektor prioritas tersebut menjadi jadwal operasional yang memenuhi kendala presedensi, kapasitas \textit{machine}, waktu layar, \textit{release time}, dan kendala pasang surut.
+\subsection{Formulasi Permasalahan Penjadwalan Voyage sebagai JSSP}
+Berdasarkan artefak hasil pra-pemrosesan, khususnya data operasi, data \textit{machine}, data target voyage, dan data jendela pasang surut, permasalahan penjadwalan voyage diformulasikan sebagai varian \textit{Job Shop Scheduling Problem} (JSSP). Himpunan voyage dinotasikan sebagai $J$, himpunan operasi pada voyage $j$ dinotasikan sebagai $O_j$, dan himpunan \textit{machine} atau pelabuhan dinotasikan sebagai $M$. Setiap operasi $O_{j,l}$ diproses pada \textit{machine} tertentu $m(j,l) \in M$ dengan waktu kedatangan $A_{j,l}$, durasi proses $p_{j,l}$, dan waktu layar menuju operasi berikutnya $TSail_{j,l}$.
 
-Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan waktu mulai dan waktu selesai operasi. Algoritma hanya mencari konfigurasi prioritas operasi yang menghasilkan nilai \textit{fitness} terbaik setelah diterjemahkan oleh decoder. Nilai \textit{fitness} diperoleh dari total keterlambatan atau \textit{total tardiness} jadwal yang dihasilkan. Penjelasan mengenai komponen utama dalam konstruksi algoritma diuraikan sebagai berikut.
+Variabel utama yang dibentuk oleh \textit{decoder} adalah waktu mulai $S_{j,l}$ dan waktu selesai $C_{j,l}$. Hubungan waktu proses dinyatakan sebagai:
+\begin{equation}
+    C_{j,l} = S_{j,l} + p_{j,l}.
+\end{equation}
+
+Operasi pertama pada setiap voyage tidak dapat dimulai sebelum waktu kedatangannya:
+\begin{equation}
+    S_{j,1} \geq A_{j,1}.
+\end{equation}
+
+Untuk operasi berikutnya, kendala presedensi dan waktu layar dinyatakan sebagai:
+\begin{equation}
+    S_{j,l+1} \geq C_{j,l} + TSail_{j,l}.
+\end{equation}
+
+Pada setiap machine $m$, jumlah operasi yang berlangsung secara bersamaan tidak boleh melebihi kapasitas machine:
+\begin{equation}
+    n_m(t) \leq Cap_m, \quad \forall m \in M,\ \forall t \in \mathcal{H}.
+\end{equation}
+dengan $n_m(t)$ menyatakan jumlah operasi yang sedang berlangsung pada \textit{machine} $m$ pada waktu $t$, dan $\mathcal{H}$ menyatakan horizon penjadwalan. Selain itu, operasi yang terkena aturan pasang surut harus memenuhi kendala \textit{tidal feasible window} sesuai mode \textit{alur} atau \textit{sandar}. Waktu selesai voyage $j$ dinyatakan sebagai waktu selesai operasi terakhir, yaitu $C_j = C_{j,n_j}$. Dengan due time $d_j = A_{j,1} + T_j$, fungsi objektif penelitian ini adalah:
+\begin{equation}
+    \min \sum_{j \in J} \max(0, C_j - d_j).
+\end{equation}
+
+\subsection{Konstruksi Algoritma}
+Pada tahap ini, data hasil pra-pemrosesan diintegrasikan dengan \textit{decoder} dan algoritma optimasi untuk membentuk prosedur penyelesaian JSSP. Konstruksi algoritma dalam penelitian ini didasarkan pada pemisahan antara \textit{optimizer} dan \textit{decoder}. \textit{Optimizer}, yaitu CAOASSR, bekerja pada ruang pencarian kontinu berupa vektor prioritas. Sementara itu, \textit{decoder} bertugas menerjemahkan vektor prioritas tersebut menjadi jadwal operasional yang memenuhi kendala presedensi, kapasitas \textit{machine}, waktu layar, \textit{release time}, dan kendala pasang surut.
+
+Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan waktu mulai dan waktu selesai operasi. Algoritma hanya mencari konfigurasi prioritas operasi yang menghasilkan nilai \textit{fitness} terbaik setelah diterjemahkan oleh \textit{decoder}. Nilai \textit{fitness} diperoleh dari total keterlambatan atau \textit{total tardiness} jadwal yang dihasilkan. Penjelasan mengenai komponen utama dalam konstruksi algoritma diuraikan sebagai berikut.
 
 \begin{enumerate}
     \item \textbf{Representasi Solusi Berbasis \textit{Random-Key}}
 
-    Permasalahan JSSP merupakan permasalahan diskrit karena solusi akhirnya berupa urutan dan waktu penjadwalan operasi. Namun, algoritma CAOA bekerja pada ruang pencarian kontinu. Oleh karena itu, diperlukan representasi solusi yang dapat menghubungkan ruang kontinu algoritma dengan keputusan diskrit pada proses penjadwalan.
+    Permasalahan JSSP memiliki komponen keputusan diskrit berupa urutan operasi pada \textit{machine}, sedangkan waktu mulai dan waktu selesai operasi direpresentasikan sebagai nilai waktu kontinu. Namun, algoritma CAOA bekerja pada ruang pencarian kontinu. Oleh karena itu, diperlukan representasi solusi yang dapat menghubungkan ruang kontinu algoritma dengan keputusan diskrit pada proses penjadwalan.
 
     Dalam penelitian ini, setiap kandidat solusi direpresentasikan sebagai vektor prioritas kontinu:
     \begin{equation}
@@ -352,97 +379,100 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
         \label{eq:operation_identity_bab3}
     \end{equation}
 
-    Nilai prioritas yang lebih kecil menunjukkan prioritas penjadwalan yang lebih tinggi. Dengan demikian, apabila dua operasi sama-sama memenuhi syarat untuk dijadwalkan, operasi dengan nilai $x_i$ yang lebih kecil akan dipilih terlebih dahulu oleh decoder. Representasi ini memungkinkan CAOA-SSR tetap bekerja pada domain kontinu, sementara keputusan diskrit penjadwalan dibentuk pada tahap decoding.
+    Nilai prioritas yang lebih kecil menunjukkan prioritas penjadwalan yang lebih tinggi. Dengan demikian, apabila dua operasi sama-sama memenuhi syarat untuk dijadwalkan, operasi dengan nilai $x_i$ yang lebih kecil akan dipilih terlebih dahulu oleh \textit{decoder}. Representasi ini memungkinkan CAOASSR tetap bekerja pada domain kontinu, sementara keputusan diskrit penjadwalan dibentuk pada tahap decoding.
 
-    Perlu diperhatikan bahwa vektor $X$ tidak langsung merepresentasikan jadwal akhir. Vektor tersebut hanya menyimpan nilai prioritas operasi. Jadwal akhir baru terbentuk setelah decoder memilih operasi yang layak dijadwalkan dan menempatkannya pada slot waktu feasible.
+    Perlu diperhatikan bahwa vektor $X$ tidak langsung merepresentasikan jadwal akhir. Vektor tersebut hanya menyimpan nilai prioritas operasi. Jadwal akhir baru terbentuk setelah \textit{decoder} memilih operasi yang layak dijadwalkan dan menempatkannya pada slot waktu feasible.
 
     \item \textbf{Mekanisme \textit{Decoding} Berbasis Prioritas}
 
-    Decoder berfungsi menerjemahkan vektor prioritas kontinu menjadi jadwal operasional yang feasible. Proses decoding dilakukan secara bertahap dengan mempertimbangkan hanya operasi yang telah memenuhi kendala presedensi. Oleh karena itu, decoder tidak membaca seluruh operasi secara bebas, tetapi membentuk himpunan operasi \textit{eligible} pada setiap langkah penjadwalan.
+    \textit{Decoder} berfungsi menerjemahkan vektor prioritas kontinu menjadi jadwal operasional yang feasible. Proses decoding dilakukan secara bertahap dengan mempertimbangkan hanya operasi yang telah memenuhi kendala presedensi. Oleh karena itu, \textit{decoder} tidak membaca seluruh operasi secara bebas, tetapi membentuk himpunan operasi \textit{eligible} pada setiap langkah penjadwalan.
 
-    Misalkan $E_t$ menyatakan himpunan operasi yang eligible pada langkah decoding ke-$t$. Himpunan ini berisi operasi berikutnya dari setiap voyage yang operasi pendahulunya telah selesai dijadwalkan. Dari himpunan tersebut, decoder memilih operasi dengan nilai prioritas terkecil:
+    Misalkan $E_t$ menyatakan himpunan operasi yang \textit{eligible} pada langkah \textit{decoding} ke-$t$. Himpunan ini berisi operasi-operasi yang telah memenuhi kendala presedensi, yaitu operasi yang seluruh pendahulunya dalam voyage yang sama telah selesai dijadwalkan. Dengan demikian, operasi yang belum memenuhi urutan presedensi tidak dapat dipilih pada langkah tersebut. Berdasarkan nilai prioritas pada vektor random-key, \textit{decoder} memilih operasi dengan nilai prioritas terkecil dari himpunan operasi \textit{eligible}. Pemilihan tersebut dinyatakan sebagai:
     \begin{equation}
         o_t^* = \arg\min_{o_i \in E_t} x_i.
         \label{eq:eligible_priority_selection_bab3}
     \end{equation}
+    dengan $o_t^*$ menyatakan operasi yang dipilih pada langkah \textit{decoding} ke-$t$, sedangkan $x_i$ menyatakan nilai prioritas operasi $o_i$ pada vektor solusi $X$. Karena nilai prioritas yang lebih kecil didefinisikan sebagai prioritas yang lebih tinggi, maka operasi dengan nilai $x_i$ terkecil dipilih terlebih dahulu. Mekanisme ini membuat urutan penjadwalan tidak dibentuk dengan membaca seluruh operasi secara langsung, tetapi melalui pemilihan bertahap terhadap operasi yang telah memenuhi syarat presedensi.
 
-    Jika terdapat nilai prioritas yang sama, pemilihan operasi dapat diselesaikan menggunakan aturan \textit{tie-break}, misalnya berdasarkan waktu kedatangan, identitas kapal, nomor voyage, dan urutan operasi. Dengan mekanisme ini, kendala presedensi dalam setiap voyage tetap terjaga karena operasi yang belum memenuhi syarat tidak akan dimasukkan ke dalam himpunan eligible.
-
-    Setelah operasi $o_t^*$ dipilih, decoder menentukan waktu mulai paling awal yang feasible. Untuk operasi ke-$l$ pada voyage $j$, waktu \textit{release} operasi dinyatakan sebagai:
+    Setelah operasi $o_t^*$ dipilih, \textit{decoder} menentukan batas waktu paling awal operasi tersebut dapat mulai dijadwalkan. Untuk operasi ke-$l$ pada voyage $j$, waktu \textit{release} operasi dinyatakan sebagai:
     \begin{equation}
-        R_{l,j} =
+        R_{j,l} =
         \begin{cases}
-            A_{l,j}, & l = 1, \\
-            C_{l-1,j} + TSail_{l-1,j}, & l > 1.
+            A_{j,l}, & l = 1, \\
+            C_{j,l-1} + TSail_{j,l-1}, & l > 1.
         \end{cases}
         \label{eq:release_time_decoder_bab3}
     \end{equation}
+    dengan $R_{j,l}$ menyatakan waktu paling awal operasi $O_{j,l}$ dapat mulai dipertimbangkan untuk dijadwalkan. Untuk operasi pertama pada suatu voyage, yaitu ketika $l=1$, waktu release sama dengan waktu kedatangan awal $A_{j,l}$. Hal ini menunjukkan bahwa operasi pertama tidak dapat dimulai sebelum kapal tiba pada pelabuhan terkait. Sementara itu, untuk operasi berikutnya, yaitu ketika $l>1$, operasi $O_{j,l}$ baru dapat dimulai setelah operasi sebelumnya $O_{j,l-1}$ selesai dan kapal menempuh waktu layar menuju pelabuhan berikutnya. Oleh karena itu, waktu release operasi berikutnya dinyatakan sebagai $C_{j,l-1} + TSail_{j,l-1}$.
 
-    Persamaan~\ref{eq:release_time_decoder_bab3} menunjukkan bahwa operasi pertama pada suatu voyage tidak dapat dimulai sebelum waktu kedatangan awalnya. Sementara itu, operasi berikutnya tidak dapat dimulai sebelum operasi sebelumnya selesai dan kapal menempuh waktu layar menuju pelabuhan berikutnya.
-
-    Decoder kemudian mencari waktu mulai feasible paling awal pada \textit{machine} yang dibutuhkan oleh operasi tersebut. Jika operasi $O_{l,j}$ membutuhkan \textit{machine} $m$, maka waktu mulai operasi dapat dinyatakan secara konseptual sebagai:
+    Setelah waktu release diperoleh, \textit{decoder} mencari waktu mulai feasible paling awal pada \textit{machine} yang dibutuhkan oleh operasi tersebut. Jika operasi $O_{j,l}$ membutuhkan \textit{machine} $m$, maka waktu mulai operasi dinyatakan secara konseptual sebagai:
     \begin{equation}
-        S_{l,j}
+        S_{j,l}
         =
         \min \left\{
-        t \geq R_{l,j}
+        t \geq R_{j,l}
         \mid
-        \operatorname{Occ}_m(t,t+p_{l,j}) \leq Cap_m
+        \operatorname{Occ}_m(t,t+p_{j,l}) \leq Cap_m
         \ \land\
-        \operatorname{Tidal}_m(t,p_{l,j},ship_j)=1
+        \operatorname{Tidal}_m(t,p_{j,l},ship_j)=1
         \right\}.
         \label{eq:start_time_decoder_bab3}
     \end{equation}
+    dengan $S_{j,l}$ menyatakan waktu mulai operasi $O_{j,l}$. \textit{Decoder} memilih nilai $t$ terkecil yang tidak lebih awal dari waktu release $R_{j,l}$ dan memenuhi dua syarat kelayakan. Syarat pertama berkaitan dengan kapasitas \textit{machine}. Fungsi $\operatorname{Occ}_m(t,t+p_{j,l})$ menyatakan jumlah operasi yang berlangsung pada \textit{machine} $m$ selama interval $[t,t+p_{j,l})$ setelah operasi kandidat dipertimbangkan. Nilai tersebut tidak boleh melebihi kapasitas \textit{machine} $Cap_m$. Dengan demikian, operasi hanya dapat ditempatkan pada interval waktu yang tidak menyebabkan penggunaan \textit{machine} melampaui kapasitas \textit{berth} yang tersedia.
 
-    Pada Persamaan tersebut, fungsi $\operatorname{Occ}_m(t,t+p_{l,j})$ menyatakan jumlah operasi yang menggunakan \textit{machine} $m$ pada interval waktu $[t,t+p_{l,j}]$, sedangkan $Cap_m$ menyatakan kapasitas maksimum \textit{berth} pada \textit{machine} tersebut. Syarat kapasitas memastikan bahwa jumlah operasi yang berlangsung bersamaan tidak melebihi kapasitas \textit{machine}. Sementara itu, fungsi $\operatorname{Tidal}_m(t,p_{l,j},ship_j)$ bernilai 1 apabila operasi tersebut memenuhi kendala pasang surut untuk kapal dan pelabuhan terkait.
+    Syarat kedua berkaitan dengan kendala pasang surut. Fungsi $\operatorname{Tidal}_m(t,p_{j,l},ship_j)$ bernilai 1 apabila operasi dengan durasi $p_{j,l}$ yang dimulai pada waktu $t$ memenuhi aturan pasang surut untuk kapal $ship_j$ pada \textit{machine} $m$. Jika operasi tidak terkena aturan pasang surut, maka syarat ini dianggap terpenuhi. Sebaliknya, apabila operasi terkena aturan pasang surut, maka waktu mulai dan waktu selesai operasi harus memenuhi jendela waktu feasible sesuai mode kendala yang berlaku. Dengan demikian, Persamaan~\ref{eq:start_time_decoder_bab3} menunjukkan bahwa \textit{decoder} tidak hanya memilih operasi berdasarkan prioritas, tetapi juga menempatkannya pada slot waktu paling awal yang memenuhi kendala release time, kapasitas \textit{machine}, dan pasang surut.
 
-    Setelah waktu mulai diperoleh, waktu selesai operasi dihitung secara deterministik sebagai:
+    Setelah waktu mulai operasi diperoleh, waktu selesai operasi dihitung secara deterministik berdasarkan durasi prosesnya:
     \begin{equation}
-        C_{l,j} = S_{l,j} + p_{l,j}.
+        C_{j,l} = S_{j,l} + p_{j,l}.
         \label{eq:completion_time_decoder_bab3}
     \end{equation}
+    dengan $C_{j,l}$ menyatakan waktu selesai operasi $O_{j,l}$, $S_{j,l}$ menyatakan waktu mulai operasi, dan $p_{j,l}$ menyatakan durasi proses atau waktu sandar operasi tersebut. Persamaan ini menunjukkan bahwa setelah suatu operasi ditempatkan pada waktu mulai yang feasible, waktu selesainya dapat dihitung secara langsung dengan menambahkan durasi proses terhadap waktu mulai. Nilai $C_{j,l}$ selanjutnya digunakan untuk memperbarui status presedensi voyage dan menentukan waktu release operasi berikutnya.
 
-    Apabila tidak ditemukan waktu mulai yang memenuhi kendala kapasitas dan kendala pasang surut, maka jadwal dinyatakan infeasible. Pada implementasi, jadwal infeasible diberi penalti besar sehingga tidak dipilih sebagai solusi terbaik oleh algoritma optimasi.
+    Apabila \textit{decoder} tidak menemukan nilai $t$ yang memenuhi kendala kapasitas dan kendala pasang surut, maka operasi tersebut tidak dapat ditempatkan secara feasible pada horizon penjadwalan yang digunakan. Dalam kondisi tersebut, jadwal hasil \textit{decoding} dinyatakan infeasible. Pada implementasi algoritma, solusi infeasible diberi nilai penalti yang besar pada fungsi \textit{fitness} agar tidak dipertahankan sebagai solusi terbaik oleh algoritma optimasi.
 
     \item \textbf{Pemeriksaan Kapasitas dan Kendala Pasang Surut}
 
-    Pemeriksaan kapasitas dilakukan untuk memastikan bahwa tidak terjadi penggunaan \textit{machine} melebihi kapasitas \textit{berth}. Untuk suatu operasi yang dijadwalkan pada interval $[S_{l,j}, C_{l,j})$ di \textit{machine} $m$, decoder menghitung jumlah operasi lain yang memiliki irisan waktu dengan interval tersebut. Jadwal dinyatakan feasible terhadap kapasitas apabila jumlah operasi yang tumpang tindih tidak melebihi kapasitas \textit{machine}. Secara konseptual, untuk setiap waktu pada interval operasi, berlaku:
+    Setelah kandidat waktu mulai operasi diperoleh, \textit{decoder} memeriksa apakah operasi tersebut dapat ditempatkan pada \textit{machine} yang sesuai tanpa melanggar kapasitas \textit{berth} dan kendala pasang surut. Misalkan operasi $O_{j,l}$ dijadwalkan pada \textit{machine} $m$ dengan interval waktu $[S_{j,l}, C_{j,l})$. Pemeriksaan kapasitas dilakukan dengan menghitung banyaknya operasi lain pada \textit{machine} yang sama yang aktif pada interval tersebut.
+
+    Secara sederhana, suatu operasi dikatakan tumpang tindih dengan operasi $O_{j,l}$ apabila kedua interval waktunya memiliki irisan. Dengan demikian, operasi $O_{j,l}$ hanya dapat ditempatkan apabila jumlah operasi yang berjalan secara bersamaan pada \textit{machine} $m$ tidak melebihi kapasitas \textit{berth} yang tersedia. Kondisi ini dapat dituliskan sebagai:
     \begin{equation}
-        \sum_{(i,q) \neq (j,l)}
-        I\left([S_{i,q}, C_{i,q}] \cap [S_{l,j}, C_{l,j}) \neq \emptyset\right)
-        < Cap_m,
+        n_m(t) \leq Cap_m,
+        \quad
+        \forall t \in [S_{j,l}, C_{j,l}),
         \label{eq:capacity_check_bab3}
     \end{equation}
-    dengan $I(\cdot)$ menyatakan fungsi indikator. Persamaan tersebut menunjukkan bahwa operasi baru hanya dapat ditempatkan apabila kapasitas \textit{machine} masih tersedia.
+    dengan $n_m(t)$ menyatakan jumlah operasi yang sedang berlangsung pada \textit{machine} $m$ pada waktu $t$, sedangkan $Cap_m$ menyatakan kapasitas maksimum \textit{berth} pada \textit{machine} tersebut. Apabila penempatan operasi baru menyebabkan nilai $n_m(t)$ melebihi $Cap_m$ pada salah satu waktu di dalam interval operasi, maka kandidat slot tersebut dianggap tidak feasible.
 
-    Selain kapasitas, decoder juga memeriksa kendala pasang surut melalui komponen \textit{tidal checker}. Pada mode \textit{alur}, waktu mulai operasi harus berada pada jendela kedatangan dan waktu selesai operasi harus berada pada jendela keberangkatan. Jika $W_m^{arr}$ dan $W_m^{dep}$ masing-masing menyatakan jendela kedatangan dan keberangkatan pada \textit{machine} $m$, maka syarat kelayakan mode \textit{alur} dapat dituliskan sebagai:
+    Selain pemeriksaan kapasitas, \textit{decoder} juga memeriksa kendala pasang surut melalui komponen \textit{tidal checker}. Kendala pasang surut dibedakan berdasarkan jenis operasi, yaitu mode \textit{alur} dan mode \textit{sandar}. Pada mode \textit{alur}, operasi dianggap feasible apabila waktu mulai operasi berada pada jendela kedatangan dan waktu selesai operasi berada pada jendela keberangkatan. Jika $W_m^{arr}$ menyatakan himpunan jendela kedatangan dan $W_m^{dep}$ menyatakan himpunan jendela keberangkatan pada \textit{machine} $m$, maka syarat kelayakannya dapat dituliskan sebagai:
     \begin{equation}
-        S_{l,j} \in W_m^{arr}
+        S_{j,l} \in W_m^{arr}
         \quad \text{dan} \quad
-        C_{l,j} \in W_m^{dep}.
+        C_{j,l} \in W_m^{dep}.
         \label{eq:alur_check_decoder_bab3}
     \end{equation}
 
-    Sementara itu, pada mode \textit{sandar}, kelayakan operasi diperiksa berdasarkan irisan antara interval operasi dan jendela waktu feasible yang tersedia. Jika $W_m$ menyatakan himpunan jendela feasible pada \textit{machine} $m$, maka operasi memenuhi kendala mode \textit{sandar} apabila:
+    Sementara itu, pada mode \textit{sandar}, operasi diperiksa berdasarkan jendela waktu feasible yang tersedia pada \textit{machine} terkait. Misalkan $W_m$ menyatakan himpunan jendela feasible pada \textit{machine} $m$. Operasi $O_{j,l}$ dikatakan feasible apabila interval operasinya memiliki irisan dengan setidaknya satu jendela feasible, yaitu:
     \begin{equation}
-        [S_{l,j}, C_{l,j}) \cap [a_{m,q}, b_{m,q}] \neq \emptyset
-        \quad \text{untuk suatu } [a_{m,q}, b_{m,q}] \in W_m.
+        [S_{j,l}, C_{j,l}) \cap [a_{m,q}, b_{m,q}] \neq \emptyset,
+        \quad
+        \text{untuk suatu } [a_{m,q}, b_{m,q}] \in W_m.
         \label{eq:sandar_check_decoder_bab3}
     \end{equation}
 
-    Pemeriksaan pasang surut tidak dilakukan langsung oleh optimizer, melainkan oleh decoder pada saat mencari \textit{earliest feasible slot}. Dengan demikian, seluruh kandidat solusi yang dievaluasi oleh optimizer tetap diproses melalui mekanisme kelayakan yang sama.
+    Apabila kandidat waktu mulai tidak memenuhi kapasitas \textit{berth} atau kendala pasang surut, \textit{decoder} akan menggeser pencarian ke kandidat waktu berikutnya hingga ditemukan \textit{earliest feasible slot}. Pemeriksaan ini sepenuhnya dilakukan oleh \textit{decoder}, bukan oleh optimizer. Dengan demikian, optimizer hanya menghasilkan representasi prioritas solusi, sedangkan kelayakan jadwal terhadap kapasitas dan pasang surut tetap dijamin melalui proses decoding yang sama untuk setiap kandidat solusi.
 
     \item \textbf{Evaluasi \textit{Fitness} Berdasarkan \textit{Total Tardiness}}
 
     Setelah seluruh operasi berhasil dijadwalkan, kualitas solusi dievaluasi berdasarkan total keterlambatan pada level voyage. Waktu selesai suatu voyage dinyatakan sebagai waktu selesai operasi terakhir pada voyage tersebut. Jika $n_j$ menyatakan jumlah operasi pada voyage $j$, maka waktu selesai voyage $j$ adalah:
     \begin{equation}
-        C_j = C_{n_j,j}.
+        C_j = C_{j,n_j}.
         \label{eq:voyage_completion_bab3}
     \end{equation}
 
-    Due time pada penelitian ini didefinisikan pada level voyage, bukan pada level operasi. Jika $T_j$ menyatakan target durasi penyelesaian voyage dan $A_{1,j}$ menyatakan waktu kedatangan pertama voyage $j$, maka due time absolut voyage dinyatakan sebagai:
+    Due time pada penelitian ini didefinisikan pada level voyage, bukan pada level operasi. Jika $T_j$ menyatakan target durasi penyelesaian voyage dan $A_{j,1}$ menyatakan waktu kedatangan pertama voyage $j$, maka due time absolut voyage dinyatakan sebagai:
     \begin{equation}
-        d_j = A_{1,j} + T_j.
+        d_j = A_{j,1} + T_j.
         \label{eq:due_time_voyage_bab3}
     \end{equation}
 
@@ -472,7 +502,7 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
         \label{eq:agent_position_bab3}
     \end{equation}
 
-    Setiap vektor $X_i$ dievaluasi menggunakan fungsi \textit{fitness} pada Persamaan~\ref{eq:fitness_total_tardiness_bab3}. Evaluasi dilakukan dengan cara mengirimkan vektor tersebut ke decoder, membentuk jadwal feasible, kemudian menghitung total tardiness dari jadwal yang dihasilkan.
+    Setiap vektor $X_i$ dievaluasi menggunakan fungsi \textit{fitness} pada Persamaan~\ref{eq:fitness_total_tardiness_bab3}. Evaluasi dilakukan dengan cara mengirimkan vektor tersebut ke \textit{decoder}, membentuk jadwal feasible, kemudian menghitung total tardiness dari jadwal yang dihasilkan.
 
     Dalam proses iterasi, CAOA memperbarui posisi agen berdasarkan mekanisme seleksi pemimpin, pergerakan menuju pemimpin, gangguan acak, peluruhan energi, serta reinisialisasi ketika terjadi kondisi tertentu. Secara umum, pembaruan posisi agen mengikuti mekanisme CAOA yang telah dijelaskan pada Bab 2. Setelah posisi baru diperoleh, setiap komponen posisi dijaga agar tetap berada pada domain random-key, yaitu:
     \begin{equation}
@@ -484,30 +514,30 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
 
     \item \textbf{Integrasi SSR dan \textit{Knowledge-Guided Reinitialisation}}
 
-    Untuk meningkatkan kemampuan pencarian pada ruang berdimensi tinggi, penelitian ini mengintegrasikan CAOA dengan mekanisme \textit{Search Space Reduction} (SSR) dan reinisialisasi berbasis pengetahuan. Integrasi tersebut menghasilkan varian algoritma CAOA-SSR. Berbeda dari CAOA standar yang melakukan pembaruan posisi berdasarkan mekanisme dasar CAOA, CAOA-SSR memanfaatkan informasi dari solusi berkualitas untuk mengarahkan pencarian dan mengurangi risiko stagnasi.
+    Untuk meningkatkan kemampuan pencarian pada ruang berdimensi tinggi, penelitian ini mengintegrasikan CAOA dengan mekanisme \textit{Search Space Reduction} (SSR) dan reinisialisasi berbasis pengetahuan. Integrasi tersebut menghasilkan varian algoritma CAOASSR. Berbeda dari CAOA standar yang melakukan pembaruan posisi berdasarkan mekanisme dasar CAOA, CAOASSR memanfaatkan informasi dari solusi berkualitas untuk mengarahkan pencarian dan mengurangi risiko stagnasi.
 
-    Komponen pertama adalah \textit{elite archive}. Arsip ini menyimpan sejumlah solusi terbaik yang ditemukan selama proses iterasi. Penyimpanan solusi elite tidak hanya mempertimbangkan nilai \textit{fitness}, tetapi juga mempertimbangkan variasi struktur urutan agar arsip tidak hanya berisi solusi yang identik. Dengan adanya \textit{elite archive}, algoritma memiliki memori terhadap pola prioritas yang cenderung menghasilkan jadwal berkualitas baik.
+    Komponen pertama adalah \textit{elite archive}. Arsip ini menyimpan sejumlah solusi terbaik yang ditemukan selama proses iterasi. Penyimpanan solusi \textit{elite} tidak hanya mempertimbangkan nilai \textit{fitness}, tetapi juga mempertimbangkan variasi struktur urutan agar arsip tidak hanya berisi solusi yang identik. Dengan adanya \textit{elite archive}, algoritma memiliki memori terhadap pola prioritas yang cenderung menghasilkan jadwal berkualitas baik.
 
     Komponen kedua adalah pengukuran diversitas populasi. Diversitas diukur melalui beberapa indikator, seperti jumlah urutan prioritas unik, jumlah jadwal unik, jumlah keluarga urutan \textit{machine} yang berbeda, jarak antar-ranking, jarak antarurutan \textit{machine}, serta rasio duplikasi terhadap solusi terbaik. Indikator ini digunakan untuk membaca apakah populasi masih memiliki variasi pencarian atau mulai terkonsentrasi pada pola solusi tertentu.
 
-    Komponen ketiga adalah pembentukan pengetahuan prioritas operasi. Informasi dari solusi-solusi elite digunakan untuk membangun kecenderungan prioritas setiap operasi. Secara umum, operasi yang sering muncul dengan pola prioritas tertentu pada solusi berkualitas baik akan memiliki tingkat kepercayaan lebih tinggi. Pengetahuan ini digunakan untuk mengarahkan proses reinisialisasi agar tidak sepenuhnya acak.
+    Komponen ketiga adalah pembentukan informasi empiris dari solusi \textit{elite}. Informasi dari solusi-solusi \textit{elite} digunakan untuk membangun kecenderungan prioritas setiap operasi. Secara umum, operasi yang sering muncul dengan pola prioritas tertentu pada solusi berkualitas baik akan memiliki tingkat kepercayaan lebih tinggi. Pengetahuan ini digunakan untuk mengarahkan proses reinisialisasi agar tidak sepenuhnya acak.
 
-    Komponen keempat adalah \textit{dimensional search guidance}. Pada mekanisme ini, algoritma membaca kecenderungan nilai pada setiap dimensi berdasarkan informasi populasi dan solusi elite. Dimensi dengan tingkat kepercayaan tinggi diarahkan menuju rentang pencarian yang lebih sempit dan prospektif, sedangkan dimensi dengan tingkat kepercayaan rendah tetap diberi ruang eksplorasi yang lebih luas. Dengan demikian, reduksi ruang pencarian tidak diterapkan secara seragam pada seluruh dimensi, tetapi disesuaikan dengan informasi yang tersedia pada setiap dimensi.
+    Komponen keempat adalah \textit{dimensional search guidance}. Pada mekanisme ini, algoritma membaca kecenderungan nilai pada setiap dimensi berdasarkan informasi populasi dan solusi \textit{elite}. Dimensi dengan tingkat kepercayaan tinggi diarahkan menuju rentang pencarian yang lebih sempit dan prospektif, sedangkan dimensi dengan tingkat kepercayaan rendah tetap diberi ruang eksplorasi yang lebih luas. Dengan demikian, reduksi ruang pencarian tidak diterapkan secara seragam pada seluruh dimensi, tetapi disesuaikan dengan informasi yang tersedia pada setiap dimensi.
 
     Komponen kelima adalah \textit{inline guidance}. Pada saat kandidat solusi baru terbentuk, sebagian dimensi dapat diarahkan ke rentang hasil reduksi apabila dimensi tersebut memiliki tingkat kepercayaan tinggi. Sebaliknya, dimensi dengan tingkat kepercayaan rendah dapat diberi perlakuan eksploratif, misalnya melalui pembangkitan acak atau strategi berbasis oposisi. Mekanisme ini bertujuan menjaga keseimbangan antara eksploitasi area prospektif dan eksplorasi area baru.
 
-    Komponen terakhir adalah \textit{knowledge-guided reinitialisation}. Pada CAOA standar, agen dapat direinisialisasi secara acak ketika mengalami deteriorasi atau ketika energi habis. Pada CAOA-SSR, proses reinisialisasi tersebut diarahkan menggunakan pengetahuan prioritas dari \textit{elite archive}. Dengan demikian, agen baru yang dibangkitkan tetap memiliki unsur eksplorasi, tetapi tidak sepenuhnya mengabaikan informasi dari solusi-solusi berkualitas yang telah ditemukan sebelumnya.
+    Komponen terakhir adalah \textit{knowledge-guided reinitialisation}. Pada CAOA standar, agen dapat direinisialisasi secara acak ketika mengalami deteriorasi atau ketika energi habis. Pada CAOASSR, proses reinisialisasi tersebut diarahkan menggunakan informasi prioritas empiris yang diekstraksi dari \textit{elite archive}. Dengan demikian, agen baru yang dibangkitkan tetap memiliki unsur eksplorasi, tetapi tidak sepenuhnya mengabaikan informasi dari solusi-solusi berkualitas yang telah ditemukan sebelumnya.
 
-    \item \textbf{Alur Integrasi CAOA-SSR dengan Decoder}
+    \item \textbf{Alur Integrasi CAOASSR dengan Decoder}
 
-    Secara keseluruhan, alur kerja algoritma CAOA-SSR dalam penelitian ini dapat dirangkum sebagai berikut. Pertama, populasi awal dibangkitkan dalam bentuk vektor random-key pada domain $[0,1]^n$. Kedua, setiap vektor dievaluasi melalui decoder untuk menghasilkan jadwal dan nilai total tardiness. Ketiga, solusi terbaik global dan \textit{elite archive} diperbarui berdasarkan hasil evaluasi. Keempat, CAOA memperbarui posisi agen melalui mekanisme pergerakan berbasis pemimpin, gangguan acak, peluruhan energi, dan reinisialisasi. Kelima, mekanisme SSR dan \textit{knowledge-guided reinitialisation} digunakan untuk mengarahkan pencarian berdasarkan informasi elite dan kondisi diversitas populasi. Proses ini diulang hingga kriteria penghentian terpenuhi.
+    Secara keseluruhan, alur kerja algoritma CAOASSR dalam penelitian ini dapat dirangkum sebagai berikut. Pertama, populasi awal dibangkitkan dalam bentuk vektor random-key pada domain $[0,1]^n$. Kedua, setiap vektor dievaluasi melalui \textit{decoder} untuk menghasilkan jadwal dan nilai total tardiness. Ketiga, solusi terbaik global dan \textit{elite archive} diperbarui berdasarkan hasil evaluasi. Keempat, CAOA memperbarui posisi agen melalui mekanisme pergerakan berbasis pemimpin, gangguan acak, peluruhan energi, dan reinisialisasi. Kelima, mekanisme SSR dan \textit{knowledge-guided reinitialisation} digunakan untuk mengarahkan pencarian berdasarkan informasi elite dan kondisi diversitas populasi. Proses ini diulang hingga kriteria penghentian terpenuhi.
 
-    Setelah iterasi selesai, algoritma menghasilkan vektor prioritas terbaik $X^*$. Vektor tersebut kemudian didekode ulang untuk memperoleh jadwal akhir. Jadwal akhir memuat waktu mulai $S_{l,j}$, waktu selesai $C_{l,j}$, \textit{machine} yang digunakan, waktu tunggu akibat kapasitas, waktu tunggu akibat pasang surut, serta nilai evaluasi \textit{tardiness}. Dengan demikian, keluaran utama dari konstruksi algoritma adalah jadwal feasible dengan nilai total tardiness minimum yang ditemukan selama proses optimasi.
+    Setelah iterasi selesai, algoritma menghasilkan vektor prioritas terbaik $X^*$. Vektor tersebut kemudian didekode ulang untuk memperoleh jadwal akhir. Jadwal akhir memuat waktu mulai $S_{j,l}$, waktu selesai $C_{j,l}$, \textit{machine} yang digunakan, waktu tunggu akibat kapasitas, waktu tunggu akibat pasang surut, serta nilai evaluasi \textit{tardiness}. Dengan demikian, keluaran utama dari konstruksi algoritma adalah jadwal feasible dengan nilai total tardiness minimum yang ditemukan selama proses optimasi.
 \end{enumerate}
 
 \subsection{Desain Eksperimen}
 
-Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOA-SSR dalam menyelesaikan permasalahan JSSP pada penjadwalan voyage kapal penumpang. Eksperimen dilakukan untuk menilai kualitas solusi yang dihasilkan, kestabilan performa antar-\textit{run}, efisiensi waktu komputasi, serta perilaku konvergensi algoritma. Karena algoritma metaheuristik memiliki komponen stokastik, evaluasi tidak dilakukan hanya berdasarkan satu kali eksekusi, melainkan melalui eksperimen multi-\textit{run} dengan pengaturan \textit{seed} yang terkontrol.
+Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOASSR dalam menyelesaikan permasalahan JSSP pada penjadwalan voyage kapal penumpang. Eksperimen dilakukan untuk menilai kualitas solusi yang dihasilkan, kestabilan performa antar-\textit{run}, efisiensi waktu komputasi, serta perilaku konvergensi algoritma. Karena algoritma metaheuristik memiliki komponen stokastik, evaluasi tidak dilakukan hanya berdasarkan satu kali eksekusi, melainkan melalui eksperimen multi-\textit{run} dengan pengaturan \textit{seed} yang terkontrol.
 
 \begin{enumerate}
     \item \textbf{Lingkungan Komputasi}
@@ -518,29 +548,29 @@ Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOA-SSR dalam
 
     Dataset eksperimen diperoleh dari hasil pra-pemrosesan data jadwal pelayaran kapal penumpang PT PELNI tahun anggaran 2025. Data mentah terlebih dahulu ditransformasikan ke dalam struktur JSSP, kemudian dilakukan proses \textit{data slicing} untuk membentuk dataset eksperimen utama.
 
-    Pada eksperimen utama, dataset yang digunakan merupakan hasil pemotongan pada wilayah Timur dengan batas maksimum layer sebesar 10. Dataset ini terdiri atas 889 operasi, 69 pasangan voyage target, dan 77 \textit{machine} yang muncul pada data operasi. Setiap operasi memuat informasi \texttt{job\_id}, \texttt{voyage}, \texttt{machine\_id}, \texttt{op\_seq}, waktu kedatangan $A_{l,j}$, durasi proses $p_{l,j}$, waktu layar $TSail_{l,j}$, serta identitas kapal.
+    Pada eksperimen utama, dataset yang digunakan merupakan hasil pemotongan pada wilayah Timur dengan batas maksimum layer sebesar 10. Dataset ini terdiri atas 889 operasi, 69 pasangan voyage target, dan 77 \textit{machine} yang muncul pada data operasi. Setiap operasi memuat informasi \texttt{job\_id}, \texttt{voyage}, \texttt{machine\_id}, \texttt{op\_seq}, waktu kedatangan $A_{j,l}$, durasi proses $p_{j,l}$, waktu layar $TSail_{j,l}$, serta identitas kapal.
 
     Pemilihan dataset hasil slicing dilakukan agar eksperimen memiliki ukuran masalah yang cukup kompleks, tetapi tetap dapat dijalankan secara berulang dalam skema multi-\textit{run}. Dengan demikian, evaluasi algoritma dapat dilakukan secara konsisten pada instance yang sama.
 
     \item \textbf{Metode yang Dibandingkan}
 
-    Eksperimen membandingkan beberapa metode penyelesaian penjadwalan. Metode utama yang diusulkan adalah CAOA-SSR, yaitu pengembangan dari CAOA dengan integrasi mekanisme \textit{Search Space Reduction} dan \textit{knowledge-guided reinitialisation}. Untuk menilai kontribusi mekanisme tersebut, CAOA-SSR dibandingkan dengan CAOA standar sebagai baseline metaheuristik internal.
+    Eksperimen membandingkan beberapa metode penyelesaian penjadwalan. Metode utama yang diusulkan adalah CAOASSR, yaitu pengembangan dari CAOA dengan integrasi mekanisme \textit{Search Space Reduction} dan \textit{knowledge-guided reinitialisation}. Untuk menilai kontribusi mekanisme tersebut, CAOASSR dibandingkan dengan CAOA standar sebagai baseline metaheuristik internal.
 
-    Selain itu, digunakan Grey Wolf Optimizer (GWO) sebagai algoritma metaheuristik pembanding eksternal. GWO dipilih karena sama-sama bekerja pada ruang pencarian kontinu dan dapat menggunakan representasi \textit{random-key} serta decoder yang sama. Sebagai baseline operasional, digunakan metode First Come First Served (FCFS) yang menjadwalkan operasi berdasarkan urutan kedatangan.
+    Selain itu, digunakan Grey Wolf Optimizer (GWO) sebagai algoritma metaheuristik pembanding eksternal. GWO dipilih karena sama-sama bekerja pada ruang pencarian kontinu dan dapat menggunakan representasi \textit{random-key} serta \textit{decoder} yang sama. Sebagai baseline operasional, digunakan metode First Come First Served (FCFS) yang menjadwalkan operasi berdasarkan urutan kedatangan.
 
     Dengan demikian, metode yang dibandingkan dalam eksperimen adalah:
     \begin{enumerate}
         \item FCFS sebagai baseline heuristik operasional;
         \item CAOA sebagai baseline metaheuristik utama;
-        \item CAOA-SSR sebagai algoritma usulan;
+        \item CAOASSR sebagai algoritma usulan;
         \item GWO sebagai metaheuristik pembanding.
     \end{enumerate}
 
-    Perbandingan antaralgoritma metaheuristik dibuat adil karena CAOA, CAOA-SSR, dan GWO menggunakan data, fungsi objektif, decoder, serta mekanisme evaluasi \textit{fitness} yang sama. Perbedaannya terletak pada strategi pencarian vektor prioritas dalam ruang kontinu.
+    Perbandingan antaralgoritma metaheuristik dibuat adil karena CAOA, CAOASSR, dan GWO menggunakan data, fungsi objektif, \textit{decoder}, serta mekanisme evaluasi \textit{fitness} yang sama. Perbedaannya terletak pada strategi pencarian vektor prioritas dalam ruang kontinu.
 
     \item \textbf{Konfigurasi Parameter Algoritma}
 
-    Parameter algoritma ditetapkan sebelum eksperimen dijalankan agar seluruh metode diuji dengan konfigurasi yang konsisten. Pada CAOA dan CAOA-SSR, parameter utama yang digunakan meliputi ukuran populasi, jumlah iterasi maksimum, koefisien pergerakan, koefisien gangguan acak, koefisien peluruhan energi, ambang deteriorasi, dan energi awal. Pada CAOA-SSR, terdapat parameter tambahan berupa interval pembaruan mekanisme SSR dan ukuran \textit{elite archive}.
+    Parameter algoritma ditetapkan sebelum eksperimen dijalankan agar seluruh metode diuji dengan konfigurasi yang konsisten. Pada CAOA dan CAOASSR, parameter utama yang digunakan meliputi ukuran populasi, jumlah iterasi maksimum, koefisien pergerakan, koefisien gangguan acak, koefisien peluruhan energi, ambang deteriorasi, dan energi awal. Pada CAOASSR, terdapat parameter tambahan berupa interval pembaruan mekanisme SSR dan ukuran \textit{elite archive}.
 
     Konfigurasi parameter yang digunakan dalam eksperimen disajikan pada Tabel~\ref{tab:parameter_algoritma_eksperimen}.
 
@@ -559,7 +589,7 @@ Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOA-SSR dalam
     @{}}
 
     \toprule
-    \textbf{Parameter} & \textbf{CAOA} & \textbf{CAOA-SSR} & \textbf{GWO} \\
+    \textbf{Parameter} & \textbf{CAOA} & \textbf{CAOASSR} & \textbf{GWO} \\
     \midrule
 
     Ukuran populasi & 10 & 10 & 10 \\
@@ -567,9 +597,9 @@ Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOA-SSR dalam
     Batas bawah posisi & 0.0 & 0.0 & 0.0 \\
     Batas atas posisi & 1.0 & 1.0 & 1.0 \\
     $\alpha$ & 0.79 & 0.79 & -- \\
-    $\beta$ & 0.08 & 0.08 & -- \\
-    $\gamma$ & 0.05 & 0.05 & -- \\
-    $\delta$ & 19.48 & 19.48 & -- \\
+    $\beta$ & 0.07 & 0.07 & -- \\
+    $\gamma$ & 0.06 & 0.06 & -- \\
+    $\delta$ & 13.12 & 13.12 & -- \\
     Energi awal & 10 & 10 & -- \\
     Interval SSR ($IT$) & -- & 10 & -- \\
     Ukuran \textit{elite archive} & -- & 5 & -- \\
@@ -582,9 +612,9 @@ Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOA-SSR dalam
 
     \item \textbf{Protokol Multi-\textit{run} dan \textit{Seed}}
 
-    Karena CAOA, CAOA-SSR, dan GWO merupakan algoritma yang bersifat stokastik, setiap algoritma dijalankan sebanyak 30 kali. Setiap \textit{run} menggunakan \textit{seed} yang berbeda, yaitu \textit{seed} 1 sampai 30. Penggunaan \textit{seed} yang terkontrol bertujuan agar variasi hasil akibat proses acak dapat diamati dan dibandingkan secara adil.
+    Karena CAOA, CAOASSR, dan GWO merupakan algoritma yang bersifat stokastik, setiap algoritma dijalankan sebanyak 30 kali. Setiap \textit{run} menggunakan \textit{seed} yang berbeda, yaitu \textit{seed} 1 sampai 30. Penggunaan \textit{seed} yang terkontrol bertujuan agar variasi hasil akibat proses acak dapat diamati dan dibandingkan secara adil.
 
-    Untuk mendukung analisis berpasangan, setiap \textit{seed} digunakan secara konsisten pada seluruh algoritma metaheuristik. Dengan demikian, hasil pada \textit{seed} yang sama dapat dipandang sebagai pasangan pengamatan yang sepadan. Jika memungkinkan, populasi awal pada \textit{seed} yang sama dibuat identik untuk setiap algoritma, sehingga perbandingan performa lebih terkontrol.
+    Untuk mendukung analisis berpasangan, setiap \textit{seed} digunakan secara konsisten pada seluruh algoritma metaheuristik. Dengan demikian, hasil pada \textit{seed} yang sama dapat dipandang sebagai pasangan pengamatan yang sepadan. Lalu, populasi awal pada seed yang sama dibuat identik untuk seluruh algoritma metaheuristik.
 
     Setiap \textit{run} menghasilkan nilai \textit{total tardiness}, waktu komputasi, status kelayakan jadwal, dan kurva konvergensi. Hasil mentah seluruh \textit{run} disimpan agar analisis pada tahap berikutnya dapat dilakukan berdasarkan data lengkap, bukan hanya berdasarkan nilai terbaik dari satu kali eksekusi.
 
@@ -605,14 +635,14 @@ Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOA-SSR dalam
 
     \item \textbf{Artefak Eksperimen}
 
-    Setiap eksekusi algoritma menghasilkan artefak eksperimen berupa jadwal hasil optimasi, metrik evaluasi, posisi terbaik, dan kurva konvergensi. Jadwal hasil optimasi memuat waktu mulai $S_{l,j}$, waktu selesai $C_{l,j}$, \textit{machine} yang digunakan, waktu tunggu akibat kapasitas, serta waktu tunggu akibat pasang surut.
+    Setiap eksekusi algoritma menghasilkan artefak eksperimen berupa jadwal hasil optimasi, metrik evaluasi, posisi terbaik, dan kurva konvergensi. Jadwal hasil optimasi memuat waktu mulai $S_{j,l}$, waktu selesai $C_{j,l}$, \textit{machine} yang digunakan, waktu tunggu akibat kapasitas, serta waktu tunggu akibat pasang surut.
 
     Selain artefak per algoritma, eksperimen multi-\textit{run} juga menghasilkan data hasil mentah per \textit{seed} dan algoritma, tabel hasil berpasangan berdasarkan \textit{seed}, serta ringkasan kurva konvergensi. Artefak tersebut digunakan sebagai dasar analisis pada subsection berikutnya.
 \end{enumerate}
 
 \subsection{Analisis Hasil}
 
-Data hasil eksperimen dianalisis untuk mengevaluasi kualitas solusi, kelayakan jadwal, efisiensi komputasi, perilaku konvergensi, serta signifikansi perbedaan performa antaralgoritma. Analisis dilakukan berdasarkan hasil eksperimen multi-\textit{run} dan artefak jadwal yang dihasilkan oleh decoder. Dengan demikian, kesimpulan tidak hanya didasarkan pada nilai terbaik dari satu kali eksekusi, tetapi juga mempertimbangkan kestabilan performa, distribusi hasil, dan validitas jadwal secara operasional.
+Data hasil eksperimen dianalisis untuk mengevaluasi kualitas solusi, kelayakan jadwal, efisiensi komputasi, perilaku konvergensi, serta signifikansi perbedaan performa antaralgoritma. Analisis dilakukan berdasarkan hasil eksperimen multi-\textit{run} dan artefak jadwal yang dihasilkan oleh \textit{decoder}. Dengan demikian, kesimpulan tidak hanya didasarkan pada nilai terbaik dari satu kali eksekusi, tetapi juga mempertimbangkan kestabilan performa, distribusi hasil, dan validitas jadwal secara operasional.
 
 \begin{enumerate}
     \item \textbf{Analisis Kualitas Solusi}
@@ -639,7 +669,7 @@ Data hasil eksperimen dianalisis untuk mengevaluasi kualitas solusi, kelayakan j
 
     Perilaku konvergensi dianalisis melalui kurva perkembangan nilai \textit{fitness} terbaik pada setiap iterasi. Kurva konvergensi digunakan untuk melihat bagaimana algoritma memperbaiki solusi selama proses pencarian berlangsung. Analisis ini membantu membaca apakah suatu algoritma cenderung cepat mencapai solusi baik pada iterasi awal, mengalami stagnasi, atau masih terus melakukan perbaikan hingga iterasi akhir.
 
-    Pada konteks CAOA-SSR, kurva konvergensi digunakan untuk mengevaluasi dampak mekanisme SSR dan reinisialisasi berbasis pengetahuan terhadap proses pencarian. Apabila CAOA-SSR menunjukkan penurunan nilai \textit{fitness} yang lebih stabil atau mencapai nilai akhir yang lebih rendah dibandingkan CAOA standar, maka hal tersebut dapat menjadi indikasi bahwa mekanisme tambahan tersebut membantu proses eksploitasi solusi elite dan pengendalian stagnasi. Namun, interpretasi ini tetap didukung oleh hasil statistik multi-\textit{run}, bukan hanya pengamatan visual terhadap satu kurva.
+    Pada konteks CAOASSR, kurva konvergensi digunakan untuk mengevaluasi dampak mekanisme SSR dan reinisialisasi berbasis pengetahuan terhadap proses pencarian. Apabila CAOASSR menunjukkan penurunan nilai \textit{fitness} yang lebih stabil atau mencapai nilai akhir yang lebih rendah dibandingkan CAOA standar, maka hal tersebut dapat menjadi indikasi bahwa mekanisme tambahan tersebut membantu proses eksploitasi solusi elite dan pengendalian stagnasi. Namun, interpretasi ini tetap didukung oleh hasil statistik multi-\textit{run}, bukan hanya pengamatan visual terhadap satu kurva.
 
     \item \textbf{Analisis Statistik Perbandingan Algoritma}
 

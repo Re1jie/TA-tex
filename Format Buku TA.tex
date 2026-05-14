@@ -127,6 +127,8 @@
 \usepackage{float}
 \usepackage{colortbl}
 
+\hbadness=10000
+
 \begin{document}
 
 % input data
@@ -160,8 +162,7 @@ Dengan memanjatkan puji syukur kehadirat Allah SWT atas rahmat, taufik, dan hida
 \begin{center}
 "APLIKASI ALGORITMA CAOA-SSR UNTUK OPTIMASI \textit{JOB SHOP SCHEDULING PROBLEM} PADA JARINGAN LINER KAPAL PENUMPANG PT. PELNI (PERSERO)"
 \end{center}
-sebagai salah satu persyaratan akademis dalam menyelesaikan
-Program Sarjana Departemen Matematika, Fakultas Sains dan Analitika Data, Institut Teknologi Sepuluh Nopember Surabaya. Penulis menyadari tugas Akhir ini dapat diselesaikan dengan baik dukungan, bantuan, dan nasihat dari berbagai pihak. Pada kesempatan ini, penulis ingin mengucapkan
+sebagai salah satu persyaratan akademis dalam menyelesaikan Program Sarjana Departemen Matematika, Fakultas Sains dan Analitika Data, Institut Teknologi Sepuluh Nopember Surabaya. Penulis menyadari tugas Akhir ini dapat diselesaikan dengan baik dukungan, bantuan, dan nasihat dari berbagai pihak. Pada kesempatan ini, penulis ingin mengucapkan
 terima kasih dan penghargaan kepada:
 \begin{enumerate}
 \item Bapak Dr. Didik Khusnul Arif, S.Si, M.Si, selaku Kepala Departemen Matematika Institut Teknologi Sepuluh Nopember yang telah memberi arahan semasa berkuliah.
@@ -174,9 +175,6 @@ terima kasih dan penghargaan kepada:
 
 \item Bapak/Ibu dosen pengajar, yang telah memberikan ilmu dan pengalaman yang bermanfaat, serta seluruh Karyawan, Tendik dan keluarga besar Departemen Matematika Institut Teknologi Sepuluh Nopember atas dukungan dan bantuannya.
 
-\item 
-
-\item 
 \end{enumerate}
 
 Penulis mengharapkan saran
@@ -185,7 +183,7 @@ bermanfaat bagi semua pihak yang membacanya.
 
 \begin{flushright}
 \begin{tabular}{r}
-	 Surabaya, 20 Juni 2026\vspace{1cm}\\\\
+	Surabaya, 27 Juni 2026\vspace{1cm}\\\\
 	Fikri Ramadhan
 \end{tabular}
 \end{flushright}
@@ -208,44 +206,45 @@ bermanfaat bagi semua pihak yang membacanya.
 >{\raggedright\arraybackslash}p{\dimexpr\textwidth-3.5cm\relax} % Kolom definisi (auto wrap menyesuaikan sisa lebar halaman)
 @{}}
 
-\multicolumn{3}{@{}l}{\textbf{Parameter Model JSSP}} \\
-$J$ & : & Himpunan seluruh pekerjaan (\textit{jobs}) atau siklus \textit{voyage}. \\
-$M$ & : & Himpunan seluruh mesin (\textit{machines}) atau pelabuhan. \\
-$j$ & : & Indeks pekerjaan (\textit{job}) yang merepresentasikan \textit{voyage}, dengan $j \in J$. \\
-$r_{l,j}$ & : & Indeks mesin (\textit{machine}) atau pelabuhan pada urutan operasi ke-$l$ dari pekerjaan $j$. \\
-$l$ & : & Indeks urutan operasi (\textit{legs}) atau kunjungan dalam suatu pekerjaan. \\
-$t$ & : & Horizon waktu dalam bilangan riil (satuan jam). \\
-$p_{l,j}$ & : & Waktu proses (\textit{processing time}) atau durasi pelayanan dermaga untuk operasi ke-$l$ pekerjaan $j$. \\
-$\mathit{TSail}_{l,j}$ & : & Waktu transportasi (\textit{transport time}) atau durasi pelayaran dari operasi $l$ ke $l+1$. \\
-$A_{l,j}$ & : & Waktu kedatangan (\textit{Arrival Time}) atau ETA rencana pada pelabuhan operasi ke-$l$. \\
-$S_{l,j}$ & : & Waktu mulai (\textit{Start Time}) atau waktu sandar aktual. \\
-$C_{l,j}$ & : & Waktu penyelesaian (\textit{Completion Time}) atau waktu keberangkatan aktual. \\
-$T_{l,j}$ & : & Batas waktu (\textit{Due Date}) atau target ETD rencana (acuan perhitungan keterlambatan). \\
-$\delta_{l,j}$ & : & Nilai deviasi keterlambatan (\textit{tardiness}) dari operasi ke-$l$ pekerjaan $j$. \\
-$\mathcal{V}_{type}$ & : & Himpunan kategori kapal berdasarkan kapasitas muat. \\
+\multicolumn{3}{@{}l}{\textbf{Notasi Model Penjadwalan}} \\
+$\mathcal{J}$ & : & Himpunan \textit{job} atau \textit{voyage}. \\
+$\mathcal{M}$ & : & Himpunan \textit{machine} atau pelabuhan. \\
+$j$ & : & Indeks \textit{job} atau \textit{voyage}. \\
+$l$ & : & Indeks urutan operasi. \\
+$m$ & : & Indeks \textit{machine} atau pelabuhan. \\
+$O_{j,l}$ & : & Operasi ke-$l$ pada \textit{job} $j$. \\
+$r_{j,l}$ & : & \textit{Machine} untuk operasi $O_{j,l}$. \\
+$n_j$ & : & Jumlah operasi pada \textit{job} $j$. \\
+$p_{j,l}$ & : & Waktu proses operasi $O_{j,l}$. \\
+$A_{j,l}$ & : & Waktu kedatangan relatif operasi $O_{j,l}$. \\
+$\mathit{TSail}_{j,l}$ & : & Waktu layar setelah operasi $O_{j,l}$. \\
+$R_{j,l}$ & : & Waktu \textit{release} operasi $O_{j,l}$. \\
+$S_{j,l}$ & : & Waktu mulai operasi $O_{j,l}$. \\
+$C_{j,l}$ & : & Waktu selesai operasi $O_{j,l}$. \\
+$C_j$ & : & Waktu selesai \textit{job} $j$. \\
+$T_j$ & : & Target durasi \textit{voyage} $j$. \\
+$d_j$ & : & \textit{Due time} \textit{voyage} $j$. \\
+$Tardiness_j$ & : & Keterlambatan \textit{voyage} $j$. \\
+$Cap_m$ & : & Kapasitas \textit{machine} $m$. \\
 \\
-\multicolumn{3}{@{}l}{\textbf{Parameter Kendala Pasang Surut}} \\
-$E_{j,r}^{\min}$ & : & Syarat minimum elevasi pasang surut yang aman bagi kapal $j$ di pelabuhan $r$. \\
-$E_{j,r}^{\max}$ & : & Batas maksimum elevasi pasang surut bagi kapal $j$ di pelabuhan $r$ (terkait operasi \textit{rampdoor}). \\
-$B_{j,r}$ & : & Waktu penyangga (\textit{buffer time}) untuk manuver alur pelayaran kapal $j$ di pelabuhan $r$. \\
-$F_{j,r}$ & : & Indikator boolean (0 atau 1) kewajiban pemenuhan elevasi selama proses bongkar muat di dermaga. \\
-$\mathcal{T}_{j,r}(t)$ & : & Himpunan periode waktu pengawasan pasang surut untuk rencana sandar pada waktu $t$. \\
-$\tau$ & : & Titik waktu pengamatan spesifik di dalam himpunan periode pengawasan. \\
-$H_{r,\tau}$ & : & Elevasi aktual air pasang surut di pelabuhan $r$ pada waktu pengamatan $\tau$. \\
-$W_{j,r,t}$ & : & Variabel biner validasi ketersediaan alur pelabuhan (1 jika aman, 0 jika tidak memenuhi syarat elevasi). \\
+\multicolumn{3}{@{}l}{\textbf{Notasi Kendala Pasang Surut}} \\
+$E^{\min}_m$ & : & Batas minimum elevasi aman pada \textit{machine} $m$. \\
+$H_{m,\tau}$ & : & Elevasi pasang surut pada \textit{machine} $m$ di waktu $\tau$. \\
+$B_m$ & : & Waktu penyangga pada \textit{machine} $m$. \\
+$W_m$ & : & Jendela waktu feasible pada \textit{machine} $m$. \\
+$W^{arr}_m$ & : & Jendela kedatangan pada \textit{machine} $m$. \\
+$W^{dep}_m$ & : & Jendela keberangkatan pada \textit{machine} $m$. \\
 \\
-\multicolumn{3}{@{}l}{\textbf{Parameter Algoritma CAOA-SSR}} \\
-$X$ & : & Vektor posisi kontinu agen pencari (\textit{search agent}) dalam algoritma. \\
-$D$ & : & Dimensi ruang pencarian (total operasi keseluruhan jadwal). \\
-$\pi$ & : & Vektor indeks posisi terurut hasil mekanisme \textit{Ranked Order Value} (ROV). \\
-$f$ & : & Nilai \textit{fitness} (fungsi objektif total keterlambatan jadwal). \\
-$Max_{iter}$ & : & Batas iterasi maksimum algoritma. \\
-$IT$ & : & Interval jadwal pengecekan kondisi stagnasi konvergensi. \\
-$FI$ & : & Indikator persentase perbaikan nilai \textit{fitness}. \\
-$DTh$ & : & Ambang batas minimun perbaikan (\textit{threshold}) untuk memicu mekanisme reduksi ruang (SSR). \\
-$RI_j$ & : & Rentang interval reduksi pencarian untuk dimensi ke-$j$. \\
-$\delta_{\min}$ & : & Ambang batas keamanan (\textit{safety clamp}) penyusutan interval dimensi. \\
-$up_j, low_j$ & : & Batas atas (\textit{upper bound}) dan batas bawah (\textit{lower bound}) dinamis pada ruang pencarian kontinu. \\
+\multicolumn{3}{@{}l}{\textbf{Notasi Algoritma dan Evaluasi}} \\
+$X$ & : & Vektor solusi \textit{random-key}. \\
+$x_i$ & : & Nilai prioritas operasi ke-$i$. \\
+$E_t$ & : & Himpunan operasi \textit{eligible} pada langkah ke-$t$. \\
+$o_t^*$ & : & Operasi terpilih pada langkah ke-$t$. \\
+$f(X)$ & : & Nilai \textit{fitness} solusi $X$. \\
+$X^*$ & : & Vektor prioritas terbaik. \\
+$N_p$ & : & Ukuran populasi. \\
+$Max_{iter}$ & : & Jumlah iterasi maksimum. \\
+$A_{12}$ & : & Ukuran efek Vargha--Delaney. \\
 
 \end{longtable}
 
@@ -277,11 +276,11 @@ $up_j, low_j$ & : & Batas atas (\textit{upper bound}) dan batas bawah (\textit{l
 \DaftarLampiran
 % Source Code yang digunakan pada penelitian ini adalah\\
 % \lstinputlisting[language=python, style=mystyle]{file/code.py}
-\Lampiran{Contoh Latin Square dengan \textit{Transient} 1 dan \textit{Cyclicity 1}}
+\Lampiran{Lampiran 1}
 \label{lam_K1C1}
 
 \pagebreak
-\Lampiran{Contoh Latin Square dengan \textit{Transient} 2 dan \textit{Cyclicity 2}}
+\Lampiran{Lampiran 2}
 \label{lam_K2C2}
 
 

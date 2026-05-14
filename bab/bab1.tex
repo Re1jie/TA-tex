@@ -24,7 +24,7 @@ Berdasarkan latar belakang yang telah diuraikan, rumusan masalah dalam penelitia
 
     \item Bagaimana hibridasi algoritma \textit{Crocodile Ambush Optimization Algorithm} dengan mekanisme \textit{Search Space Reduction} dapat diterapkan untuk menghasilkan jadwal pelayaran yang \textit{feasible} pada permasalahan JSSP penjadwalan \textit{voyage} kapal penumpang?
 
-    \item Bagaimana kinerja algoritma hibrida \textit{Crocodile Ambush Optimization Algorithm} dengan integrasi mekanisme \textit{Search Space Reduction} (CAOA-SSR) dibandingkan dengan metode \textit{baseline} dan algoritma metaheuristik pembanding berdasarkan \textit{total tardiness}, efisiensi komputasi, perilaku konvergensi, dan hasil uji statistik nonparametrik?
+    \item Bagaimana kinerja algoritma hibrida \textit{Crocodile Ambush Optimization Algorithm} dengan integrasi mekanisme \textit{Search Space Reduction} (CAOASSR) dibandingkan dengan metode \textit{baseline} dan algoritma metaheuristik pembanding berdasarkan \textit{total tardiness}, efisiensi komputasi, perilaku konvergensi, dan hasil uji statistik nonparametrik?
 \end{enumerate}
 
 \section{Batasan Masalah}
@@ -33,7 +33,7 @@ Agar penelitian lebih terarah dan sesuai dengan ruang lingkup model yang dikemba
 \begin{enumerate}
     \item Penelitian ini difokuskan pada penjadwalan \textit{voyage} kapal penumpang PT. PELNI (Persero) berdasarkan data historis yang telah diproses ke dalam format JSSP. Data yang digunakan mencakup informasi kapal, \textit{voyage}, urutan kunjungan pelabuhan, waktu kedatangan, waktu keberangkatan, durasi sandar, dan waktu pelayaran antar operasi.
 
-    \item Satu \textit{job} dalam model direpresentasikan sebagai satu \textit{voyage} kapal, yaitu kombinasi antara identitas kapal dan nomor \textit{voyage}. Identitas kapal saja tidak cukup untuk membedakan satu \textit{job} dengan \textit{job} lainnya, karena satu kapal dapat memiliki beberapa \textit{voyage} dalam horizon data yang digunakan. Setiap \textit{voyage} diperlakukan sebagai unit penjadwalan tersendiri yang terdiri atas rangkaian operasi kunjungan pelabuhan.
+    \item Satu \textit{job} dalam model direpresentasikan sebagai satu \textit{voyage} kapal, yaitu kombinasi antara identitas kapal dan nomor \textit{voyage}. Identitas kapal saja tidak cukup untuk membedakan satu \textit{job} dengan \textit{job} lainnya, karena satu kapal dapat memiliki beberapa \textit{voyage} dalam horizon penjadwalan yang digunakan. Setiap \textit{voyage} diperlakukan sebagai unit penjadwalan tersendiri yang terdiri atas rangkaian operasi kunjungan pelabuhan.
 
     \item Setiap \textit{job} terdiri atas rangkaian operasi kunjungan pelabuhan yang harus mengikuti urutan historisnya. Model tidak melakukan optimasi pemilihan rute kapal. Urutan kunjungan pelabuhan pada setiap \textit{voyage} dianggap telah diketahui dan tidak diubah oleh algoritma. \textit{Optimizer} hanya menentukan prioritas penjadwalan antar operasi yang telah memenuhi syarat presedensi.
 
@@ -45,7 +45,7 @@ Agar penelitian lebih terarah dan sesuai dengan ruang lingkup model yang dikemba
 
     \item Faktor ekonomi seperti biaya bahan bakar, biaya sandar pelabuhan, biaya operasional kapal, serta perhitungan emisi karbon tidak dimasukkan ke dalam fungsi tujuan. Selain itu, aspek manajerial seperti rotasi kru kapal, prioritas komersial, manajemen kargo, ketidakpastian cuaca, dan perubahan jadwal yang bersifat \textit{real-time} berada di luar ruang lingkup penelitian ini.
     
-    \item Kinerja algoritma dievaluasi berdasarkan \textit{total tardiness} sebagai metrik kualitas solusi utama, serta \textit{runtime}, \textit{iteration-to-best}, dan perilaku konvergensi sebagai indikator efisiensi komputasi. Evaluasi dilakukan melalui eksperimen multi-run terhadap CAOA-SSR, CAOA standar, GWO, dan metode \textit{baseline} FCFS.
+    \item Kinerja algoritma dievaluasi berdasarkan \textit{total tardiness} sebagai metrik kualitas solusi utama, serta \textit{runtime}, \textit{iteration-to-best}, dan perilaku konvergensi sebagai indikator efisiensi komputasi. Evaluasi dilakukan melalui eksperimen multi-run terhadap CAOASSR, CAOA standar, GWO, dan metode \textit{baseline} FCFS.
 
     \item Perbandingan performa algoritma dilakukan menggunakan statistik deskriptif dan uji statistik nonparametrik. Uji Friedman digunakan sebagai uji global, sedangkan uji Wilcoxon signed-rank, koreksi Holm, dan ukuran efek Vargha-Delaney $A_{12}$ digunakan untuk analisis perbandingan berpasangan.
 \end{enumerate}
@@ -56,9 +56,9 @@ Tujuan yang ingin dicapai dalam penelitian ini adalah sebagai berikut.
 \begin{enumerate}
     \item Memformulasikan permasalahan penjadwalan \textit{voyage} kapal penumpang sebagai varian \textit{Job Shop Scheduling Problem} (JSSP) dengan mempertimbangkan urutan operasi pelabuhan, \textit{arrival time}, \textit{sailing time}, kapasitas pelabuhan terbatas, \textit{due time} setiap \textit{voyage}, dan kendala pasang surut.
 
-    \item Mengembangkan dan menerapkan algoritma hibrida CAOA-SSR untuk menghasilkan jadwal pelayaran yang \textit{feasible} pada permasalahan JSSP penjadwalan \textit{voyage} kapal penumpang dengan tujuan meminimalkan \textit{total tardiness}.
+    \item Mengembangkan dan menerapkan algoritma hibrida CAOASSR untuk menghasilkan jadwal pelayaran yang \textit{feasible} pada permasalahan JSSP penjadwalan \textit{voyage} kapal penumpang dengan tujuan meminimalkan \textit{total tardiness}.
 
-    \item Menganalisis kualitas solusi dan efisiensi komputasi dari algoritma CAOA-SSR melalui perbandingan terhadap metode \textit{baseline} dan algoritma pembanding berdasarkan \textit{total tardiness}, jumlah \textit{voyage} terlambat, \textit{iteration-to-best}, \textit{convergence slope}, \textit{runtime}, serta uji statistik nonparametrik.
+    \item Menganalisis kualitas solusi dan efisiensi komputasi dari algoritma CAOASSR melalui perbandingan terhadap metode \textit{baseline} dan algoritma pembanding berdasarkan \textit{total tardiness}, jumlah \textit{voyage} terlambat, \textit{iteration-to-best}, \textit{convergence slope}, \textit{runtime}, serta uji statistik nonparametrik.
 \end{enumerate}
 
 \section{Manfaat}
@@ -67,7 +67,7 @@ Penelitian ini diharapkan dapat memberikan manfaat sebagai berikut.
 \begin{enumerate}
     \item Memberikan kontribusi akademis berupa formulasi permasalahan penjadwalan \textit{voyage} kapal penumpang sebagai varian \textit{Job Shop Scheduling Problem} (JSSP) dengan mempertimbangkan batasan operasional seperti urutan operasi, kapasitas pelabuhan terbatas, waktu pelayaran antar operasi, \textit{due time} setiap \textit{voyage}, dan kendala pasang surut.
 
-    \item Memberikan kontribusi metodologis melalui pengembangan algoritma hibrida CAOA-SSR untuk menyelesaikan permasalahan penjadwalan yang memiliki ruang pencarian besar dan kompleks.
+    \item Memberikan kontribusi metodologis melalui pengembangan algoritma hibrida CAOASSR untuk menyelesaikan permasalahan penjadwalan yang memiliki ruang pencarian besar dan kompleks.
 
     \item Memberikan kerangka penyelesaian berbasis algoritma metaheuristik untuk menghasilkan jadwal pelayaran yang \textit{feasible} dengan tujuan meminimalkan \textit{total tardiness}.
 
