@@ -213,7 +213,7 @@ $j$ & : & Indeks \textit{job} atau \textit{voyage}. \\
 $l$ & : & Indeks urutan operasi. \\
 $m$ & : & Indeks \textit{machine} atau pelabuhan. \\
 $O_{j,l}$ & : & Operasi ke-$l$ pada \textit{job} $j$. \\
-$r_{j,l}$ & : & \textit{Machine} untuk operasi $O_{j,l}$. \\
+$r_{j,l}$ & : & \textit{Machine} yang memproses operasi $O_{j,l}$. \\
 $n_j$ & : & Jumlah operasi pada \textit{job} $j$. \\
 $p_{j,l}$ & : & Waktu proses operasi $O_{j,l}$. \\
 $A_{j,l}$ & : & Waktu kedatangan relatif operasi $O_{j,l}$. \\
@@ -237,13 +237,26 @@ $W^{dep}_m$ & : & Jendela keberangkatan pada \textit{machine} $m$. \\
 \\
 \multicolumn{3}{@{}l}{\textbf{Notasi Algoritma dan Evaluasi}} \\
 $X$ & : & Vektor solusi \textit{random-key}. \\
-$x_i$ & : & Nilai prioritas operasi ke-$i$. \\
-$E_t$ & : & Himpunan operasi \textit{eligible} pada langkah ke-$t$. \\
-$o_t^*$ & : & Operasi terpilih pada langkah ke-$t$. \\
+$X_i$ & : & Vektor solusi agen ke-$i$ dalam populasi. \\
+$x_i$ atau $x_{i,d}$ & : & Nilai komponen prioritas pada vektor solusi. \\
+$L_{ref}$ & : & Daftar referensi operasi pada representasi \textit{random-key}. \\
 $f(X)$ & : & Nilai \textit{fitness} solusi $X$. \\
 $X^*$ & : & Vektor prioritas terbaik. \\
-$N_p$ & : & Ukuran populasi. \\
-$Max_{iter}$ & : & Jumlah iterasi maksimum. \\
+$N$ atau $N_p$ & : & Ukuran populasi atau jumlah agen. \\
+$MaxIter$ & : & Jumlah iterasi maksimum. \\
+$lb,ub$ & : & Batas bawah dan batas atas ruang pencarian. \\
+$\alpha$ & : & Koefisien pergerakan menuju pemimpin pada CAOA. \\
+$\beta$ & : & Koefisien gangguan acak pada CAOA. \\
+$\gamma$ & : & Koefisien peluruhan atau konsumsi energi pada CAOA. \\
+$\delta$ & : & Ambang deteriorasi nilai \textit{fitness}. \\
+$E_i$ & : & Energi agen ke-$i$. \\
+$E_0$ & : & Energi awal agen. \\
+$M_{penalty}$ & : & Penalti untuk solusi yang menghasilkan jadwal infeasible. \\
+$\mathcal{A}$ & : & \textit{Elite archive} pada CAOASSR. \\
+$N_e$ & : & Ukuran \textit{elite archive}. \\
+$IT$ & : & Interval pembaruan mekanisme SSR. \\
+$\theta_{conf}$ & : & Ambang kepercayaan dimensi pada \textit{inline guidance}. \\
+$p_{guide}$ & : & Peluang aktivasi \textit{inline guidance}. \\
 $A_{12}$ & : & Ukuran efek Vargha--Delaney. \\
 
 \end{longtable}
