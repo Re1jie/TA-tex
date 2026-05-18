@@ -13,13 +13,13 @@ Repository ini menyelesaikan **Job Shop Scheduling Problem (JSSP)** untuk domain
 - Sailing time (`TSail_lj`) antar operasi
 - Kapasitas berth per machine (`num_berth`)
 - Constraint pasang surut (tidal) sebagai hard constraint
-- Target waktu selesai voyage (`T_j`)
+- Target waktu selesai voyage (`\tau_j`)
 
 **Objective utama**: minimasi `total_tardiness` — jumlah keterlambatan semua voyage terhadap due time masing-masing.
 
 ```
 total_tardiness = Σ max(0, C_j − d_j)
-d_j = first_arrival_j + T_j
+d_j = first_arrival_j + \tau_j
 ```
 
 ---
@@ -128,7 +128,7 @@ Catatan penting: pada file saat ini, nilai `num_berth` aktual bernilai 1 untuk s
 | `job_id` | ID kapal |
 | `voyage` | Nomor voyage |
 | `ship_name` | Nama kapal |
-| `T_j` | Target durasi penyelesaian voyage dalam jam, relatif dari arrival pertama voyage |
+| `\tau_j` | Target durasi penyelesaian voyage dalam jam, relatif dari arrival pertama voyage |
 
 #### `tidal_constraints.csv`
 
@@ -160,7 +160,7 @@ Mengubah data mentah `data/raw/voyage_data.csv` menjadi format JSSP:
 7. **Route rules**: Kapal-kapal tertentu memiliki rute spesifik (A/B) berdasarkan apakah voyage melewati pelabuhan tertentu.
 8. **Layer Detection Rule (LDR)**: Mendeteksi pengulangan kunjungan machine untuk membagi operasi ke dalam layer.
 9. **Region mapping**: Setiap pelabuhan dikelompokkan ke wilayah (Barat, Tengah, Timur).
-10. **Target time (`T_j`)**: Dihitung berdasarkan `SK_Trayek` — durasi waktu target per kapal per rute.
+10. **Target time (`\tau_j`)**: Dihitung berdasarkan `SK_Trayek` — durasi waktu target per kapal per rute.
 
 **Output**:
 - `data/processed/jssp_data.csv` — data operasi lengkap
@@ -280,7 +280,7 @@ Algoritma decoding (greedy priority-based):
 Dua fungsi utama:
 
 - `compute_schedule_metrics(schedule_df, job_target)`:
-  - Per voyage: `due = first_arrival + T_j`, `tardiness = max(0, last_completion − due)`
+  - Per voyage: `due = first_arrival + \tau_j`, `tardiness = max(0, last_completion − due)`
   - Aggregat: `total_tardiness`, `max_tardiness`, `late_voyage_count`
   - `is_feasible = True` jika semua constraint terpenuhi
 
@@ -597,8 +597,8 @@ Dalam implementasi, satu voyage direpresentasikan oleh pasangan `(job_id, voyage
 | `p_lj` | `p_lj` | Durasi proses/sandar |
 | `TSail_lj` | `TSail_lj` | Sailing time dari operasi saat ini ke operasi berikutnya |
 | `cap_m` | `num_berth` | Kapasitas berth machine `m` |
-| `T_j` | `T_j` | Target durasi penyelesaian voyage |
-| `d_j` | `first_arrival_j + T_j` | Due time absolut voyage |
+| `\tau_j` | `\tau_j` | Target durasi penyelesaian voyage |
+| `d_j` | `first_arrival_j + \tau_j` | Due time absolut voyage |
 | `W_m` | tidal windows | Window pasang surut feasible pada machine `m` |
 
 ### 16.3 Variabel Keputusan
@@ -625,7 +625,7 @@ dengan:
 
 ```text
 C_j = completion time operasi terakhir voyage j
-d_j = first_arrival_j + T_j
+d_j = first_arrival_j + \tau_j
 ```
 
 Objective ini cocok untuk konteks pelayanan voyage karena keterlambatan dihitung pada level penyelesaian voyage, bukan hanya pada level operasi individual.
@@ -683,7 +683,7 @@ Bagian ini penting untuk proposal dan buku skripsi karena menjelaskan ruang ling
 - Urutan operasi dalam voyage sudah diketahui dari data historis dan tidak diubah oleh optimizer.
 - Optimizer hanya mengubah prioritas penjadwalan antar operasi eligible, bukan rute kapal.
 - Sailing time `TSail_lj` dihitung dari selisih arrival operasi berikutnya terhadap ETD operasi saat ini pada data historis.
-- Due time voyage dihitung sebagai arrival pertama voyage ditambah target trayek `T_j`.
+- Due time voyage dihitung sebagai arrival pertama voyage ditambah target trayek `\tau_j`.
 - Tidal constraint diperlakukan sebagai hard constraint. Schedule yang melanggar tidal tidak diterima.
 - Kapasitas machine dibaca dari `machine_master.csv`; pada dataset saat ini kapasitas aktual bernilai 1 untuk semua machine.
 - Kapal yang tidak tercantum dalam aturan tidal pada machine tertentu dianggap tidak terkena constraint tidal pada machine tersebut.

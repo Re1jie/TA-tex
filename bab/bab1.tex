@@ -14,7 +14,7 @@ Penjadwalan dengan struktur JSSP memiliki kompleksitas tinggi karena melibatkan 
 
 Survei oleh~\citep{abdolrazzagh2024review} menunjukkan bahwa metode penyelesaian JSSP dapat diklasifikasikan ke dalam metode eksak dan aproksimasi. Pada permasalahan penjadwalan berskala besar, algoritma metaheuristik menjadi salah satu pendekatan yang banyak digunakan karena kemampuannya mengeksplorasi ruang solusi secara fleksibel. Selain itu, hibridisasi metaheuristik juga banyak dikembangkan untuk meningkatkan keseimbangan antara eksplorasi dan eksploitasi dalam proses pencarian solusi.
 
-Berdasarkan latar belakang tersebut, penelitian ini mengusulkan penyelesaian JSSP pada penjadwalan voyage kapal penumpang menggunakan \textit{Crocodile Ambush Optimization Algorithm} (CAOA), yaitu algoritma metaheuristik yang terinspirasi dari perilaku penyergapan buaya~\citep{xu2025crocodile}. Algoritma tersebut diintegrasikan dengan mekanisme \textit{Search Space Reduction} (SSR), yang bertujuan mempersempit ruang pencarian secara adaptif menuju area solusi yang lebih prospektif~\citep{huang2024pc}. Dengan pendekatan tersebut, penelitian ini diharapkan dapat memperoleh solusi penjadwalan dengan total keterlambatan yang rendah dalam waktu komputasi yang wajar.
+Berdasarkan latar belakang tersebut, penelitian ini mengevaluasi penggunaan \textit{Crocodile Ambush Optimization Algorithm} (CAOA), yaitu algoritma metaheuristik yang terinspirasi dari perilaku penyergapan buaya~\citep{xu2025crocodile}, untuk mencari prioritas penjadwalan pada representasi \textit{random-key}. Algoritma tersebut kemudian dikembangkan dengan mekanisme \textit{Search Space Reduction} (SSR) yang dalam penelitian ini diadaptasi sebagai \textit{search guidance} berbasis informasi elite pada dimensi tertentu, bukan sebagai pemotongan ruang pencarian global yang permanen. Algoritma hibrida CAOA dengan mekanisme \textit{Search Space Reduction} selanjutnya disebut sebagai CAOASSR. Melalui pemisahan antara \textit{optimizer} dan \textit{decoder}, penelitian ini mengevaluasi apakah integrasi \textit{search guidance} dan \textit{knowledge-guided reinitialisation} mampu meningkatkan kualitas solusi dan stabilitas pencarian dibandingkan CAOA standar dan GWO pada konfigurasi eksperimen yang digunakan.
 
 \section{Rumusan Masalah}
 
@@ -22,9 +22,9 @@ Berdasarkan latar belakang yang telah diuraikan, rumusan masalah dalam penelitia
 \begin{enumerate}
     \item Bagaimana permasalahan penjadwalan voyage kapal penumpang dapat direpresentasikan sebagai varian \textit{Job Shop Scheduling Problem} (JSSP) dengan mempertimbangkan \textit{precedence constraint}, \textit{arrival time}, \textit{sailing time}, kapasitas pelabuhan terbatas, \textit{due time} setiap \textit{voyage}, dan kendala pasang surut?
 
-    \item Bagaimana hibridasi algoritma \textit{Crocodile Ambush Optimization Algorithm} dengan mekanisme \textit{Search Space Reduction} dapat diterapkan untuk menghasilkan jadwal pelayaran yang \textit{feasible} pada permasalahan JSSP penjadwalan \textit{voyage} kapal penumpang?
+    \item Bagaimana hibridasi algoritma \textit{Crocodile Ambush Optimization Algorithm} dengan mekanisme \textit{Search Space Reduction} dapat diterapkan pada representasi \textit{random-key} dan \textit{decoder} untuk menghasilkan jadwal pelayaran yang \textit{feasible} pada permasalahan JSSP penjadwalan \textit{voyage} kapal penumpang?
 
-    \item Bagaimana kinerja algoritma hibrida \textit{Crocodile Ambush Optimization Algorithm} dengan integrasi mekanisme \textit{Search Space Reduction} (CAOASSR) dibandingkan dengan metode \textit{baseline} dan algoritma metaheuristik pembanding berdasarkan \textit{total tardiness}, efisiensi komputasi, perilaku konvergensi, dan hasil uji statistik nonparametrik?
+    \item Bagaimana kinerja CAOASSR dibandingkan dengan CAOA standar, GWO, dan baseline FCFS secara tepat berdasarkan \textit{total tardiness}, efisiensi komputasi, perilaku konvergensi, kelayakan jadwal, dan hasil uji statistik nonparametrik untuk algoritma stokastik?
 \end{enumerate}
 
 \section{Batasan Masalah}
@@ -41,13 +41,17 @@ Agar penelitian lebih terarah dan sesuai dengan ruang lingkup model yang dikemba
 
     \item Kendala operasional akibat pasang surut air laut dimodelkan sebagai \textit{hard constraint} berbasis jendela waktu \textit{feasible} pada pelabuhan dan kapal tertentu. Jadwal yang melanggar kendala pasang surut dianggap tidak \textit{feasible} dan tidak diterima sebagai solusi valid.
 
+    \item Pada mode pasang surut \textit{sandar}, operasi dianggap memenuhi kendala apabila interval sandar $[S_{j,l}, C_{j,l}]$ memiliki irisan dengan minimal satu \textit{tidal feasible window} mentah. Penelitian ini tidak mensyaratkan seluruh interval sandar berada sepenuhnya di dalam satu jendela pasang surut.
+
     \item Fungsi tujuan yang digunakan adalah fungsi tujuan tunggal, yaitu meminimalkan \textit{total tardiness} pada level \textit{voyage}. Tardiness dihitung sebagai selisih positif antara waktu selesai operasi terakhir suatu \textit{voyage} dan \textit{due time} dari \textit{voyage} tersebut.
 
     \item Faktor ekonomi seperti biaya bahan bakar, biaya sandar pelabuhan, biaya operasional kapal, serta perhitungan emisi karbon tidak dimasukkan ke dalam fungsi tujuan. Selain itu, aspek manajerial seperti rotasi kru kapal, prioritas komersial, manajemen kargo, ketidakpastian cuaca, dan perubahan jadwal yang bersifat \textit{real-time} berada di luar ruang lingkup penelitian ini.
     
-    \item Kinerja algoritma dievaluasi berdasarkan \textit{total tardiness} sebagai metrik kualitas solusi utama, serta \textit{runtime}, \textit{iteration-to-best}, dan perilaku konvergensi sebagai indikator efisiensi komputasi. Evaluasi dilakukan melalui eksperimen multi-run terhadap CAOASSR, CAOA standar, GWO, dan metode \textit{baseline} FCFS.
+    \item Parameter algoritma yang digunakan pada eksperimen utama diperoleh dari proses \textit{hyperparameter tuning}, bukan ditetapkan sebagai asumsi manual. Konfigurasi akhir digunakan secara konsisten pada algoritma yang dibandingkan sesuai rancangan eksperimen.
 
-    \item Perbandingan performa algoritma dilakukan menggunakan statistik deskriptif dan uji statistik nonparametrik. Uji Friedman digunakan sebagai uji global, sedangkan uji Wilcoxon signed-rank, koreksi Holm, dan ukuran efek Vargha-Delaney $A_{12}$ digunakan untuk analisis perbandingan berpasangan.
+    \item Kinerja algoritma dievaluasi berdasarkan \textit{total tardiness} sebagai metrik kualitas solusi utama, serta \textit{max tardiness}, jumlah \textit{voyage} terlambat, \textit{runtime}, \textit{iteration-to-best}, perilaku konvergensi, dan status kelayakan jadwal sebagai metrik pendukung. FCFS digunakan sebagai baseline operasional deterministik, sedangkan uji statistik multi-\textit{run} utama hanya diterapkan pada CAOASSR, CAOA standar, dan GWO.
+
+    \item Perbandingan performa algoritma stokastik dilakukan menggunakan statistik deskriptif dan uji statistik nonparametrik. Uji Friedman digunakan sebagai uji global, sedangkan uji Wilcoxon signed-rank, koreksi Holm, dan ukuran efek Vargha--Delaney $A_{12}$ digunakan untuk analisis perbandingan berpasangan berdasarkan \textit{seed} yang sama.
 \end{enumerate}
 
 \section{Tujuan}
@@ -56,9 +60,9 @@ Tujuan yang ingin dicapai dalam penelitian ini adalah sebagai berikut.
 \begin{enumerate}
     \item Memformulasikan permasalahan penjadwalan \textit{voyage} kapal penumpang sebagai varian \textit{Job Shop Scheduling Problem} (JSSP) dengan mempertimbangkan urutan operasi pelabuhan, \textit{arrival time}, \textit{sailing time}, kapasitas pelabuhan terbatas, \textit{due time} setiap \textit{voyage}, dan kendala pasang surut.
 
-    \item Mengembangkan dan menerapkan algoritma hibrida CAOASSR untuk menghasilkan jadwal pelayaran yang \textit{feasible} pada permasalahan JSSP penjadwalan \textit{voyage} kapal penumpang dengan tujuan meminimalkan \textit{total tardiness}.
+    \item Mengembangkan dan menerapkan algoritma hibrida CAOASSR pada representasi \textit{random-key} dan \textit{decoder} untuk menghasilkan jadwal pelayaran yang \textit{feasible} pada permasalahan JSSP penjadwalan \textit{voyage} kapal penumpang dengan tujuan meminimalkan \textit{total tardiness}.
 
-    \item Menganalisis kualitas solusi dan efisiensi komputasi dari algoritma CAOASSR melalui perbandingan terhadap metode \textit{baseline} dan algoritma pembanding berdasarkan \textit{total tardiness}, jumlah \textit{voyage} terlambat, \textit{iteration-to-best}, \textit{convergence slope}, \textit{runtime}, serta uji statistik nonparametrik.
+    \item Menganalisis kualitas solusi, stabilitas, kelayakan jadwal, dan efisiensi komputasi dari algoritma CAOASSR melalui perbandingan terhadap CAOA standar, GWO, dan baseline operasional FCFS berdasarkan \textit{total tardiness}, \textit{max tardiness}, jumlah \textit{voyage} terlambat, \textit{iteration-to-best}, \textit{convergence curve}/\textit{slope}, \textit{runtime}, serta uji statistik nonparametrik untuk algoritma stokastik.
 \end{enumerate}
 
 \section{Manfaat}

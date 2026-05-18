@@ -321,7 +321,7 @@
         }
     \vspace{1.0cm}
     \textbf{Bachelor Program}\\
-    Departement of~\@dept\\
+    Department of~\@dept\\
     Faculty of~\@fac\\
     Institut Teknologi Sepuluh Nopember\\
     Surabaya\\
@@ -479,7 +479,7 @@ Bilamana di kemudian hari ditemukan ketidaksesuaian dengan pernyataan ini, maka 
     \end{center}\vspace{1cm}
   \begin{tabular}{lcl}
         Student Name / NRP &:& \@namaa~/ \@NRP\vspace{0.15cm}\\
-        Departement &:& \@dept~\@singfakeng~- ITS\vspace{0.15cm}\\
+        Department &:& \@dept~\@singfakeng~- ITS\vspace{0.15cm}\\
         \ifthenelse{\equal{\@pbbtiga}{}\OR\equal{\@pbbtiga}{ }}
           {\ifthenelse{\equal{\@pbbdua}{}\OR\equal{\@pbbdua}{ }}
               {Advisor &:& \@pbbsatu\\}
@@ -739,4 +739,3 @@ Bilamana di kemudian hari ditemukan ketidaksesuaian dengan pernyataan ini, maka 
 \newcommand{\kb}[1]{\left(#1\right)}
 %%
 %% end of file `TA-ITS.cls'.
-

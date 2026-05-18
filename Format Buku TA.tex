@@ -67,6 +67,9 @@
 
 \usepackage[labelsep=quad]{caption}
 \captionsetup[table]{skip=5pt}
+\newcommand{\continuedtablecaption}[1]{%
+	\caption*{\thetable\quad #1}%
+}
 
 \usepackage{multirow}
 \usepackage{longtable}
@@ -142,15 +145,24 @@
 %%%%%%%%%%%%%%%%%%%%%%%%  Abstrak  %%%%%%%%%%%%%%%5%%%%%%%%%%
 
 \begin{Abstrak}
-% Isi abstrak indo
-\katakunci{}
+Penjadwalan \textit{voyage} kapal penumpang pada jaringan pelayaran \textit{liner} memerlukan pengaturan urutan layanan pelabuhan dengan mempertimbangkan keterbatasan kapasitas \textit{berth}, waktu layar antarpelabuhan, serta kendala pasang surut. Penelitian ini memformulasikan penjadwalan \textit{voyage} PT. PELNI (Persero) sebagai varian \textit{Job Shop Scheduling Problem} (JSSP), dengan \textit{voyage} sebagai \textit{job}, kunjungan pelabuhan sebagai operasi, dan pelabuhan sebagai \textit{machine}. Fungsi objektif utama adalah minimisasi \textit{total tardiness} pada level \textit{voyage}.
+
+Metode yang digunakan memisahkan proses optimasi dan pembentukan jadwal. Algoritma mengoptimasi vektor prioritas kontinu berbasis \textit{random-key}, sedangkan \textit{decoder} deterministik membangun jadwal feasible melalui pemilihan \textit{eligible operation}, pencarian \textit{earliest feasible slot}, serta pemeriksaan kapasitas dan \textit{tidal feasible window}. Algoritma hibrida CAOA dengan mekanisme \textit{Search Space Reduction} selanjutnya disebut sebagai CAOASSR. Pada penelitian ini, mekanisme SSR diadaptasi sebagai \textit{search guidance} berbasis elite pada dimensi tertentu dan dikombinasikan dengan \textit{knowledge-guided reinitialisation}.
+
+Eksperimen utama menggunakan dataset hasil \textit{slicing} wilayah Timur dengan 889 operasi, 69 pasangan \textit{voyage} target, dan 77 \textit{machine}. Evaluasi statistik multi-\textit{run} dilakukan terhadap CAOA, CAOASSR, dan GWO sebanyak 30 \textit{run} dengan \textit{seed} 1--30, sedangkan FCFS digunakan sebagai baseline operasional deterministik. Hasil menunjukkan bahwa CAOASSR memperoleh rata-rata \textit{total tardiness} terendah sebesar 5757{,}466667 dan standar deviasi terkecil sebesar 2{,}956388 pada konfigurasi eksperimen yang digunakan. Uji Friedman menunjukkan perbedaan performa global yang signifikan ($p=0{,}0000084707$). Uji Wilcoxon signed-rank dengan koreksi Holm menunjukkan bahwa CAOASSR berbeda signifikan terhadap CAOA dan GWO, dengan ukuran efek Vargha--Delaney $A_{12}$ berkategori besar. Seluruh \textit{run} pada ketiga algoritma menghasilkan jadwal feasible.
+
+\katakunci{CAOASSR, CAOA, Job Shop Scheduling Problem, penjadwalan voyage, random-key encoding, total tardiness, pasang surut}
 
 \end{Abstrak}
 
 \begin{Abstract}
-% isi abstrak inggris
+Passenger voyage scheduling in a liner shipping network requires sequencing port services while considering berth capacity, inter-port sailing time, and tidal constraints. This study formulates the voyage scheduling problem of PT. PELNI (Persero) as a variant of the Job Shop Scheduling Problem (JSSP), where voyages are modeled as jobs, port calls as operations, and ports as machines. The main objective is to minimize total tardiness at the voyage level.
 
-\keywords{}
+The proposed method separates optimization from schedule construction. The optimizer searches a continuous random-key priority vector, while a deterministic decoder constructs feasible schedules through eligible-operation selection, earliest feasible slot search, berth-capacity checking, and tidal feasible-window checking. The hybrid CAOA algorithm with a Search Space Reduction mechanism is hereafter referred to as CAOASSR. In this study, SSR is adapted as elite-based dimensional search guidance and combined with knowledge-guided reinitialisation.
+
+The main experiment uses an Eastern-region sliced dataset with 889 operations, 69 target voyage pairs, and 77 machines. The multi-run statistical evaluation compares CAOA, CAOASSR, and GWO over 30 runs using seeds 1--30, while FCFS is used as a deterministic operational baseline. The results show that CAOASSR achieves the lowest mean total tardiness of 5757.466667 and the smallest standard deviation of 2.956388 under the experimental configuration. The Friedman test indicates a significant global performance difference ($p=0.0000084707$). The Wilcoxon signed-rank test with Holm correction shows that CAOASSR differs significantly from CAOA and GWO, with large Vargha--Delaney $A_{12}$ effect sizes. All runs of the three stochastic algorithms produce feasible schedules.
+
+\keywords{CAOASSR, CAOA, Job Shop Scheduling Problem, voyage scheduling, random-key encoding, total tardiness, tidal constraint}
 
 \end{Abstract}
 
@@ -196,7 +208,7 @@ bermanfaat bagi semua pihak yang membacanya.
 
 \DaftarGambar
 
-%\DaftarTabel
+\DaftarTabel
 
 \DaftarSimbol
 \noindent
@@ -217,14 +229,14 @@ $r_{j,l}$ & : & \textit{Machine} yang memproses operasi $O_{j,l}$. \\
 $n_j$ & : & Jumlah operasi pada \textit{job} $j$. \\
 $p_{j,l}$ & : & Waktu proses operasi $O_{j,l}$. \\
 $A_{j,l}$ & : & Waktu kedatangan relatif operasi $O_{j,l}$. \\
-$\mathit{TSail}_{j,l}$ & : & Waktu layar setelah operasi $O_{j,l}$. \\
+$T^{sail}_{j,l}$ & : & Waktu layar setelah operasi $O_{j,l}$. \\
 $R_{j,l}$ & : & Waktu \textit{release} operasi $O_{j,l}$. \\
 $S_{j,l}$ & : & Waktu mulai operasi $O_{j,l}$. \\
 $C_{j,l}$ & : & Waktu selesai operasi $O_{j,l}$. \\
 $C_j$ & : & Waktu selesai \textit{job} $j$. \\
-$T_j$ & : & Target durasi \textit{voyage} $j$. \\
+$\tau_j$ & : & Target durasi \textit{voyage} $j$. \\
 $d_j$ & : & \textit{Due time} \textit{voyage} $j$. \\
-$Tardiness_j$ & : & Keterlambatan \textit{voyage} $j$. \\
+$\mathcal{T}_j$ & : & Keterlambatan \textit{voyage} $j$. \\
 $Cap_m$ & : & Kapasitas \textit{machine} $m$. \\
 \\
 \multicolumn{3}{@{}l}{\textbf{Notasi Kendala Pasang Surut}} \\
@@ -242,7 +254,8 @@ $x_i$ atau $x_{i,d}$ & : & Nilai komponen prioritas pada vektor solusi. \\
 $L_{ref}$ & : & Daftar referensi operasi pada representasi \textit{random-key}. \\
 $f(X)$ & : & Nilai \textit{fitness} solusi $X$. \\
 $X^*$ & : & Vektor prioritas terbaik. \\
-$N$ atau $N_p$ & : & Ukuran populasi atau jumlah agen. \\
+$n_{op}$ & : & Jumlah operasi yang dijadwalkan. \\
+$N_p$ & : & Ukuran populasi atau jumlah agen. \\
 $MaxIter$ & : & Jumlah iterasi maksimum. \\
 $lb,ub$ & : & Batas bawah dan batas atas ruang pencarian. \\
 $\alpha$ & : & Koefisien pergerakan menuju pemimpin pada CAOA. \\
@@ -251,7 +264,7 @@ $\gamma$ & : & Koefisien peluruhan atau konsumsi energi pada CAOA. \\
 $\delta$ & : & Ambang deteriorasi nilai \textit{fitness}. \\
 $E_i$ & : & Energi agen ke-$i$. \\
 $E_0$ & : & Energi awal agen. \\
-$M_{penalty}$ & : & Penalti untuk solusi yang menghasilkan jadwal infeasible. \\
+$P_{\mathrm{inf}}$ & : & Penalti untuk solusi yang menghasilkan jadwal infeasible. \\
 $\mathcal{A}$ & : & \textit{Elite archive} pada CAOASSR. \\
 $N_e$ & : & Ukuran \textit{elite archive}. \\
 $IT$ & : & Interval pembaruan mekanisme SSR. \\
@@ -289,12 +302,7 @@ $A_{12}$ & : & Ukuran efek Vargha--Delaney. \\
 \DaftarLampiran
 % Source Code yang digunakan pada penelitian ini adalah\\
 % \lstinputlisting[language=python, style=mystyle]{file/code.py}
-\Lampiran{Lampiran 1}
-\label{lam_K1C1}
-
-\pagebreak
-\Lampiran{Lampiran 2}
-\label{lam_K2C2}
+% Lampiran akan ditambahkan setelah artefak akhir penelitian dipilih.
 
 
 
