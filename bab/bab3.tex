@@ -460,10 +460,7 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
     \hrule
     \vspace{3pt}
 
-    \noindent\textbf{Input:} $X\in[0,1]^{n_{op}}$, $L_{ref}$, $\mathcal{J}$, $\mathcal{M}$, $Cap_m$, $(A_{j,l},p_{j,l},T^{sail}_{j,l})$, $m(j,l)$, $\operatorname{Tidal}_m(\cdot)$, horizon penjadwalan $\mathcal{H}$, $P_{\mathrm{inf}}$.\\
-    \textbf{Output:} Jadwal $\mathcal{S}$ dan nilai objektif $f(X)$.\\
-
-    $\mathcal{S}\leftarrow\emptyset$; $q_j\leftarrow 1,\ \forall j\in \mathcal{J}$; $B_m\leftarrow\emptyset,\ \forall m\in \mathcal{M}$;\\
+    Inisialisasi $\mathcal{S}\leftarrow\emptyset$; $q_j\leftarrow 1,\ \forall j\in \mathcal{J}$; $B_m\leftarrow\emptyset,\ \forall m\in \mathcal{M}$;\\
 
     \textbf{while} terdapat $j\in J$ dengan $q_j\leq n_j$ \textbf{do}\\
     \hspace*{0.5cm} $E_t \leftarrow \{O_{j,q_j}\mid j\in \mathcal{J},\ q_j\leq n_j\}$;\\
@@ -504,9 +501,6 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
     \vspace{2pt}
     \hrule
     \vspace{3pt}
-
-    \noindent\textbf{Input:} $R$, $m$, $p$, $ship_j$, $B_m$, $Cap_m$, $\operatorname{Tidal}_m(\cdot)$, horizon penjadwalan $\mathcal{H}$.\\
-    \textbf{Output:} Waktu mulai feasible $S$ atau tidak terdefinisi.\\
 
     $t\leftarrow R$;\\
 
@@ -599,7 +593,7 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
 
     Karena fungsi objektif bersifat minimisasi, solusi dengan nilai $f(X)$ lebih kecil dianggap lebih baik. Jika proses decoding menghasilkan jadwal infeasible, maka nilai \textit{fitness} diberi penalti besar agar solusi tersebut tidak dipertahankan dalam populasi.
 
-    \item \textbf{Mekanisme Optimasi CAOA}
+    \item \textbf{Penyesuaian Mekanisme Algoritma CAOA untuk Optimasi}
 
     Setelah representasi solusi dan mekanisme decoding didefinisikan, algoritma CAOA digunakan untuk mencari vektor prioritas terbaik. Pada tahap inisialisasi, sejumlah agen pencari dibangkitkan secara acak pada ruang pencarian $[0,1]^{n_{op}}$. Setiap agen merepresentasikan satu kandidat vektor prioritas:
     \begin{equation}
@@ -625,9 +619,6 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
     \vspace{2pt}
     \hrule
     \vspace{3pt}
-
-    \noindent\textbf{Input:} Ukuran populasi $N_p$, jumlah iterasi maksimum $MaxIter$, batas bawah $lb=0$, batas atas $ub=1$, parameter CAOA $(\alpha,\beta,\gamma,\delta)$, energi awal $E_0$, dan fungsi \textit{fitness} berbasis \textit{decoder} $f(X)$.\\
-    \textbf{Output:} Vektor prioritas terbaik $X^*$ dan nilai \textit{fitness} terbaik $f^*$.\\
 
     Bangkitkan populasi awal $X_i\in[0,1]^{n_{op}},\ i=1,2,\ldots,N_p$;\\
     Inisialisasi energi setiap agen $E_i\leftarrow E_0$;\\
@@ -691,7 +682,7 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
     \hrule
     \end{minipage}
 
-    \item \textbf{Integrasi SSR dan \textit{Knowledge-Guided Reinitialisation}}
+    \item \textbf{Integrasi SSR dan \textit{Knowledge-Guided Reinitialization}}
 
     Untuk meningkatkan kemampuan pencarian pada ruang berdimensi tinggi, penelitian ini mengintegrasikan CAOA dengan mekanisme \textit{Search Space Reduction} (SSR) dan reinisialisasi berbasis pengetahuan. Integrasi tersebut menghasilkan varian algoritma CAOASSR. Berbeda dari CAOA standar yang melakukan pembaruan posisi berdasarkan mekanisme dasar CAOA, CAOASSR memanfaatkan informasi dari solusi berkualitas untuk mengarahkan pencarian dan mengurangi risiko stagnasi.
 
@@ -711,13 +702,10 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
     \footnotesize
     \hrule
     \vspace{2pt}
-    \noindent\textbf{Algoritma 4:} Mekanisme SSR dan \textit{Knowledge-Guided Reinitialisation}
+    \noindent\textbf{Algoritma 4:} Mekanisme SSR dan \textit{Knowledge-Guided Reinitialization}
     \vspace{2pt}
     \hrule
     \vspace{3pt}
-
-    \noindent\textbf{Input:} Populasi $P=\{X_1,X_2,\ldots,X_{N_p}\}$, nilai \textit{fitness} $\{f_1,f_2,\ldots,f_{N_p}\}$, solusi terbaik global $X^*$, nilai \textit{fitness} terbaik $f^*$, \textit{elite archive} $\mathcal{A}$, daftar agen kandidat reinisialisasi $\mathcal{R}$, iterasi saat ini $t$, interval pembaruan SSR $IT$, ukuran arsip elite $N_e$, ambang kepercayaan $\theta_{conf}$, dan peluang \textit{inline guidance} $p_{guide}$.\\
-    \textbf{Output:} Populasi yang telah diperbarui $P$, daftar agen yang berubah $\mathcal{U}$, dan informasi panduan pencarian $\mathcal{G}$.\\
 
     Inisialisasi $\mathcal{U}\leftarrow\emptyset$;\\
 
@@ -785,9 +773,6 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
     \vspace{2pt}
     \hrule
     \vspace{3pt}
-
-    \noindent\textbf{Input:} Data penjadwalan, $N_p$, $MaxIter$, $lb=0$, $ub=1$, parameter CAOA $(\alpha,\beta,\gamma,\delta)$, $E_0$, parameter SSR $(IT,N_e,\theta_{conf},p_{guide})$, dan penalti $P_{\mathrm{inf}}$.\\
-    \textbf{Output:} Jadwal terbaik $\mathcal{S}^*$, vektor prioritas terbaik $X^*$, dan nilai \textit{fitness} terbaik $f^*$.\\
 
     Inisialisasi \textit{decoder} dari data penjadwalan;\\
     Bangkitkan $P=\{X_1,X_2,\ldots,X_{N_p}\}$, $X_i\in[0,1]^{n_{op}}$, dan tetapkan $E_i\leftarrow E_0$;\\
@@ -870,7 +855,7 @@ Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOASSR dalam 
 
     Eksperimen membandingkan beberapa metode penyelesaian penjadwalan. Metode utama yang diusulkan adalah CAOASSR, yaitu pengembangan dari CAOA dengan integrasi mekanisme \textit{Search Space Reduction} dan \textit{knowledge-guided reinitialisation}. Untuk menilai kontribusi mekanisme tersebut, CAOASSR dibandingkan dengan CAOA standar sebagai baseline metaheuristik internal.
 
-    Selain itu, digunakan Grey Wolf Optimizer (GWO) sebagai algoritma metaheuristik pembanding eksternal. GWO dipilih karena sama-sama bekerja pada ruang pencarian kontinu dan dapat menggunakan representasi \textit{random-key} serta \textit{decoder} yang sama. Sebagai baseline operasional, digunakan metode First Come First Served (FCFS) yang menjadwalkan operasi berdasarkan urutan kedatangan.
+    Selain itu, digunakan Grey Wolf Optimizer (GWO) sebagai algoritma metaheuristik pembanding. GWO dipilih karena sama-sama bekerja pada ruang pencarian kontinu dan dapat menggunakan representasi \textit{random-key} serta \textit{decoder} yang sama. Sebagai baseline operasional, digunakan metode First Come First Served (FCFS) yang menjadwalkan operasi berdasarkan urutan kedatangan.
 
     Dengan demikian, metode yang dibandingkan dalam eksperimen adalah:
     \begin{enumerate}
@@ -960,7 +945,7 @@ Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOASSR dalam 
         \item jumlah pembaruan SSR dan jumlah agen yang berubah akibat SSR pada CAOASSR.
     \end{enumerate}
 
-    Pencatatan metrik tersebut dilakukan untuk menyediakan dasar analisis kualitas solusi, kestabilan performa, efisiensi komputasi, perilaku konvergensi, serta dampak mekanisme SSR dan \textit{knowledge-guided reinitialisation} terhadap proses pencarian.
+    Pencatatan metrik tersebut dilakukan untuk menyediakan dasar analisis kualitas solusi, kestabilan performa, efisiensi komputasi, perilaku konvergensi, serta dampak mekanisme SSR dan \textit{knowledge-guided reinitialization} terhadap proses pencarian.
 
     \item \textbf{Artefak Eksperimen}
 
@@ -1028,32 +1013,7 @@ Data hasil eksperimen dianalisis untuk mengevaluasi kualitas solusi, kelayakan j
 
     \item \textbf{Visualisasi Jadwal Terbaik}
 
-    Solusi terbaik yang diperoleh dari algoritma didekode kembali menjadi jadwal operasional dan divisualisasikan dalam bentuk \textit{Gantt chart}. Visualisasi ini digunakan untuk memberikan gambaran kualitatif mengenai struktur jadwal yang dihasilkan, termasuk urutan operasi pada setiap \textit{machine}, waktu mulai dan waktu selesai operasi, serta potensi waktu tunggu akibat kapasitas atau kendala pasang surut.
+    Solusi terbaik yang diperoleh dari algoritma di \textit{decode} kembali menjadi jadwal operasional dan divisualisasikan dalam bentuk \textit{Gantt chart}. Visualisasi ini digunakan untuk memberikan gambaran kualitatif mengenai struktur jadwal yang dihasilkan, termasuk urutan operasi pada setiap \textit{machine}, waktu mulai dan waktu selesai operasi, serta potensi waktu tunggu akibat kapasitas atau kendala pasang surut.
 
     \textit{Gantt chart} juga digunakan sebagai alat bantu untuk memeriksa konsistensi jadwal secara visual. Melalui visualisasi tersebut, dapat diamati apakah operasi pada \textit{machine} yang sama saling tumpang tindih melebihi kapasitas, apakah urutan operasi dalam satu voyage tetap terjaga, dan bagaimana keterlambatan muncul pada jadwal akhir. Namun, visualisasi ini bersifat pendukung; validasi utama tetap didasarkan pada hasil pemeriksaan kendala dan metrik evaluasi yang dihitung secara komputasional.
 \end{enumerate}
-
-\section{Jadwal Kegiatan}
-Berikut ini disajikan tabel jadwal kegiatan yang akan dilakukan selama pengerjaan tugas akhir dan berkoresponden dengan metodologi sebagai berikut.
-
-\begin{table}[H]
- \caption{Jadwal Kegiatan}
- \centering
-	\begin{tabular}{|C{0.5cm}|L{4cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|}\hline
-		
-		&&\multicolumn{16}{c|}{\textbf{Bulan ke-}}\\\cline{3-18}
-		\multicolumn{1}{|c|}{\textbf{No}}&\multicolumn{1}{c|}{\textbf{Nama Kegiatan}}&\multicolumn{4}{c|}{1}&\multicolumn{4}{c|}{2}&\multicolumn{4}{c|}{3}&
-        \multicolumn{4}{c|}{4}\\\cline{3-18}
-		&&1&2&3&4&1&2&3&4&1&2&3&4&1&2&3&4\\\cline{1-18}
-		
-1&Studi literatur&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&&&\\\hline
-2&Pengumpulan Data&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&&&&&&&&&&&&\\\hline
-3&Pra-Pemrosesan Data&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&&&&&&&&&&&\\\hline
-4&Konstruksi Algoritma &&&&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&&&\\\hline
-5 & Uji dan Evaluasi Algoritma & & & & \cellcolor{black!}&\cellcolor{black!} &\cellcolor{black!} &\cellcolor{black!} & \cellcolor{black!} & \cellcolor{black!} & \cellcolor{black!} &\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&&& \\ \hline
-6 & Penarikan Kesimpulan dan Saran & & & & & & & & & & \cellcolor{black!}& \cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!} \\ \hline
-7 & Penyusunan Laporan Tugas Akhir & & & &\cellcolor{black!} &\cellcolor{black!} &\cellcolor{black!} &\cellcolor{black!} &\cellcolor{black!} &\cellcolor{black!} & \cellcolor{black!} & \cellcolor{black!} & \cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}& \cellcolor{black!}\\ \hline
-
-\end{tabular}
-\label{TabelJadwalKegiatan}
-\end{table}

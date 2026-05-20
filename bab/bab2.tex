@@ -413,9 +413,9 @@ Selama proses iterasi, CAOA menyimpan solusi terbaik global yang ditemukan hingg
     f(x_i^t),
     \label{eq:caoa_global_best}
 \end{equation}
-dengan $x_{\mathrm{global}}^t$ menyatakan posisi agen dengan nilai fungsi objektif terbaik pada populasi sampai iterasi tersebut. Proses iterasi dilakukan hingga kriteria penghentian terpenuhi, misalnya jumlah iterasi maksimum tercapai.
+dengan $x_{\mathrm{global}}^t$ menyatakan posisi agen dengan nilai fungsi objektif terbaik pada populasi sampai iterasi tersebut. Proses iterasi dilakukan hingga kriteria penghentian terpenuhi.
 
-Secara keseluruhan, CAOA membentuk proses pencarian dengan mengombinasikan eksploitasi di sekitar pemimpin, eksplorasi melalui gangguan acak, serta reinisialisasi berdasarkan energi dan deteriorasi solusi. Kombinasi mekanisme tersebut dirancang untuk menjaga keseimbangan antara eksplorasi dan eksploitasi dalam menyelesaikan permasalahan optimasi. Dalam konteks penelitian ini, karakteristik tersebut menjadikan CAOA berpotensi relevan untuk diterapkan pada permasalahan penjadwalan yang memiliki ruang pencarian besar dan kompleks, termasuk JSSP.
+Secara keseluruhan, CAOA membentuk proses pencarian dengan mengombinasikan eksploitasi di sekitar pemimpin, eksplorasi melalui gangguan acak, serta reinisialisasi berdasarkan energi dan deteriorasi solusi. Kombinasi mekanisme tersebut dirancang untuk menjaga keseimbangan antara eksplorasi dan eksploitasi dalam menyelesaikan permasalahan optimasi. Dalam konteks penelitian ini, karakteristik tersebut menjadikan CAOA berpotensi relevan untuk diterapkan pada permasalahan penjadwalan yang memiliki ruang pencarian besar dan kompleks seperti JSSP.
 
 \begin{figure}[H]
     \centering
@@ -425,6 +425,9 @@ Secara keseluruhan, CAOA membentuk proses pencarian dengan mengombinasikan ekspl
 \end{figure}
 
 \section{Teknik dan Mekanisme \textit{Search Space Reduction} (SSR)}
+Pada bagian ini, akan dibahas teknik dan mekanisme \textit{Search Space Reduction} (SSR) sebagai dasar pengembangan komponen pencarian terarah pada algoritma yang diusulkan. Secara umum, SSR digunakan untuk mengurangi beban eksplorasi pada ruang pencarian yang besar dengan memanfaatkan informasi dari proses pencarian sebelumnya. Namun, dalam konteks penelitian ini, SSR tidak dipahami sebagai penyempitan batas ruang pencarian secara permanen, melainkan sebagai mekanisme panduan pencarian yang membantu populasi bergerak menuju wilayah solusi yang lebih potensial.
+
+Pembahasan pada bagian ini diawali dengan konsep dasar SSR pada permasalahan optimasi berdimensi tinggi, kemudian dilanjutkan dengan reduksi ruang pencarian berbasis dimensi, deteksi stagnasi, \textit{diversity exploration}, serta reinisialisasi berbasis pengetahuan. Urutan pembahasan tersebut diperlukan agar adaptasi SSR pada representasi \textit{random-key} dan algoritma CAOASSR dapat dijelaskan secara bertahap, mulai dari prinsip umum hingga mekanisme yang digunakan dalam penelitian ini.
 
 \subsection{Konsep Dasar \textit{Search Space Reduction}}
 

@@ -1,5 +1,87 @@
-\chapter{KESIMPULAN DAN SARAN}
+\chapter{HASIL DAN PEMBAHASAN}
 
-\section{Kesimpulan}
+\section{Karakteristik Dataset dan Validasi \textit{Decoder}}
 
-\section{Saran}
+Eksperimen utama menggunakan dataset hasil \textit{slicing} wilayah Timur dengan parameter \texttt{max\_layers=10}. Dataset ini terdiri atas 889 operasi, 69 pasangan \textit{voyage} target, dan 77 \textit{machine} yang muncul pada data operasi. Pada data penuh, tersedia 8542 operasi, 583 pasangan \textit{voyage} target, dan 82 \textit{machine}. Pemotongan data tidak mengubah urutan operasi internal setiap \textit{voyage}; proses ini hanya membatasi cakupan wilayah dan layer agar eksperimen multi-\textit{run} dapat dilakukan secara konsisten.
+
+Kendala pasang surut dibentuk dari 28 aturan pada 16 \textit{machine} yang memiliki \textit{tidal constraint}. Hasil pra-pemrosesan menghasilkan 6330 \textit{tidal feasible windows} dan 140160 baris \textit{tidal hourly lookup}. Engine penjadwalan mendukung kapasitas \textit{berth} lebih dari satu, tetapi pada dataset eksperimen saat ini seluruh nilai \texttt{num\_berth} aktual bernilai 1.
+
+Validasi \textit{decoder} dilakukan untuk memastikan bahwa jadwal yang dihasilkan memenuhi seluruh kendala yang dimodelkan. Pemeriksaan mencakup kendala presedensi antaroperasi dalam satu \textit{voyage}, \textit{release time}, waktu layar antaroperasi, kapasitas \textit{berth}, dan kendala pasang surut. Untuk mode \textit{alur}, waktu mulai operasi harus berada pada jendela kedatangan dan waktu selesai operasi harus berada pada jendela keberangkatan. Untuk mode \textit{sandar}, interval operasi dinyatakan feasible apabila memiliki irisan dengan minimal satu \textit{tidal feasible window} mentah.
+
+\section{Perbandingan Hasil Penjadwalan}
+
+Perbandingan hasil penjadwalan dibedakan menjadi dua bagian. Pertama, FCFS digunakan sebagai baseline operasional deterministik untuk menggambarkan kualitas jadwal berdasarkan aturan kedatangan. Kedua, CAOA, CAOASSR, dan GWO dibandingkan sebagai algoritma metaheuristik stokastik yang menggunakan representasi \textit{random-key}, \textit{decoder}, fungsi objektif, data, dan kendala yang sama.
+
+Metrik utama yang digunakan adalah \textit{total tardiness}. Metrik pendukung yang dianalisis meliputi \textit{max tardiness}, jumlah \textit{voyage} terlambat, status kelayakan jadwal, dan \textit{runtime}. FCFS tidak dimasukkan ke dalam uji statistik utama karena metode tersebut deterministik dan tidak mengikuti protokol populasi maupun \textit{seed}. Oleh karena itu, klaim statistik pada bab ini hanya berlaku untuk CAOA, CAOASSR, dan GWO.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{Statistik deskriptif \textit{total tardiness} 30 \textit{run}}
+\label{tab:deskriptif_total_tardiness}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Algoritma} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{Min} & \textbf{Max} \\
+\midrule
+CAOA & 5763.500000 & 7.384747 & 5760.000000 & 5756.000000 & 5783.000000 \\
+CAOASSR & 5757.466667 & 2.956388 & 5756.500000 & 5756.000000 & 5772.000000 \\
+GWO & 5773.833333 & 14.241957 & 5773.000000 & 5756.000000 & 5801.000000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Berdasarkan~\ref{tab:deskriptif_total_tardiness}, CAOASSR menunjukkan rata-rata \textit{total tardiness} terendah dan standar deviasi terkecil pada konfigurasi eksperimen yang digunakan. Interpretasi ini tidak dimaksudkan sebagai klaim universal, melainkan sebagai hasil pada dataset, parameter, dan protokol eksperimen yang telah dijelaskan pada Bab III.
+
+\section{Analisis Konvergensi dan Mekanisme CAOASSR}
+
+Analisis konvergensi digunakan untuk melihat perkembangan nilai \textit{fitness} terbaik selama proses pencarian. Ringkasan konvergensi menunjukkan bahwa CAOA memiliki rata-rata nilai terbaik awal 5876.100000 dan rata-rata nilai terbaik akhir 5763.500000, dengan median \textit{best iteration} 131.5 dan rata-rata perbaikan absolut 112.600000. CAOASSR memiliki rata-rata nilai terbaik awal 5880.766667 dan rata-rata nilai terbaik akhir 5757.466667, dengan median \textit{best iteration} 131.5 dan rata-rata perbaikan absolut 123.300000. GWO memiliki rata-rata nilai terbaik awal 5925.433333 dan rata-rata nilai terbaik akhir 5773.833333, dengan median \textit{best iteration} 88.0 dan rata-rata perbaikan absolut 151.600000.
+
+Pada CAOASSR, mekanisme tambahan berupa \textit{elite archive}, diagnostik diversitas, \textit{dimensional search guidance}, \textit{inline guidance}, dan \textit{knowledge-guided reinitialisation} digunakan untuk mengarahkan pencarian pada ruang prioritas. Hasil konvergensi dan statistik deskriptif mengindikasikan bahwa mekanisme tersebut berkaitan dengan kualitas solusi akhir yang lebih rendah dan variasi antar-\textit{run} yang lebih kecil dibandingkan CAOA standar pada eksperimen ini. Namun, interpretasi tersebut tetap bersifat observasional karena eksperimen mengukur performa akhir dan pola konvergensi, bukan membuktikan sebab-akibat mekanistik secara terpisah untuk setiap komponen.
+
+\section{Analisis Statistik Perbandingan Algoritma}
+
+Uji statistik utama dilakukan pada CAOA, CAOASSR, dan GWO dengan 30 \textit{run} berpasangan berdasarkan \textit{seed} 1 sampai 30. Uji Friedman menghasilkan statistik 23.3577981651 dengan \textit{p-value} 0.0000084707 pada $\alpha=0.05$, sehingga terdapat perbedaan performa global yang signifikan di antara algoritma stokastik yang dibandingkan.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{Rata-rata peringkat Friedman}
+\label{tab:average_rank_friedman}
+\begin{tabular}{lr}
+\toprule
+\textbf{Algoritma} & \textbf{Average Rank} \\
+\midrule
+CAOASSR & 1.350000 \\
+CAOA & 2.133333 \\
+GWO & 2.516667 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Karena uji Friedman signifikan, analisis dilanjutkan dengan uji Wilcoxon signed-rank berbasis kontrol CAOASSR dan koreksi Holm. Hasilnya ditunjukkan pada~\ref{tab:posthoc_caoassr}.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.2}
+\caption{Post-hoc berbasis kontrol CAOASSR}
+\label{tab:posthoc_caoassr}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Perbandingan} & \textbf{Signed-rank p} & \textbf{Holm p} & \textbf{Reject} & \textbf{$A_{12}$} & \textbf{Delta Mean} \\
+\midrule
+CAOASSR vs CAOA & 0.0000262960 & 0.0000525921 & True & 0.854444 & -6.033333 \\
+CAOASSR vs GWO & 0.0000343977 & 0.0000525921 & True & 0.858889 & -16.366667 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nilai $A_{12}$ pada kedua perbandingan berada pada kategori besar, yang menunjukkan bahwa CAOASSR lebih sering menghasilkan \textit{total tardiness} lebih rendah dibandingkan algoritma pembanding pada pasangan \textit{run} yang dianalisis. Seluruh \textit{run} pada CAOA, CAOASSR, dan GWO menghasilkan jadwal feasible, masing-masing 30 dari 30 \textit{run}.
+
+\section{Interpretasi Jadwal Terbaik dan Pembahasan}
+
+Jadwal terbaik yang diperoleh dari vektor prioritas terbaik didekode ulang menjadi jadwal operasional. Interpretasi jadwal dilakukan dengan bantuan \textit{Gantt chart} dan ringkasan tardiness per \textit{voyage}. Visualisasi ini digunakan untuk membaca struktur okupansi \textit{machine}, pola waktu tunggu akibat kapasitas, waktu tunggu akibat pasang surut, serta \textit{voyage} yang masih terlambat.
+
+Gantt chart berfungsi sebagai pendukung interpretasi, bukan sebagai validasi utama. Validasi utama tetap berasal dari pemeriksaan komputasional terhadap presedensi, \textit{release time}, waktu layar, kapasitas \textit{berth}, dan kendala pasang surut. Keterbatasan utama hasil pada bab ini adalah cakupan eksperimen yang menggunakan dataset \textit{sliced} wilayah Timur, sehingga generalisasi ke seluruh jaringan PELNI perlu dilakukan dengan eksperimen tambahan pada data penuh atau skenario operasional lain.
