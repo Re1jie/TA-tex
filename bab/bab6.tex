@@ -1,5 +1,37 @@
 \chapter{KESIMPULAN DAN SARAN}
 
 \section{Kesimpulan}
+Berdasarkan hasil implementasi dan eksperimen yang telah dilakukan, beberapa kesimpulan yang diperoleh dalam penelitian ini adalah sebagai berikut.
+
+\begin{enumerate}
+    \item Permasalahan penjadwalan \textit{voyage} kapal penumpang dapat direpresentasikan sebagai varian \textit{Job Shop Scheduling Problem} (JSSP) dengan menempatkan \textit{voyage} sebagai \textit{job}, rangkaian kunjungan pelabuhan sebagai operasi, dan pelabuhan atau fasilitas layanan sebagai \textit{machine}. Representasi tersebut mampu memuat kendala presedensi, \textit{arrival time}, waktu layar antaroperasi, kapasitas layanan terbatas, \textit{due time}, serta kendala pasang surut sebagai \textit{hard constraint}. Pada skenario pengujian, data yang digunakan mencakup 624 operasi, 25 kapal, dan 72 \textit{machine}, sehingga model yang dibangun dapat merepresentasikan persoalan penjadwalan dengan kepadatan operasi dan keterbatasan sumber daya yang nyata.
+
+    \item Pendekatan berbasis \textit{random-key} dan \textit{decoder} berhasil digunakan untuk menghubungkan ruang pencarian kontinu pada algoritma metaheuristik dengan keputusan penjadwalan diskrit pada JSSP. Algoritma CAOA dan CAOASSR tidak secara langsung menentukan waktu mulai dan waktu selesai operasi, melainkan mencari vektor prioritas operasi yang kemudian diterjemahkan oleh \textit{decoder} menjadi jadwal \textit{feasible}. Melalui mekanisme ini, seluruh hasil \textit{run} pada CAOA, CAOASSR, dan GWO menghasilkan jadwal yang memenuhi kendala operasional pada skenario \(N=5\), \(N=10\), dan \(N=15\).
+
+    \item Hasil perbandingan terhadap \textit{baseline} operasional FCFS menunjukkan bahwa metode optimasi mampu menurunkan keterlambatan jadwal. FCFS menghasilkan \textit{total tardiness} sebesar 359 jam, sedangkan CAOA menghasilkan 274 jam dan CAOASSR menghasilkan 266 jam. Dengan demikian, CAOA menurunkan \textit{total tardiness} sebesar 85 jam atau 23,68\%, sedangkan CAOASSR menurunkannya sebesar 93 jam atau 25,91\% dibandingkan FCFS. Dibandingkan CAOA, CAOASSR masih memberikan perbaikan tambahan sebesar 8 jam atau 2,92\%. Selain itu, \textit{max tardiness} turun dari 65 jam pada FCFS menjadi 47 jam pada CAOA dan CAOASSR, sedangkan jumlah \textit{voyage} terlambat turun dari 12 menjadi 11 \textit{voyage}.
+
+    \item Penurunan \textit{total tardiness} tidak selalu diikuti oleh penurunan seluruh komponen waktu tunggu. Pada hasil optimasi, \textit{congestion wait} meningkat dari 206 jam pada FCFS menjadi 285 jam pada CAOA dan 292 jam pada CAOASSR. Namun, peningkatan tersebut disertai penurunan \textit{total tardiness}, sehingga dapat disimpulkan bahwa algoritma melakukan redistribusi waktu tunggu ke posisi yang dampaknya lebih kecil terhadap keterlambatan akhir \textit{voyage}. Di sisi lain, \textit{tidal wait} menurun dari 125 jam pada FCFS menjadi 110 jam pada CAOA dan 88 jam pada CAOASSR, yang menunjukkan bahwa CAOASSR lebih baik dalam menyesuaikan jadwal terhadap kendala pasang surut.
+
+    \item Berdasarkan analisis konvergensi dan statistik deskriptif, CAOASSR memberikan kualitas solusi dan stabilitas terbaik pada seluruh variasi jumlah agen pencari. Pada \(N=5\), rata-rata \textit{total tardiness} CAOASSR adalah 267,63 jam, lebih rendah dibandingkan CAOA sebesar 273,97 jam dan GWO sebesar 271,37 jam. Pada \(N=10\), CAOASSR memperoleh rata-rata 265,67 jam, dan pada \(N=15\) turun menjadi 265,07 jam. Standar deviasi CAOASSR juga menurun dari 2,94 pada \(N=5\), menjadi 0,80 pada \(N=10\), dan 0,25 pada \(N=15\), sehingga hasil pencarian CAOASSR semakin konsisten ketika jumlah agen pencari diperbesar.
+
+    \item Hasil uji statistik nonparametrik memperkuat kesimpulan bahwa perbedaan performa antaralgoritma bersifat signifikan. Uji Friedman pada \(N=5\), \(N=10\), dan \(N=15\) menghasilkan \textit{p-value} lebih kecil dari 0,05, sehingga terdapat perbedaan kinerja yang signifikan di antara CAOA, CAOASSR, dan GWO. Uji lanjutan Wilcoxon dengan koreksi Holm juga menunjukkan bahwa CAOASSR berbeda signifikan terhadap CAOA dan GWO pada seluruh skenario. Ukuran efek Vargha--Delaney menunjukkan bahwa CAOASSR lebih sering menghasilkan \textit{total tardiness} yang lebih rendah dibandingkan algoritma pembanding, dengan nilai $A_{12}$ selalu lebih besar dari 0,5.
+
+    \item Dari sisi waktu komputasi, CAOASSR memiliki runtime paling tinggi dibandingkan CAOA dan GWO karena adanya mekanisme tambahan berupa \textit{elite-based search guidance} dan \textit{knowledge-guided reinitialization}. Pada \(N=15\), rata-rata runtime CAOASSR mencapai 105,64 detik, lebih tinggi dibandingkan CAOA sebesar 84,81 detik dan GWO sebesar 68,12 detik. Dengan demikian, CAOASSR memberikan pertukaran antara kualitas solusi dan biaya komputasi. Konfigurasi \(N=15\) memberikan kualitas dan stabilitas terbaik, sedangkan \(N=10\) dapat menjadi pilihan yang lebih seimbang karena sudah menghasilkan rata-rata \textit{total tardiness} rendah dengan runtime yang lebih kecil.
+\end{enumerate}
 
 \section{Saran}
+Berdasarkan hasil penelitian dan batasan yang digunakan, beberapa saran untuk pengembangan penelitian selanjutnya adalah sebagai berikut.
+
+\begin{enumerate}
+    \item Penelitian selanjutnya dapat memperluas fungsi objektif menjadi pendekatan multiobjektif. Selain \textit{total tardiness}, aspek lain seperti biaya operasional kapal, biaya sandar, konsumsi bahan bakar, emisi, pemerataan beban pelabuhan, atau prioritas layanan tertentu dapat dimasukkan agar jadwal yang dihasilkan lebih sesuai dengan kebutuhan pengambilan keputusan operasional.
+
+    \item Mekanisme CAOASSR dapat dikembangkan lebih lanjut melalui penambahan pencarian lokal, strategi adaptasi parameter, atau mekanisme penghentian dini. Pengembangan tersebut diperlukan untuk mempertahankan keunggulan kualitas solusi CAOASSR sekaligus menekan runtime, terutama pada skenario dengan jumlah operasi dan jumlah \textit{machine} yang lebih besar.
+
+    \item Eksperimen dapat diperluas pada horizon data yang lebih panjang dan variasi skenario operasional yang lebih beragam. Pengujian pada beberapa bulan, musim kepadatan yang berbeda, atau pelabuhan dengan karakteristik pasang surut yang berbeda akan membantu menilai generalisasi performa CAOASSR di luar skenario Januari yang digunakan dalam penelitian ini.
+
+    \item Model penjadwalan dapat dikembangkan ke arah penjadwalan dinamis atau \textit{real-time rescheduling}. Pada kondisi operasional nyata, jadwal dapat berubah akibat keterlambatan aktual, gangguan cuaca, perubahan ketersediaan dermaga, atau perubahan rute. Oleh karena itu, integrasi mekanisme pembaruan jadwal secara berkala dapat menjadi pengembangan penting.
+
+    \item Pemodelan kendala pasang surut dapat disempurnakan dengan data hidrografi dan aturan operasional yang lebih rinci. Penelitian ini telah memperlakukan pasang surut sebagai \textit{hard constraint} berbasis jendela waktu \textit{feasible}; penelitian lanjutan dapat menambahkan variasi kebutuhan draf kapal, margin keselamatan, durasi minimum jendela, serta perbedaan aturan antara aktivitas masuk, keluar, dan sandar.
+
+    \item Hasil algoritma dapat diintegrasikan ke dalam prototipe sistem pendukung keputusan yang menyediakan visualisasi \textit{gantt chart}, indikator keterlambatan, konflik kapasitas, dan dampak pasang surut. Integrasi tersebut akan memudahkan evaluasi jadwal oleh pengguna operasional dan membantu membandingkan beberapa alternatif jadwal secara interaktif.
+\end{enumerate}

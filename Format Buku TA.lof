@@ -10,4 +10,10 @@
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {Gambar 4.1}{\ignorespaces Contoh Data Jadwal Pelayaran Kapal}}{37}{figure.caption.7}%
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {Gambar 5.1}{\ignorespaces Visualisasi \textit {gantt chart} tiga \textit {job} dengan \textit {tardiness} terbesar pada skenario FCFS}}{71}{figure.caption.22}%
+\contentsline {figure}{\numberline {Gambar 5.2}{\ignorespaces Visualisasi \textit {gantt chart} tiga \textit {job} dengan \textit {tardiness} terbesar setelah optimasi CAOA}}{72}{figure.caption.24}%
+\contentsline {figure}{\numberline {Gambar 5.3}{\ignorespaces Visualisasi \textit {gantt chart} tiga \textit {job} dengan \textit {tardiness} terbesar setelah optimasi CAOASSR}}{73}{figure.caption.26}%
+\contentsline {figure}{\numberline {Gambar 5.4}{\ignorespaces Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit {run} untuk \(N=5\)}}{75}{figure.caption.29}%
+\contentsline {figure}{\numberline {Gambar 5.5}{\ignorespaces Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit {run} untuk \(N=10\)}}{75}{figure.caption.30}%
+\contentsline {figure}{\numberline {Gambar 5.6}{\ignorespaces Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit {run} untuk \(N=15\)}}{76}{figure.caption.31}%
 \addvspace {10\p@ }

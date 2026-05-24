@@ -1596,7 +1596,7 @@ Initial population dikontrol, tetapi proses stokastik internal tiap algoritma te
 | `runs` | 30 |
 | `seed_start` | 1 |
 | `max_iter` | 250 |
-| `population_size` | 10 |
+| `population_size` | 15 |
 | `max_FEs` | 100000 |
 | `alpha` | 0.79 |
 | `beta` | 0.07 |
@@ -1613,7 +1613,7 @@ CLI contoh:
 python3 experiments/test_nonparametric.py \
   --runs 30 \
   --max-iter 250 \
-  --population-size 10 \
+  --population-size 15 \
   --max-fes 100000
 ```
 
@@ -1703,130 +1703,165 @@ File utama:
 
 ---
 
-## 15. Hasil Nonparametrik Terbaru: N=5 dan N=10
+## 15. Hasil Nonparametrik Terbaru: N=15
 
-Dua artefak terbaru:
+Artefak terbaru yang menjadi rujukan dokumen ini:
 
-| Konfigurasi | Folder |
-|---|---|
-| `N=5` | `data/results/nonparametric/nonparametric_20260521_215516/` |
-| `N=10` | `data/results/nonparametric/nonparametric_20260521_220254/` |
+```text
+data/results/nonparametric/nonparametric_20260522_103343/
+```
 
-Keduanya:
+Konfigurasi:
 
+- Generated at `2026-05-22T12:43:02`.
 - 30 run per algoritma.
 - Seed 1 sampai 30.
 - `max_iter = 250`.
+- `population_size = 15`.
 - `max_FEs = 100000`.
 - Objective `minimize total_tardiness`.
 - Control post-hoc `CAOASSR`.
+- Initial population sama untuk semua algoritma pada seed yang sama.
 
-### 15.1 N=5
+Audit initial population menunjukkan:
+
+```text
+same_initial_population_for_all_algorithms = true untuk seed 1 sampai 30
+```
+
+Artinya hasil statistik dapat dibaca sebagai paired comparison yang fair. Perbedaan performa tidak berasal dari populasi awal yang berbeda.
+
+### 15.1 Friedman Test
 
 Friedman:
 
 | Metric | Nilai |
 |---|---:|
-| Statistic | 22.1228070175 |
-| p-value | 0.0000157070 |
+| n blocks | 30 |
+| k algorithms | 3 |
+| Statistic | 23.7066666667 |
+| p-value | 0.0000071148 |
 | Significant at 0.05 | true |
 
 Average rank:
 
 | Algorithm | Rank |
 |---|---:|
-| CAOASSR | 1.416667 |
-| GWO | 1.983333 |
-| CAOA | 2.600000 |
-
-Descriptive total tardiness:
-
-| Algorithm | Mean | Std | Median | Min | Max |
-|---|---:|---:|---:|---:|---:|
-| CAOA | 273.966667 | 6.562607 | 273.000000 | 265.000000 | 289.000000 |
-| CAOASSR | 267.633333 | 2.941772 | 266.500000 | 265.000000 | 277.000000 |
-| GWO | 271.366667 | 6.960397 | 268.000000 | 265.000000 | 291.000000 |
-
-Post-hoc control-based:
-
-| Comparator | Mean delta control - comparator | Wilcoxon p | Holm adjusted p | A12 control better | Magnitude | Reject |
-|---|---:|---:|---:|---:|---|---|
-| CAOA | -6.333333 | 0.0000371693 | 0.0000743386 | 0.816111 | large | true |
-| GWO | -3.733333 | 0.0026519257 | 0.0026519257 | 0.623889 | small | true |
+| CAOASSR | 1.466667 |
+| CAOA | 2.083333 |
+| GWO | 2.450000 |
 
 Interpretasi:
 
-- CAOASSR menjadi algoritma terbaik secara global dan pairwise.
-- CAOASSR jauh lebih stabil daripada CAOA dan GWO.
-- Keunggulan terhadap CAOA besar.
-- Keunggulan terhadap GWO signifikan, tetapi effect size kecil.
-- `N=5` sudah cukup untuk menunjukkan manfaat SSR/RDK dibanding CAOA dasar.
+- Ada perbedaan performa yang signifikan antar algoritma.
+- Rank lebih kecil lebih baik karena objective adalah minimasi total tardiness.
+- CAOASSR memiliki average rank terbaik, diikuti CAOA, lalu GWO.
 
-### 15.2 N=10
+### 15.2 Descriptive Total Tardiness
 
-Friedman:
-
-| Metric | Nilai |
-|---|---:|
-| Statistic | 15.1182795699 |
-| p-value | 0.0005213235 |
-| Significant at 0.05 | true |
-
-Average rank:
-
-| Algorithm | Rank |
-|---|---:|
-| CAOASSR | 1.516667 |
-| CAOA | 2.100000 |
-| GWO | 2.383333 |
-
-Descriptive total tardiness:
-
-| Algorithm | Mean | Std | Median | Min | Max |
-|---|---:|---:|---:|---:|---:|
-| CAOA | 267.300000 | 2.628098 | 266.000000 | 265.000000 | 274.000000 |
-| CAOASSR | 265.666667 | 0.802296 | 265.500000 | 265.000000 | 268.000000 |
-| GWO | 270.666667 | 7.734086 | 266.000000 | 265.000000 | 291.000000 |
-
-Post-hoc control-based:
-
-| Comparator | Mean delta control - comparator | Wilcoxon p | Holm adjusted p | A12 control better | Magnitude | Reject |
-|---|---:|---:|---:|---:|---|---|
-| CAOA | -1.633333 | 0.0014278412 | 0.0014278412 | 0.713333 | large | true |
-| GWO | -5.000000 | 0.0007117542 | 0.0014235083 | 0.723333 | large | true |
+| Algorithm | n | Mean | Std | Median | Min | Max | Q1 | Q3 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| CAOA | 30 | 265.700000 | 0.987857 | 265.000000 | 265.000000 | 269.000000 | 265.000000 | 266.000000 |
+| CAOASSR | 30 | 265.066667 | 0.253708 | 265.000000 | 265.000000 | 266.000000 | 265.000000 | 265.000000 |
+| GWO | 30 | 267.433333 | 3.070250 | 266.000000 | 265.000000 | 276.000000 | 265.000000 | 269.000000 |
 
 Interpretasi:
 
-- CAOASSR tetap terbaik dan paling stabil.
-- Standar deviasi CAOASSR hanya `0.802296`, jauh lebih rendah daripada GWO.
-- Dengan `N=10`, CAOA membaik signifikan dibanding `N=5`.
-- GWO masih memiliki variasi tinggi; median bagus tetapi max buruk, menandakan risiko run gagal mencapai solusi baik.
+- CAOASSR memiliki mean total tardiness paling rendah.
+- CAOASSR juga paling stabil, dengan standar deviasi hanya `0.253708`.
+- Semua algoritma pernah mencapai nilai minimum `265`, tetapi CAOASSR hampir selalu berada di sekitar nilai minimum tersebut.
+- GWO memiliki variasi paling besar dan worst-case paling buruk (`max = 276`).
 
-### 15.3 Trade-off N=5 vs N=10
+### 15.3 Pairwise Nonparametric Tests
 
-Mean tardiness:
+Semua pairwise test:
 
-| Algorithm | N=5 | N=10 | Perubahan |
-|---|---:|---:|---:|
-| CAOA | 273.966667 | 267.300000 | -6.666667 |
-| CAOASSR | 267.633333 | 265.666667 | -1.966667 |
-| GWO | 271.366667 | 270.666667 | -0.700000 |
+| Treatment | Control | Wilcoxon p | Holm adjusted p | A12 treatment better | Magnitude | Mean delta |
+|---|---|---:|---:|---:|---|---:|
+| CAOA | CAOASSR | 0.0009488534 | 0.0018977068 | 0.295556 | medium | 0.633333 |
+| CAOA | GWO | 0.0158566026 | 0.0158566026 | 0.672222 | medium | -1.733333 |
+| CAOASSR | GWO | 0.0001075995 | 0.0003227985 | 0.828889 | large | -2.366667 |
 
-Runtime mean:
+Catatan interpretasi:
 
-| Algorithm | N=5 | N=10 |
-|---|---:|---:|
-| CAOA | 36.606 s | 84.043 s |
-| CAOASSR | 47.990 s | 107.465 s |
-| GWO | 35.608 s | 71.506 s |
+- `mean delta = treatment - control`.
+- Nilai negatif menguntungkan treatment karena total tardiness diminimasi.
+- Untuk baris `CAOA` vs `CAOASSR`, mean delta positif berarti CAOA lebih buruk dari CAOASSR.
+- Untuk baris `CAOASSR` vs `GWO`, A12 `0.828889` berarti CAOASSR memiliki stochastic superiority besar terhadap GWO.
+
+### 15.4 Post-Hoc Control-Based
+
+Control algorithm:
+
+```text
+CAOASSR
+```
+
+| Control | Comparator | Wilcoxon p | Holm adjusted p | Holm reject | A12 control better | Magnitude | Mean delta |
+|---|---|---:|---:|---|---:|---|---:|
+| CAOASSR | CAOA | 0.0009488534 | 0.0009488534 | true | 0.704444 | medium | -0.633333 |
+| CAOASSR | GWO | 0.0001075995 | 0.0002151990 | true | 0.828889 | large | -2.366667 |
 
 Interpretasi:
 
-- `N=10` memperbaiki kualitas solusi, tetapi runtime naik besar.
-- CAOA paling diuntungkan oleh kenaikan populasi.
-- CAOASSR sudah kuat pada `N=5`; tambahan populasi memberi perbaikan kecil tetapi mahal.
-- Untuk kualitas maksimum, pilih CAOASSR `N=10`.
-- Untuk kompromi kualitas-runtime, CAOASSR `N=5` kuat.
+- CAOASSR signifikan lebih baik daripada CAOA setelah koreksi Holm.
+- CAOASSR signifikan lebih baik daripada GWO setelah koreksi Holm.
+- Keunggulan CAOASSR terhadap GWO lebih kuat daripada terhadap CAOA.
+- Hasil ini mendukung klaim bahwa SSR/RDK memperbaiki CAOA dasar, terutama dari sisi stabilitas dan konsistensi mencapai solusi rendah.
+
+### 15.5 Runtime
+
+| Algorithm | n | Mean seconds | Std | Median | Min | Max |
+|---|---:|---:|---:|---:|---:|---:|
+| CAOA | 30 | 84.811115 | 7.124347 | 83.850589 | 75.921856 | 97.329432 |
+| CAOASSR | 30 | 105.636987 | 9.101336 | 105.195329 | 93.126257 | 119.732863 |
+| GWO | 30 | 68.115670 | 5.650803 | 67.993377 | 60.917083 | 76.602827 |
+
+Interpretasi:
+
+- GWO paling cepat, tetapi kualitas dan stabilitasnya paling lemah.
+- CAOASSR paling lambat karena ada biaya tambahan archive, schedule metadata, priority knowledge, dimensional guidance, dan RDK diagnostics.
+- Tambahan runtime CAOASSR dibanding CAOA sekitar `20.826` detik rata-rata per run.
+- Trade-off utama: CAOASSR membayar runtime lebih besar untuk mean tardiness lebih rendah dan variasi hasil jauh lebih kecil.
+
+### 15.6 Feasibility dan Error
+
+| Algorithm | Runs | Feasible success | Infeasible/error | Success rate |
+|---|---:|---:|---:|---:|
+| CAOA | 30 | 30 | 0 | 1.000000 |
+| CAOASSR | 30 | 30 | 0 | 1.000000 |
+| GWO | 30 | 30 | 0 | 1.000000 |
+
+Interpretasi:
+
+- Semua run menghasilkan schedule feasible.
+- Tidak ada infeasible result atau runtime error.
+- Ini memperkuat klaim bahwa feasibility terutama dijaga oleh decoder dan tidal checker, bukan oleh algoritma optimizer.
+
+### 15.7 Convergence Summary
+
+| Algorithm | n | Mean initial best | Mean final best | Median best iteration | Mean absolute improvement | Mean relative improvement |
+|---|---:|---:|---:|---:|---:|---:|
+| CAOA | 30 | 317.800000 | 265.700000 | 86.000000 | 52.100000 | 0.161275 |
+| CAOASSR | 30 | 318.333333 | 265.066667 | 95.000000 | 53.266667 | 0.164957 |
+| GWO | 30 | 332.000000 | 267.433333 | 57.000000 | 64.566667 | 0.192073 |
+
+Interpretasi:
+
+- GWO terlihat cepat membaik di awal dan memiliki improvement relatif terbesar, tetapi start awalnya lebih buruk dan final mean tetap kalah.
+- CAOASSR mencapai final mean terbaik meskipun median best iteration lebih lambat daripada GWO.
+- CAOASSR lebih cocok dibaca sebagai algoritma yang mengorbankan kecepatan awal untuk eksploitasi stabil pada bagian akhir pencarian.
+
+### 15.8 Kesimpulan Hasil Terbaru
+
+Ringkasan klaim berbasis run terbaru:
+
+- CAOASSR adalah algoritma terbaik untuk objective `total_tardiness` pada eksperimen terbaru.
+- Keunggulan CAOASSR signifikan secara global melalui Friedman test.
+- Keunggulan CAOASSR signifikan secara pairwise terhadap CAOA dan GWO setelah Holm correction.
+- CAOASSR paling stabil, ditunjukkan oleh standar deviasi terkecil dan rentang hasil paling sempit.
+- Biaya CAOASSR adalah runtime tertinggi.
+- Untuk laporan akademik, gunakan artefak `nonparametric_20260522_103343` sebagai hasil utama, bukan artefak historis `20260521`.
 
 ---
 
@@ -1957,17 +1992,17 @@ python3 preprocessing/data_slicer_month.py \
   --out-target-path data/processed/job_target_time_sliced.csv
 ```
 
-Benchmark nonparametrik `N=5`:
+Benchmark nonparametrik terbaru `N=15`:
 
 ```bash
 python3 experiments/test_nonparametric.py \
   --runs 30 \
   --max-iter 250 \
-  --population-size 5 \
+  --population-size 15 \
   --max-fes 100000
 ```
 
-Benchmark nonparametrik `N=10`:
+Benchmark sensitivitas populasi historis `N=10`:
 
 ```bash
 python3 experiments/test_nonparametric.py \
@@ -2041,6 +2076,5 @@ Batasan:
 | Bab 1 | problem keterlambatan voyage dan kebutuhan optimasi schedule |
 | Bab 2 | JSSP, random-key representation, metaheuristik, tardiness, tidal constraint |
 | Bab 3 | formulasi matematis, preprocessing, decoder, CAOA, CAOASSR, GWO, desain eksperimen |
-| Bab 4 | single-run, nonparametrik `N=5` dan `N=10`, convergence, runtime, interpretasi bottleneck |
+| Bab 4 | single-run, hasil nonparametrik terbaru `N=15`, convergence, runtime, interpretasi bottleneck |
 | Bab 5 | trade-off kualitas-runtime, keunggulan CAOASSR, batasan, pengembangan |
-

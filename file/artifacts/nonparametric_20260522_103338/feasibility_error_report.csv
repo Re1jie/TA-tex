@@ -1,0 +1,4 @@
+algorithm,runs,feasible_success_count,infeasible_or_error_count,infeasible_count,error_count,success_rate
+CAOA,30,30,0,0,0,1.0
+CAOASSR,30,30,0,0,0,1.0
+GWO,30,30,0,0,0,1.0

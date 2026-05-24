@@ -14,11 +14,11 @@ Pada bab ini akan dijelaskan secara komprehensif mengenai urutan pelaksanaan Tug
 Penelitian ini dilakukan melalui serangkaian tahapan sebagaimana ditunjukkan pada~\ref{fig:diagramalir}. Tahapan penelitian diawali dengan pengumpulan data dan juga pra-pemrosesan terhadap jadwal pelayaran kapal penumpang tahun anggaran 2025 dari PT PELNI. Setelah itu, dilakukan studi literatur untuk memperkuat landasan konseptual terkait penjadwalan, \textit{Job Shop Scheduling Problem} (JSSP), \textit{random-key encoding}, mekanisme \textit{decoding}, serta algoritma metaheuristik yang digunakan. Lebih lanjut, akan dijelaskan secara komprehensif terkait dengan tahapan penelitian yang digunakan pada penelitian ini pada subbab selanjutnya.
 
 \subsection{Pengumpulan Data}
-Tahap pengumpulan data dilakukan untuk memperoleh data operasional yang menjadi dasar pembentukan model penjadwalan voyage kapal penumpang. Data utama yang digunakan dalam penelitian ini adalah data jadwal pelayaran kapal penumpang tahun anggaran 2025 yang diperoleh dari PT. Pelayaran Nasional Indonesia (Persero). Data tersebut memuat informasi perjalanan kapal dalam bentuk urutan kunjungan pelabuhan pada setiap voyage, beserta atribut waktu dan atribut operasional yang diperlukan dalam proses pemodelan.
+Tahap pengumpulan data dilakukan untuk memperoleh data operasional yang menjadi dasar pembentukan model penjadwalan \textit{voyage} kapal penumpang. Data utama yang digunakan dalam penelitian ini adalah data jadwal pelayaran kapal penumpang tahun anggaran 2025 yang diperoleh dari PT. Pelayaran Nasional Indonesia (Persero). Data tersebut memuat informasi perjalanan kapal dalam bentuk urutan kunjungan pelabuhan pada setiap \textit{voyage}, beserta atribut waktu dan atribut operasional yang diperlukan dalam proses pemodelan.
 
-Unit observasi pada data jadwal pelayaran adalah aktivitas kunjungan kapal pada suatu pelabuhan dalam satu voyage tertentu. Dengan demikian, setiap baris data dipahami sebagai satu operasi pelabuhan yang dilakukan oleh kapal tertentu. Informasi yang digunakan secara umum meliputi identitas kapal, nomor voyage, pelabuhan singgah, urutan kunjungan, waktu kedatangan, waktu keberangkatan, durasi sandar, serta waktu layar menuju pelabuhan berikutnya.
+Unit observasi pada data jadwal pelayaran adalah aktivitas kunjungan kapal pada suatu pelabuhan dalam satu \textit{voyage} tertentu. Dengan demikian, setiap baris data dipahami sebagai satu operasi pelabuhan yang dilakukan oleh kapal tertentu. Informasi yang digunakan secara umum meliputi identitas kapal, nomor \textit{voyage}, pelabuhan singgah, urutan kunjungan, waktu kedatangan, waktu keberangkatan, durasi sandar, serta waktu layar menuju pelabuhan berikutnya.
 
-Selain data jadwal pelayaran, penelitian ini juga menggunakan data pendukung berupa data data pelabuhan, target trayek, dan pasang surut pelabuhan. Data pelabuhan digunakan sebagai dasar pembentukan \textit{machine}, data target trayek digunakan untuk menentukan batas waktu penyelesaian voyage, sedangkan data pasang surut digunakan untuk membentuk kendala operasional pada proses penjadwalan.
+Selain data jadwal pelayaran, penelitian ini juga menggunakan data pendukung berupa data pelabuhan, target trayek, dan pasang surut pelabuhan. Data pelabuhan digunakan sebagai dasar pembentukan \textit{machine}, data target trayek digunakan untuk menentukan batas waktu penyelesaian \textit{voyage}, sedangkan data pasang surut digunakan untuk membentuk kendala operasional pada proses penjadwalan.
 
 \subsection{Pra-pemrosesan Data}
 Tahap pra-pemrosesan data dilakukan untuk mengubah data mentah menjadi struktur data yang dapat digunakan dalam model \textit{Job Shop Scheduling Problem} (JSSP). Secara metodologis, tahap ini berfungsi untuk menyeragamkan format data, membentuk parameter waktu, memetakan entitas operasional ke dalam komponen model, serta menyiapkan kendala yang akan diperiksa pada proses penjadwalan. Proses dalam penelitian ini mencakup validasi dan standardisasi waktu, transformasi data jadwal pelayaran ke struktur JSSP, pemotongan data eksperimen atau \textit{data slicing}, pembentukan \textit{tidal feasible windows}, serta penyusunan luaran pra-pemrosesan. Seluruh hasil pra-pemrosesan tersebut menjadi masukan bagi proses \textit{decoding} dan evaluasi algoritma optimasi. Prosedur pra-pemrosesan dalam penelitian ini dijelaskan dalam poin berikut.
@@ -30,11 +30,11 @@ Tahap pra-pemrosesan data dilakukan untuk mengubah data mentah menjadi struktur 
 
     \item \textbf{Transformasi Data Jadwal Pelayaran ke Struktur JSSP}
 
-    Setelah waktu operasional distandardisasi, data jadwal pelayaran ditransformasikan ke dalam struktur JSSP. Pada transformasi ini, satu voyage direpresentasikan sebagai \textit{job}, kunjungan kapal ke pelabuhan direpresentasikan sebagai operasi, dan pelabuhan direpresentasikan sebagai \textit{machine}. Transformasi ini menjaga urutan operasi dalam setiap voyage agar kendala presedensi tetap dapat dimodelkan.
+    Setelah waktu operasional distandardisasi, data jadwal pelayaran ditransformasikan ke dalam struktur JSSP. Pada transformasi ini, satu \textit{voyage} direpresentasikan sebagai \textit{job}, kunjungan kapal ke pelabuhan direpresentasikan sebagai operasi, dan pelabuhan direpresentasikan sebagai \textit{machine}. Transformasi ini menjaga urutan operasi dalam setiap \textit{voyage} agar kendala presedensi tetap dapat dimodelkan.
 
     \item \textbf{Pemotongan Data Eksperimen}
 
-    Setelah seluruh data ditransformasikan ke dalam format JSSP, dilakukan \textit{data slicing} untuk membentuk dataset eksperimen utama. Tahap ini digunakan untuk mengelompokkan operasi berdasarkan bulan operasional, sehingga proses optimasi dapat difokuskan pada subset data yang merepresentasikan cakupan operasional masing-masing voyage.
+    Setelah seluruh data ditransformasikan ke dalam format JSSP, dilakukan \textit{data slicing} berbasis bulan operasional untuk membentuk \textit{dataset} eksperimen utama. Tahap ini menentukan bulan dominan untuk setiap pasangan kapal dan \textit{voyage}, kemudian membawa seluruh operasi dari \textit{voyage} yang bulan dominannya masuk ke periode terpilih. Dengan demikian, proses optimasi dapat difokuskan pada \textit{subset} berbasis horizon waktu tanpa memutus struktur operasi dalam satu \textit{voyage}.
 
     \item \textbf{Pembentukan \textit{Tidal Feasible Windows}}
 
@@ -42,15 +42,15 @@ Tahap pra-pemrosesan data dilakukan untuk mengubah data mentah menjadi struktur 
 
     \item \textbf{Luaran Pra-pemrosesan}
 
-    Keluaran dari tahap pra-pemrosesan berupa data luaran yang digunakan dalam proses optimasi. Secara umum, data luaran tersebut mencakup data operasi, data \textit{machine}, data target voyage, data aturan pasang surut, dan jendela waktu feasible. Data ini menjadi penghubung antara data operasional pelayaran dan model penjadwalan yang digunakan dalam penelitian.
+    Keluaran dari tahap pra-pemrosesan berupa data luaran yang digunakan dalam proses optimasi. Secara umum, data luaran tersebut mencakup data operasi, data \textit{machine}, data target \textit{voyage}, data aturan pasang surut, dan jendela waktu \textit{feasible}. Data ini menjadi penghubung antara data operasional pelayaran dan model penjadwalan yang digunakan dalam penelitian.
 \end{enumerate}
 
-\subsection{Formulasi Permasalahan Optimasi Penjadwalan Voyage sebagai JSSP}
-Berdasarkan data hasil pra-pemrosesan, permasalahan penjadwalan voyage diformulasikan sebagai varian \textit{Job Shop Scheduling Problem} (JSSP). Dalam formulasi ini, voyage dipandang sebagai \textit{job}, kunjungan pelabuhan dipandang sebagai operasi, dan pelabuhan dipandang sebagai \textit{machine}. Setiap operasi memiliki urutan dalam voyage, waktu kedatangan, durasi proses, waktu layar, serta \textit{machine} tujuan.
+\subsection{Formulasi Permasalahan Optimasi Penjadwalan \textit{Voyage} sebagai JSSP}
+Berdasarkan data hasil pra-pemrosesan, permasalahan penjadwalan \textit{voyage} diformulasikan sebagai varian \textit{Job Shop Scheduling Problem} (JSSP). Dalam formulasi ini, \textit{voyage} dipandang sebagai \textit{job}, kunjungan pelabuhan dipandang sebagai operasi, dan pelabuhan dipandang sebagai \textit{machine}. Setiap operasi memiliki urutan dalam \textit{voyage}, waktu kedatangan, durasi proses, waktu layar, serta \textit{machine} tujuan.
 
-Formulasi permasalahan mempertimbangkan beberapa kendala utama, yaitu kendala presedensi antar operasi dalam satu voyage, batas waktu mulai operasi berdasarkan waktu kedatangan dan waktu layar, kapasitas \textit{machine}, serta kendala pasang surut pada pelabuhan tertentu. Dengan kendala tersebut, jadwal yang dihasilkan harus tetap feasible secara operasional.
+Formulasi permasalahan mempertimbangkan beberapa kendala utama, yaitu kendala presedensi antaroperasi dalam satu \textit{voyage}, batas waktu mulai operasi berdasarkan waktu kedatangan dan waktu layar, kapasitas \textit{machine}, serta kendala pasang surut pada pelabuhan tertentu. Dengan kendala tersebut, jadwal yang dihasilkan harus tetap \textit{feasible} secara operasional.
 
-Fungsi objektif penelitian ini adalah minimisasi total keterlambatan atau \textit{total tardiness}. Keterlambatan dihitung pada level voyage dengan membandingkan waktu selesai voyage terhadap batas waktu penyelesaiannya. Dengan demikian, model diarahkan untuk menghasilkan jadwal yang tidak hanya feasible, tetapi juga mengurangi keterlambatan penyelesaian voyage secara keseluruhan.
+Fungsi objektif penelitian ini adalah minimisasi total keterlambatan atau \textit{total tardiness}. Keterlambatan dihitung pada \textit{level} \textit{voyage} dengan membandingkan waktu selesai \textit{voyage} terhadap batas waktu penyelesaiannya. Dengan demikian, model diarahkan untuk menghasilkan jadwal yang tidak hanya \textit{feasible}, tetapi juga mengurangi keterlambatan penyelesaian \textit{voyage} secara keseluruhan.
 
 \subsection{Konstruksi \textit{Decoder} dan Algoritma CAOASSR untuk Optimasi Penjadwalan}
 Pada tahap ini, data hasil pra-pemrosesan diintegrasikan dengan \textit{decoder} dan algoritma optimasi untuk membentuk prosedur penyelesaian JSSP. Konstruksi algoritma dalam penelitian ini didasarkan pada pemisahan antara \textit{optimizer} dan \textit{decoder}. \textit{Optimizer} bekerja pada ruang pencarian kontinu berupa vektor prioritas, sedangkan \textit{decoder} menerjemahkan vektor prioritas tersebut menjadi jadwal operasional.
@@ -64,15 +64,15 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
 
     \item \textbf{Mekanisme \textit{Decoding} Berbasis Prioritas}
 
-    \textit{Decoder} menerjemahkan vektor prioritas menjadi jadwal operasional secara bertahap. Pada setiap langkah, \textit{decoder} hanya mempertimbangkan operasi yang telah memenuhi kendala presedensi. Operasi yang memiliki prioritas lebih tinggi dipilih terlebih dahulu, kemudian ditempatkan pada waktu feasible paling awal.
+    \textit{Decoder} menerjemahkan vektor prioritas menjadi jadwal operasional secara bertahap. Pada setiap langkah, \textit{decoder} hanya mempertimbangkan operasi yang telah memenuhi kendala presedensi. Operasi yang memiliki prioritas lebih tinggi dipilih terlebih dahulu, kemudian ditempatkan pada waktu \textit{feasible} paling awal.
 
     \item \textbf{Formalisasi Pemeriksaan Kapasitas dan Kendala Pasang Surut}
 
-    Pemeriksaan kapasitas dan kendala pasang surut dilakukan pada saat \textit{decoder} mencari slot waktu feasible. Kapasitas digunakan untuk memastikan tidak terjadi penggunaan \textit{machine} melebihi kapasitas yang tersedia, sedangkan kendala pasang surut digunakan untuk memastikan operasi tertentu ditempatkan pada jendela waktu yang layak.
+    Pemeriksaan kapasitas dan kendala pasang surut dilakukan pada saat \textit{decoder} mencari \textit{slot} waktu \textit{feasible}. Kapasitas digunakan untuk memastikan tidak terjadi penggunaan \textit{machine} melebihi kapasitas yang tersedia, sedangkan kendala pasang surut digunakan untuk memastikan operasi tertentu ditempatkan pada jendela waktu yang layak.
 
     \item \textbf{Evaluasi \textit{Fitness} Berdasarkan \textit{Total Tardiness}}
 
-    Setelah seluruh operasi berhasil dijadwalkan, kualitas solusi dievaluasi berdasarkan total keterlambatan pada level voyage. Jika proses \textit{decoding} menghasilkan jadwal yang tidak feasible, solusi tersebut diberi penalti agar tidak dipertahankan sebagai solusi terbaik.
+    Setelah seluruh operasi berhasil dijadwalkan, kualitas solusi dievaluasi berdasarkan total keterlambatan pada \textit{level} \textit{voyage}. Jika proses \textit{decoding} menghasilkan jadwal yang tidak \textit{feasible}, solusi tersebut diberi penalti agar tidak dipertahankan sebagai solusi terbaik.
 
     \item \textbf{Mekanisme Algoritma CAOA untuk Optimasi}
 
@@ -88,28 +88,28 @@ Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan w
 \end{enumerate}
 
 \subsection{Desain Eksperimen}
-Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOASSR dalam menyelesaikan permasalahan JSSP pada penjadwalan voyage kapal penumpang. Eksperimen dilakukan untuk menilai kualitas solusi, kestabilan performa antar-\textit{run}, efisiensi waktu komputasi, serta perilaku konvergensi algoritma. Secara umum, desain eksperimen dari penelitian ini dijelaskan dalam poin berikut:
+Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOASSR dalam menyelesaikan permasalahan JSSP pada penjadwalan \textit{voyage} kapal penumpang. Eksperimen dilakukan untuk menilai kualitas solusi, kestabilan performa antar-\textit{run}, efisiensi waktu komputasi, serta perilaku konvergensi algoritma. Secara umum, desain eksperimen dari penelitian ini dijelaskan dalam poin berikut:
 
 \begin{enumerate}
     \item \textbf{Lingkungan Komputasi}
 
     Lingkungan komputasi dicatat agar eksperimen dapat ditelusuri dan dibandingkan secara konsisten. Informasi ini berguna untuk interpretasi waktu komputasi dan \textit{reproducibility} eksperimen.
 
-    \item \textbf{Dataset Eksperimen}
+    \item \textbf{\textit{Dataset} Eksperimen}
 
-    Dataset eksperimen diperoleh dari hasil pra-pemrosesan data jadwal pelayaran kapal penumpang. Dataset yang digunakan merupakan data yang telah ditransformasikan ke dalam struktur JSSP dan disesuaikan dengan kebutuhan eksperimen.
+    \textit{Dataset} eksperimen diperoleh dari hasil pra-pemrosesan data jadwal pelayaran kapal penumpang. \textit{Dataset} yang digunakan merupakan data yang telah ditransformasikan ke dalam struktur JSSP dan disesuaikan dengan kebutuhan eksperimen.
 
     \item \textbf{Metode yang Dibandingkan}
 
-    Eksperimen membandingkan algoritma usulan dengan metode pembanding. Perbandingan dilakukan agar kontribusi mekanisme CAOASSR dapat dievaluasi terhadap baseline operasional maupun baseline metaheuristik.
+    Eksperimen membandingkan algoritma usulan dengan metode pembanding. Perbandingan dilakukan agar kontribusi mekanisme CAOASSR dapat dievaluasi terhadap \textit{baseline} operasional maupun \textit{baseline} metaheuristik.
 
     \item \textbf{Konfigurasi Parameter Algoritma}
 
-    Parameter algoritma ditetapkan sebelum eksperimen dijalankan. Pengaturan parameter dibuat konsisten antar algoritma agar perbandingan performa tidak dipengaruhi oleh perbedaan konfigurasi yang tidak sepadan.
+    Parameter algoritma ditetapkan sebelum eksperimen dijalankan. Pengaturan parameter dibuat konsisten antaralgoritma agar perbandingan performa tidak dipengaruhi oleh perbedaan konfigurasi yang tidak sepadan.
 
     \item \textbf{Protokol Multi-\textit{run} dan \textit{Seed}}
 
-    Karena algoritma metaheuristik bersifat stokastik, eksperimen dilakukan dalam skema multi-\textit{run}. Penggunaan \textit{seed} yang terkontrol bertujuan agar variasi hasil akibat proses acak dapat diamati dan dibandingkan secara adil.
+    Karena algoritma metaheuristik bersifat stokastik, eksperimen dilakukan dalam skema \textit{multi-run}. Penggunaan \textit{seed} yang terkontrol bertujuan agar variasi hasil akibat proses acak dapat diamati dan dibandingkan secara adil.
 
     \item \textbf{Metrik yang Dicatat}
 
@@ -121,16 +121,16 @@ Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOASSR dalam 
 
     \item \textbf{Alur Eksekusi Eksperimen}
 
-    Alur eksekusi eksperimen disusun agar seluruh algoritma diuji pada instance, \textit{decoder}, fungsi objektif, dan protokol evaluasi yang sama. Dengan demikian, hasil perbandingan dapat dibaca sebagai akibat dari perbedaan strategi pencarian.
+    Alur eksekusi eksperimen disusun agar seluruh algoritma diuji pada \textit{instance}, \textit{decoder}, fungsi objektif, dan protokol evaluasi yang sama. Dengan demikian, hasil perbandingan dapat dibaca sebagai akibat dari perbedaan strategi pencarian.
 \end{enumerate}
 
 \subsection{Analisis Hasil}
-Data hasil eksperimen dianalisis untuk mengevaluasi kualitas solusi, kelayakan jadwal, efisiensi komputasi, perilaku konvergensi, serta signifikansi perbedaan performa antaralgoritma. Analisis dilakukan berdasarkan hasil eksperimen multi-\textit{run} dan data jadwal yang dihasilkan oleh \textit{decoder}.
+Data hasil eksperimen dianalisis untuk mengevaluasi kualitas solusi, kelayakan jadwal, efisiensi komputasi, perilaku konvergensi, serta signifikansi perbedaan performa antaralgoritma. Analisis dilakukan berdasarkan hasil eksperimen \textit{multi-run} dan data jadwal yang dihasilkan oleh \textit{decoder}.
 
 \begin{enumerate}
     \item \textbf{Analisis Kualitas Solusi}
 
-    Kualitas solusi dianalisis berdasarkan nilai \textit{total tardiness} yang dihasilkan oleh setiap algoritma. Analisis ini digunakan untuk melihat kemampuan algoritma dalam mengurangi keterlambatan penyelesaian voyage.
+    Kualitas solusi dianalisis berdasarkan nilai \textit{total tardiness} yang dihasilkan oleh setiap algoritma. Analisis ini digunakan untuk melihat kemampuan algoritma dalam mengurangi keterlambatan penyelesaian \textit{voyage}.
 
     \item \textbf{Analisis Kelayakan Jadwal}
 
