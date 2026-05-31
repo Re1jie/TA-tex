@@ -208,7 +208,7 @@ bermanfaat bagi semua pihak yang membacanya.
 
 \begin{flushright}
 \begin{tabular}{r}
-	Surabaya, 27 Juni 2026\vspace{1cm}\\\\
+	Surabaya, 08 Juni 2026\vspace{1cm}\\\\
 	Fikri Ramadhan
 \end{tabular}
 \end{flushright}
@@ -235,6 +235,7 @@ bermanfaat bagi semua pihak yang membacanya.
 $\mathcal{J}$ & : & Himpunan \textit{job} atau \textit{voyage}. \\
 $\mathcal{M}$ & : & Himpunan \textit{machine} atau pelabuhan. \\
 $\mathcal{O}_j$ & : & Himpunan operasi pada \textit{job} atau \textit{voyage} $j$. \\
+$\bar{\mathcal{O}}_j$ & : & Himpunan operasi yang digunakan untuk evaluasi waktu selesai \textit{voyage} $j$. \\
 $\mathcal{H}$ & : & Horizon waktu penjadwalan. \\
 $j$ & : & Indeks \textit{job} atau \textit{voyage}. \\
 $l$ & : & Indeks urutan operasi. \\
@@ -247,6 +248,7 @@ $m(j,l)$ & : & Fungsi pemetaan operasi $O_{j,l}$ ke \textit{machine} pada formul
 $n_j$ & : & Jumlah operasi pada \textit{job} $j$. \\
 $p_{j,l}$ & : & Waktu proses operasi $O_{j,l}$. \\
 $A_{j,l}$ & : & Waktu kedatangan relatif operasi $O_{j,l}$. \\
+$D_{j,l}$ & : & Waktu keberangkatan relatif operasi $O_{j,l}$. \\
 $T^{sail}_{j,l}$ & : & Waktu layar setelah operasi $O_{j,l}$. \\
 $R_{j,l}$ & : & Waktu \textit{release} operasi $O_{j,l}$. \\
 $S_{j,l}$ & : & Waktu mulai operasi $O_{j,l}$. \\
@@ -256,15 +258,18 @@ $\tau_j$ & : & Target durasi \textit{voyage} $j$. \\
 $d_j$ & : & \textit{Due time} \textit{voyage} $j$. \\
 $\mathcal{T}_j$ & : & \textit{Tardiness} atau keterlambatan \textit{voyage} $j$. \\
 $Cap_m$ & : & Kapasitas \textit{machine} $m$. \\
+$N_m(\tau)$ & : & Jumlah operasi aktif pada \textit{machine} $m$ pada waktu $\tau$. \\
 $q_j$ & : & Indeks operasi berikutnya dari \textit{voyage} $j$ pada proses \textit{decoding}. \\
 \\
 \multicolumn{3}{@{}l}{\textbf{Notasi Kendala Pasang Surut}} \\
 $E^{\min}_m$ & : & Batas minimum elevasi aman pada \textit{machine} $m$. \\
 $H_{m,\tau}$ & : & Elevasi pasang surut pada \textit{machine} $m$ di waktu $\tau$. \\
-$B_m$ & : & Waktu penyangga pada \textit{machine} $m$. \\
+$B_m$ & : & Durasi manuver atau \textit{buffer} pada \textit{machine} $m$ yang harus berada di dalam \textit{raw tidal feasible window}. \\
 $W_m$ & : & Jendela waktu feasible pada \textit{machine} $m$. \\
-$W^{arr}_{m,s}$ & : & Himpunan jendela kedatangan pada \textit{machine} $m$ untuk kapal $s$. \\
-$W^{dep}_{m,s}$ & : & Himpunan jendela keberangkatan pada \textit{machine} $m$ untuk kapal $s$. \\
+$W^{arr}_{m,s}$ & : & Himpunan waktu kedatangan feasible pada mode \textit{alur} untuk \textit{machine} $m$ dan kapal $s$. \\
+$W^{dep}_{m,s}$ & : & Himpunan waktu keberangkatan feasible pada mode \textit{alur} untuk \textit{machine} $m$ dan kapal $s$. \\
+$\Delta^{sand}$ & : & Minimal irisan waktu operasi dengan jendela pasang surut pada mode \textit{sandar}. \\
+$\ell(\cdot,\cdot)$ & : & Panjang irisan dua interval waktu. \\
 $q_m$ & : & Jumlah jendela waktu pasang surut pada \textit{machine} $m$. \\
 \\
 \multicolumn{3}{@{}l}{\textbf{Notasi Algoritma dan Evaluasi}} \\
@@ -272,6 +277,9 @@ $X$ & : & Vektor solusi \textit{random-key}. \\
 $X_i$ & : & Vektor solusi agen ke-$i$ dalam populasi. \\
 $x_i$ atau $x_{i,d}$ & : & Nilai komponen prioritas pada vektor solusi. \\
 $L_{ref}$ & : & Daftar referensi operasi pada representasi \textit{random-key}. \\
+$\phi_{j,l}$ & : & Skor prioritas operasi $O_{j,l}$ pada \textit{decoder}. \\
+$\operatorname{Feas}_{j,l}(t)$ & : & Syarat kelayakan kandidat waktu mulai operasi $O_{j,l}$. \\
+$\mathcal{C}(u)$ & : & Himpunan waktu selesai operasi yang konflik dengan kandidat interval $[u,u+p)$. \\
 $f(X)$ & : & Nilai \textit{fitness} solusi $X$. \\
 $X^*$ & : & Vektor prioritas terbaik. \\
 $n_{op}$ & : & Jumlah operasi yang dijadwalkan. \\
@@ -286,6 +294,14 @@ $E_i$ & : & Energi agen ke-$i$. \\
 $E_0$ & : & Energi awal agen. \\
 $P_{\mathrm{inf}}$ & : & Penalti untuk solusi yang menghasilkan jadwal infeasible. \\
 $\mathcal{A}$ & : & \textit{Elite archive} pada CAOASSR. \\
+$\mathcal{A}^{pop}$ & : & Himpunan \textit{elite} dari populasi berjalan. \\
+$\mathcal{A}^{+}$ & : & Gabungan \textit{elite archive} dan \textit{elite} populasi berjalan. \\
+$\mathcal{A}_d$ & : & Himpunan solusi \textit{elite} yang memiliki sinyal valid untuk dimensi ke-$d$. \\
+$E_t$ & : & Himpunan operasi \textit{eligible} pada langkah \textit{decoding} ke-$t$. \\
+$\mathrm{Conf}^{G}_d$ & : & Tingkat kepercayaan \textit{guidance} dimensi ke-$d$. \\
+$\mathrm{Conf}^{K}_d$ & : & Tingkat kepercayaan pengetahuan prioritas dimensi ke-$d$. \\
+$\rho_{\min}$ & : & Ambang minimum kekuatan korelasi pada \textit{directional anchor}. \\
+$I^{guide}_d$ & : & Interval panduan pencarian pada dimensi ke-$d$. \\
 $N_e$ & : & Ukuran \textit{elite archive}. \\
 $IT$ & : & Interval pembaruan mekanisme SSR. \\
 $\theta_{conf}$ & : & Ambang kepercayaan dimensi pada \textit{inline guidance}. \\
@@ -324,8 +340,21 @@ $A_{12}$ & : & Ukuran efek Vargha--Delaney. \\
 \DaftarLampiran
 % Source Code yang digunakan pada penelitian ini adalah\\
 % \lstinputlisting[language=python, style=mystyle]{file/code.py}
-% Lampiran akan ditambahkan setelah data luaran akhir penelitian dipilih.
+% \Lampiran{Kode Program Transformasi Data Jadwal Pelayaran ke Struktur JSSP}
 
+\lstinputlisting[
+    language=Python,
+    style=mystyle,
+    caption={Implementasi transformasi data jadwal pelayaran ke struktur JSSP},
+    label={lst:lampiran_data_transformer}
+]{file/code/data_transformer.py}
+
+\lstinputlisting[
+    language=Python,
+    style=mystyle,
+    caption={Implementasi Pemotongan Data Experimen},
+    label={lst:lampiran_data_slicer_month}
+]{file/code/data_slicer_month.py}
 
 
 % \begin{longtable}[H]{|c|c|c|c|c|c|c|}

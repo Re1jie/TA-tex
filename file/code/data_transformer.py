@@ -21,20 +21,35 @@ df['T_lj'] = (df['ETD'] - T_ZERO).dt.total_seconds() / 3600
 df = df.dropna(subset=['A_lj', 'T_lj'])
 
 df['p_lj'] = (df['T_lj'] - df['A_lj']).fillna(0)
-df = df.sort_values(by=['NAMA_KAPAL', 'A_lj']).reset_index(drop=True)
-df['TSail_lj'] = df.groupby('NAMA_KAPAL')['A_lj'].shift(-1) - df['T_lj']
+df['voyage'] = df['VOYAGE'].astype(str).str.split('.').str[0].astype(int)
+df = df.sort_values(by=['NAMA_KAPAL', 'voyage', 'A_lj']).reset_index(drop=True)
+df['TSail_lj'] = df.groupby(['NAMA_KAPAL', 'voyage'])['A_lj'].shift(-1) - df['T_lj']
 
 df['PELABUHAN_LOGIS'] = np.where(df['p_lj'] > 90, 'D_' + df['PELABUHAN'], df['PELABUHAN'])
 df['is_docking'] = df['p_lj'] > 90
 
 unique_ships = df['NAMA_KAPAL'].unique()
-job_map = {ship: idx for idx, ship in enumerate(unique_ships)}
+kapal_map = {ship: idx for idx, ship in enumerate(unique_ships)}
 
 unique_ports = df['PELABUHAN_LOGIS'].unique()
 machine_map = {port: idx for idx, port in enumerate(unique_ports)}
 
-df['job_id'] = df['NAMA_KAPAL'].map(job_map)
+df['kapal_id'] = df['NAMA_KAPAL'].map(kapal_map)
 df['machine_id'] = df['PELABUHAN_LOGIS'].map(machine_map)
+
+job_pairs = (
+    df[['kapal_id', 'voyage']]
+    .drop_duplicates()
+    .reset_index(drop=True)
+)
+job_map = {
+    (int(row.kapal_id), int(row.voyage)): idx
+    for idx, row in enumerate(job_pairs.itertuples(index=False))
+}
+df['job_id'] = [
+    job_map[(int(kapal_id), int(voyage))]
+    for kapal_id, voyage in zip(df['kapal_id'], df['voyage'])
+]
 
 df = df.sort_values(by=['job_id', 'A_lj']).reset_index(drop=True)
 df['op_seq'] = df.groupby('job_id').cumcount()
@@ -53,7 +68,7 @@ df['rute'] = 'default'
 for kapal, (ports, true_route, false_route) in route_rules.items():
     mask = df['NAMA_KAPAL'] == kapal
     if mask.any():
-        has_special_port = df[mask].groupby('job_id')['PELABUHAN_LOGIS'].transform(lambda x: x.isin(ports).any())
+        has_special_port = df[mask].groupby('kapal_id')['PELABUHAN_LOGIS'].transform(lambda x: x.isin(ports).any())
         df.loc[mask, 'rute'] = has_special_port.map({True: true_route, False: false_route})
 
 def apply_LDR(group):
@@ -99,14 +114,13 @@ port_region_map = {
 
 df['wilayah_pelabuhan'] = df['PELABUHAN_LOGIS'].map(port_region_map)
 
-dominant_region = df.groupby('job_id')['wilayah_pelabuhan'].agg(lambda x: x.mode()[0] if not x.mode().empty else 'Unknown')
-df['wilayah_kapal'] = df['job_id'].map(dominant_region)
+dominant_region = df.groupby('kapal_id')['wilayah_pelabuhan'].agg(lambda x: x.mode()[0] if not x.mode().empty else 'Unknown')
+df['wilayah_kapal'] = df['kapal_id'].map(dominant_region)
 
-komputasi_df = df[['job_id', 'machine_id', 'op_seq', 'rute', 'layer_id', 'A_lj', 'p_lj', 'TSail_lj', 'wilayah_kapal']]
-df['voyage'] = df['VOYAGE'].astype(str).str.split('.').str[0].astype(int)
 komputasi_df = df[
     [
         'job_id',
+        'kapal_id',
         'voyage',
         'machine_id',
         'op_seq',
@@ -147,10 +161,10 @@ SK_Trayek = {
     "KM.TATAMAILAU": {"A": 336.0, "B": 336.0},
 }
 
-job_route_df = df[['job_id', 'voyage', 'NAMA_KAPAL', 'rute']].drop_duplicates().reset_index(drop=True)
+job_route_df = df[['job_id', 'kapal_id', 'voyage', 'NAMA_KAPAL', 'rute']].drop_duplicates().reset_index(drop=True)
 job_route_df['T_j'] = job_route_df.apply(lambda row: SK_Trayek.get(row['NAMA_KAPAL'], {}).get(row['rute'], np.nan), axis=1)
 
-final_job_df = job_route_df[['job_id', 'voyage', 'NAMA_KAPAL', 'T_j']].rename(
+final_job_df = job_route_df[['job_id', 'kapal_id', 'voyage', 'NAMA_KAPAL', 'T_j']].rename(
     columns={'NAMA_KAPAL': 'ship_name'}
 )
 final_job_df.to_csv("data/processed/job_target_time.csv", index=False)

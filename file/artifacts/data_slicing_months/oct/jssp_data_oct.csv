@@ -1,4 +1,4 @@
-job_id,voyage,machine_id,op_seq,rute,layer_id,A_lj,p_lj,TSail_lj,is_docking,wilayah_kapal,ship_name
+job_id,voyage,machine_id,op_seq,rute,layer_id,arrival_time,processing_time,sailing_time,is_docking,wilayah_kapal,ship_name
 0,18,6,0,default,34,6579.0,34.0,28.0,False,Tengah,KM.AWU
 0,18,4,1,default,35,6641.0,7.0,27.0,False,Tengah,KM.AWU
 0,18,7,2,default,35,6675.0,6.0,21.0,False,Tengah,KM.AWU

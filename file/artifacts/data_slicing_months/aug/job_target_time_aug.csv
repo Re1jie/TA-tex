@@ -1,4 +1,4 @@
-job_id,voyage,ship_name,T_j
+job_id,voyage,ship_name,target_time
 0,31,KFC.JETLINER,168.0
 0,32,KFC.JETLINER,168.0
 0,33,KFC.JETLINER,168.0

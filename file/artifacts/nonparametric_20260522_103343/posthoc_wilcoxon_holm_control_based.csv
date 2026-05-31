@@ -1,3 +1,0 @@
-control,comparator,common_seed_count,mean_delta_control_minus_comparator,median_delta_control_minus_comparator,wilcoxon_signed_rank_stat,wilcoxon_signed_rank_p_value,wilcoxon_signed_rank_method,a12_control_better,a12_magnitude,holm_adjusted_p_value,holm_threshold,holm_reject_alpha
-CAOASSR,CAOA,30,-0.6333333333333333,-0.0,0.0,0.0009488533785604169,scipy,0.7044444444444444,medium,0.0009488533785604169,0.05,True
-CAOASSR,GWO,30,-2.3666666666666667,-1.0,5.5,0.00010759948600376216,scipy,0.8288888888888889,large,0.00021519897200752432,0.025,True

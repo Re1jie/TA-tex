@@ -1,4 +1,4 @@
-job_id,voyage,machine_id,op_seq,rute,layer_id,A_lj,p_lj,TSail_lj,is_docking,wilayah_kapal,ship_name
+job_id,voyage,machine_id,op_seq,rute,layer_id,arrival_time,processing_time,sailing_time,is_docking,wilayah_kapal,ship_name
 0,22,0,0,default,95,3621.0,10.0,13.0,False,Tengah,KFC.JETLINER
 0,22,1,1,default,95,3644.0,2.0,13.0,False,Tengah,KFC.JETLINER
 0,22,0,2,default,96,3659.0,6.0,13.0,False,Tengah,KFC.JETLINER
