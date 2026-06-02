@@ -541,6 +541,40 @@ apabila nilai yang lebih kecil didefinisikan sebagai prioritas yang lebih tinggi
 
 Dengan demikian, reinisialisasi berbasis pengetahuan berada di antara reinisialisasi acak murni dan eksploitasi penuh terhadap solusi \textit{elite}. Reinisialisasi acak memberikan diversitas tinggi tetapi kurang memanfaatkan informasi historis, sedangkan eksploitasi berlebihan terhadap \textit{elite} dapat mempercepat konvergensi tetapi berisiko menurunkan diversitas. Oleh karena itu, reinisialisasi berbasis pengetahuan berupaya membangkitkan solusi baru yang tetap memiliki unsur eksplorasi, tetapi tetap diarahkan oleh karakteristik solusi berkualitas. Dalam kerangka yang lebih luas, SSR, \textit{diversity exploration}, dan reinisialisasi berbasis pengetahuan dapat dipahami sebagai mekanisme yang saling melengkapi untuk menjaga keseimbangan antara eksploitasi dan eksplorasi dalam algoritma metaheuristik berbasis populasi.
 
+\section{\textit{Grey Wolf Optimizer} (GWO) sebagai Algoritma Pembanding}
+\textit{Grey Wolf Optimizer} (GWO) merupakan algoritma metaheuristik berbasis populasi yang diusulkan oleh \citet{mirjalili2014grey}. Algoritma ini terinspirasi dari struktur hierarki sosial dan mekanisme perburuan serigala abu-abu. Dalam konteks optimasi, setiap individu dalam populasi merepresentasikan kandidat solusi, sedangkan proses perburuan dimodelkan sebagai proses pencarian terhadap solusi terbaik pada ruang pencarian. Karakteristik tersebut menjadikan GWO termasuk dalam kelompok \textit{swarm intelligence}, karena pembaruan posisi individu dilakukan dengan memanfaatkan informasi kolektif dari populasi.
+
+GWO menggunakan empat tingkatan hierarki, yaitu $\alpha$, $\beta$, $\delta$, dan $\omega$. Tiga individu terbaik dalam populasi dipandang sebagai $\alpha$, $\beta$, dan $\delta$, sedangkan individu lainnya diperlakukan sebagai $\omega$. Proses pembaruan posisi dilakukan dengan mengarahkan individu lain menuju ketiga solusi pemimpin tersebut. Dengan demikian, pencarian GWO tidak hanya bergantung pada satu solusi terbaik, tetapi menggunakan beberapa solusi berkualitas sebagai acuan dalam mengarahkan populasi.
+
+Keseimbangan eksplorasi dan eksploitasi pada GWO dikendalikan melalui parameter yang menurun secara bertahap selama iterasi. Pada fase awal, individu cenderung bergerak lebih menyebar sehingga dapat mengeksplorasi wilayah pencarian yang luas. Pada fase akhir, pergerakan individu menjadi lebih terarah ke sekitar solusi pemimpin, sehingga proses pencarian berfokus pada eksploitasi wilayah solusi yang telah dianggap menjanjikan. Mekanisme ini membuat GWO relatif sederhana, tetapi tetap memiliki kemampuan untuk mengombinasikan pencarian global dan pencarian lokal.
+
+Secara matematis, mekanisme pencarian GWO dapat dipahami melalui hubungan antara individu pencari dan solusi pemimpin. Misalkan $X_{\alpha}$, $X_{\beta}$, dan $X_{\delta}$ menyatakan tiga solusi terbaik pada iterasi berjalan. Untuk suatu individu $X$, jarak terhadap masing-masing pemimpin dihitung sebagai:
+\begin{equation}
+    D_{\alpha} = |C_1 X_{\alpha} - X|,
+    \quad
+    D_{\beta} = |C_2 X_{\beta} - X|,
+    \quad
+    D_{\delta} = |C_3 X_{\delta} - X|,
+    \label{eq:gwo_leader_distance}
+\end{equation}
+dengan $C_1$, $C_2$, dan $C_3$ merupakan koefisien acak yang memberi variasi terhadap pengaruh setiap pemimpin. Berdasarkan jarak tersebut, kandidat posisi baru terhadap masing-masing pemimpin dinyatakan sebagai:
+\begin{equation}
+    X_1 = X_{\alpha} - A_1D_{\alpha},
+    \quad
+    X_2 = X_{\beta} - A_2D_{\beta},
+    \quad
+    X_3 = X_{\delta} - A_3D_{\delta}.
+    \label{eq:gwo_candidate_position}
+\end{equation}
+Posisi baru individu kemudian diperoleh dari rata-rata ketiga kandidat posisi tersebut:
+\begin{equation}
+    X(t+1) = \frac{X_1 + X_2 + X_3}{3}.
+    \label{eq:gwo_position_update}
+\end{equation}
+Rumus tersebut menunjukkan bahwa pergerakan individu tidak ditentukan oleh satu pemimpin tunggal, melainkan oleh kombinasi tiga solusi terbaik. Secara konseptual, $X_{\alpha}$ berperan sebagai arahan utama menuju wilayah solusi terbaik, sedangkan $X_{\beta}$ dan $X_{\delta}$ memberi informasi tambahan agar populasi tidak terlalu cepat terkonsentrasi pada satu titik. Sementara itu, koefisien $A$ dan $C$ menjaga adanya variasi gerak sehingga proses pencarian tetap memiliki unsur eksplorasi.
+
+Pada penelitian ini, GWO digunakan sebagai algoritma pembanding karena memiliki karakteristik yang sebanding dengan algoritma utama, yaitu sama-sama merupakan metaheuristik berbasis populasi dan bekerja pada ruang pencarian kontinu. Dalam konteks JSSP berbasis \textit{random-key}, posisi agen GWO dapat diperlakukan sebagai vektor prioritas operasi. Vektor tersebut tidak langsung menjadi jadwal, tetapi diterjemahkan oleh \textit{priority-based decoder} menjadi urutan penjadwalan yang memenuhi kendala presedensi, kapasitas \textit{berth}, waktu layar, dan \textit{tidal feasible windows}. Dengan demikian, perbandingan antara CAOA, CAOASSR, dan GWO dapat dilakukan pada representasi solusi dan mekanisme \textit{decoder} yang sama, sehingga perbedaan performa lebih mencerminkan karakteristik mekanisme pencarian masing-masing algoritma.
+
 \section{Evaluasi Kinerja Algoritma Metaheuristik}
 
 Algoritma metaheuristik umumnya memiliki karakteristik stokastik, sehingga hasil yang diperoleh dapat berbeda antar percobaan meskipun algoritma dijalankan pada permasalahan yang sama. Variasi tersebut dapat muncul akibat proses inisialisasi populasi, mekanisme pembaruan solusi, maupun komponen acak lain yang terdapat di dalam algoritma. Oleh karena itu, evaluasi algoritma metaheuristik tidak cukup hanya dilakukan berdasarkan satu kali eksekusi, tetapi perlu dilakukan melalui beberapa kali percobaan independen dengan pengaturan \textit{seed} yang terkontrol.
