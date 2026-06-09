@@ -90,14 +90,16 @@ Dalam abstraksi JSSP tersebut, kereta direpresentasikan sebagai \textit{job}, li
 
 Dengan demikian, model JSSP menyediakan kerangka konseptual yang relevan untuk memodelkan permasalahan penjadwalan transportasi, karena mampu merepresentasikan entitas yang bergerak sebagai \textit{job}, sumber daya terbatas sebagai \textit{machine}, serta aktivitas berurutan sebagai \textit{operation}.
 
-Penelitian ini memperluas struktur JSSP klasik dengan beberapa komponen operasional pelayaran. Komponen tersebut meliputi \textit{release time} berdasarkan waktu kedatangan, waktu layar antarpelabuhan, kapasitas \textit{berth}, \textit{tidal feasible windows}, serta rute \textit{reentrant} ketika suatu \textit{voyage} mengunjungi pelabuhan yang sama lebih dari satu kali. Dengan tambahan tersebut, formulasi yang digunakan tidak diposisikan sebagai JSSP manufaktur klasik, tetapi sebagai varian JSSP yang disesuaikan dengan karakteristik penjadwalan \textit{voyage}.
+Penelitian ini memperluas struktur \textit{Job Shop Scheduling Problem} (JSSP) klasik dengan mengintegrasikan sejumlah komponen operasional pelayaran. Komponen tersebut mencakup \textit{release time} berdasarkan waktu kedatangan, waktu layar antarpelabuhan, kapasitas \textit{berth}, \textit{tidal feasible windows}, serta rute \textit{reentrant} untuk mengakomodasi \textit{voyage} yang mengunjungi pelabuhan yang sama lebih dari satu kali. Melalui penambahan parameter ini, formulasi yang diusulkan tidak lagi diposisikan sebagai JSSP manufaktur konvensional, melainkan sebagai varian JSSP yang secara khusus disesuaikan dengan karakteristik penjadwalan \textit{voyage} kapal liner. Abstraksi dari adaptasi pemodelan ini ditunjukkan pada~\ref{fig:jssp_maritime_abstraction}.
 
-% \begin{figure}[H]
-%     \centering
-%     \includegraphics[width=1\textwidth]{foto/jssp_pelayaran.png}
-%     \caption{Ilustrasi JSSP pada pelayaran \textit{liner}}
-%     \label{fig:jssp_ship}
-% \end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{foto/JSSPMaritime_Fikri.png}
+    \caption{Abstraksi \textit{job}, \textit{machine}, operasi, dan waktu layar pada penjadwalan \textit{voyage} kapal liner berbasis JSSP}
+    \label{fig:jssp_maritime_abstraction}
+\end{figure}
+
+Merujuk pada~\ref{fig:jssp_maritime_abstraction}, baris $M_1$, $M_2$, dan $M_3$ merepresentasikan pelabuhan yang diasumsikan sebagai \textit{machine}. Warna pada setiap blok mengindikasikan \textit{job}, yang dalam studi ini didefinisikan sebagai satu \textit{voyage} tunggal. Setiap blok memvisualisasikan operasi kunjungan pelabuhan (\textit{port call}) yang tereksekusi pada interval waktu-$t$ tertentu. Waktu mulai dan waktu penyelesaian operasi masing-masing dinotasikan dengan $S_{j,l}$ dan $C_{j,l}$, dengan $p_{j,l}$ merepresentasikan durasi layanan operasi. Garis putus-putus menunjukkan waktu layar antarpelabuhan ($T^{sail}_{j,l}$) yang mengikat operasi-operasi tersebut menjadi satu rangkaian \textit{voyage} yang berkelanjutan.
 
 
 \subsection{Fungsi Objektif pada JSSP}
@@ -646,7 +648,7 @@ Jika nilai statistik $T$ berada pada daerah kritis distribusi Wilcoxon, atau jik
 
 Dalam konteks penelitian ini, \textit{Wilcoxon signed-rank test} digunakan setelah \textit{Friedman test} untuk mengidentifikasi pasangan algoritma yang memiliki perbedaan performa signifikan. Karena penelitian ini membandingkan lebih dari dua algoritma, uji Wilcoxon tidak boleh dilakukan secara berulang tanpa koreksi. Pengujian banyak pasangan algoritma secara langsung dapat meningkatkan peluang terjadinya kesalahan tipe I, sehingga diperlukan koreksi \textit{multiple comparisons}.
 
-\subsection{Holm Correction untuk Multiple Comparisons}
+\subsection{\textit{Holm Correction} untuk Perbandingan Berganda}
 
 Ketika beberapa uji berpasangan dilakukan secara bersamaan, diperlukan prosedur koreksi untuk mengendalikan risiko kesalahan akibat \textit{multiple comparisons}. \citet{derrac2011practical} menjelaskan bahwa penggunaan banyak uji berpasangan tanpa koreksi dapat menyebabkan hilangnya kontrol terhadap \textit{Family-Wise Error Rate} (FWER), yaitu peluang terjadinya setidaknya satu kesalahan tipe I dalam satu keluarga pengujian. Oleh karena itu, koreksi \textit{multiple comparisons} diperlukan agar keputusan signifikansi tetap dapat dipertanggungjawabkan.
 

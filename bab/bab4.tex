@@ -13,7 +13,7 @@ Selain data \textit{emplooi}, digunakan pula data pendukung operasional yaitu da
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{foto/data_sk_trayek.png}
-	\caption{Contoh Data Pasang Surut}
+	\caption{Contoh Data Target Trayek}
 	\label{fig:contoh_data_sk_trayek}
 \end{figure}
 
@@ -783,24 +783,326 @@ Selain pemeriksaan kapasitas, kelayakan waktu operasi juga dibatasi oleh kompone
     dengan \(L^{\mathrm{sandar}}_{\min}=1\) jam. Fungsi umum $\operatorname{TideFeas}$ pada Persamaan~\eqref{eq:combined_feasibility_bab4} menggunakan Persamaan~\eqref{eq:tidal_alur_decoder_bab4} untuk mode \textit{alur}, Persamaan~\eqref{eq:tidal_sandar_decoder_bab4} untuk mode \textit{sandar}, dan bernilai 1 jika tidak ada aturan pasang surut untuk pasangan \textit{machine}--kapal terkait.
 
     Apabila kandidat waktu $[S_{j,l}, C_{j,l})$ melanggar persamaan kapasitas atau batas pasang surut, \textit{decoder} secara otomatis menggeser kandidat waktu mulai ke titik peristiwa (\textit{event}) kelayakan terdekat berikutnya. Melalui arsitektur ini, pemeriksaan kelayakan jadwal dipusatkan pada tahapan \textit{decoding}, sehingga \textit{optimizer} dapat beroperasi pada ruang pencarian kontinu berupa vektor prioritas.
-
-    \subsection{Evaluasi \textit{Fitness}}
-    Setelah seluruh operasi berhasil dijadwalkan, kualitas solusi dievaluasi berdasarkan \textit{total tardiness} pada \textit{voyage}. Perhitungan waktu selesai \textit{voyage} $C_j$, \textit{due time} $d_j$, dan keterlambatan $\mathcal{T}_j$ mengikuti definisi pada Persamaan~\eqref{eq:completion_time_voyage_bab4}-\eqref{eq:tardiness_formulation_bab4}. Dengan memasukkan penalti untuk hasil \textit{decoding} yang tidak \textit{feasible}, fungsi \textit{fitness} dituliskan sebagai:
-    \begin{equation}
-        f(X)=
-        \begin{cases}
-        \sum_{j\in\mathcal{J}}\mathcal{T}_j
-        =
-        \sum_{j\in\mathcal{J}}\max\{0,C_j-d_j\},
-        & \text{jika \textit{decoding feasible}},\\
-        1e^{12},
-        & \text{jika \textit{decoding infeasible}}.
-        \end{cases}
-        \label{eq:fitness_total_tardiness_bab4}
-    \end{equation}
-    Karena fungsi objektif bersifat minimisasi, solusi dengan nilai $f(X)$ lebih kecil dianggap lebih baik. Nilai $1e^{12}$ dipilih jauh lebih besar daripada rentang \textit{total tardiness} pada jadwal \textit{feasible} agar solusi \textit{infeasible} tidak dipertahankan dalam populasi.
-
 \end{enumerate}
+
+\subsection{Evaluasi \textit{Fitness}}
+Setelah seluruh operasi berhasil dijadwalkan, kualitas solusi dievaluasi berdasarkan \textit{total tardiness} pada \textit{voyage}. Perhitungan \textit{fitness} menggunakan definisi yang sama dengan formulasi fungsi objektif pada Persamaan~\eqref{eq:evaluation_operation_set_bab4}--\eqref{eq:objective_formulation_bab4}. Dengan demikian, untuk setiap \textit{voyage} \(j\), waktu selesai \textit{voyage}, \textit{due time}, dan keterlambatan dihitung sebagai:
+\begin{equation}
+    C_j=\max_{O_{j,l}\in\bar{\mathcal{O}}_j}C_{j,l},
+    \qquad
+    d_j=A_{j,1}+\tau_j,
+    \qquad
+    \mathcal{T}_j=\max\{0,C_j-d_j\}.
+    \label{eq:fitness_component_consistency_bab4}
+\end{equation}
+Pada Persamaan~\eqref{eq:fitness_component_consistency_bab4}, \(\bar{\mathcal{O}}_j\) mengikuti definisi pada Persamaan~\eqref{eq:evaluation_operation_set_bab4}, yaitu menggunakan operasi non-\textit{docking} apabila tersedia dan menggunakan seluruh operasi apabila tidak tersedia operasi non-\textit{docking}. Oleh karena itu, nilai \textit{fitness} kandidat vektor prioritas \(X\) dituliskan sebagai:
+\begin{equation}
+    f(X)=
+    \begin{cases}
+    \sum_{j\in\mathcal{J}}\mathcal{T}_j
+    =
+    \sum_{j\in\mathcal{J}}
+    \max\left\{
+        0,
+        \max\limits_{O_{j,l}\in\bar{\mathcal{O}}_j}C_{j,l}
+        -(A_{j,1}+\tau_j)
+    \right\},
+    & \text{jika \textit{decoding feasible}},\\
+    P_{\mathrm{inf}},
+    & \text{jika \textit{decoding infeasible}}.
+    \end{cases}
+    \label{eq:fitness_total_tardiness_bab4}
+\end{equation}
+dengan \(P_{\mathrm{inf}}=10^{12}\). Karena fungsi objektif bersifat minimisasi, solusi dengan nilai \(f(X)\) lebih kecil dianggap lebih baik. Nilai \(P_{\mathrm{inf}}\) dipilih jauh lebih besar daripada rentang \textit{total tardiness} pada jadwal \textit{feasible} agar solusi \textit{infeasible} tidak dipertahankan dalam populasi.
+
+\subsection{Contoh Penelusuran Proses \textit{Decoding}}
+Untuk memperjelas cara kerja \textit{decoder}, bagian ini memberikan contoh sederhana dengan tiga \textit{job}, masing-masing terdiri atas tiga operasi. Contoh ini tidak ditujukan untuk merepresentasikan skala data riil, tetapi untuk menunjukkan bagaimana Persamaan~\eqref{eq:eligible_selection_bab4}--\eqref{eq:completion_time_decoder_bab4}, pemeriksaan kapasitas pada Persamaan~\eqref{eq:capacity_candidate_bab4}, dan pemeriksaan pasang surut pada Persamaan~\eqref{eq:tidal_alur_decoder_bab4}--\eqref{eq:tidal_sandar_decoder_bab4} digunakan secara berurutan.
+
+Misalkan terdapat himpunan \(\mathcal{J}=\{1,2,3\}\) dan himpunan \textit{machine} \(\mathcal{M}=\{M_1,M_2,M_3\}\). Seluruh \textit{machine} memiliki kapasitas satu, sehingga \(Cap_{M_1}=Cap_{M_2}=Cap_{M_3}=1\). Data operasi yang digunakan pada contoh ditunjukkan pada~\ref{tab:contoh_data_decoding_bab4}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\caption{Data Operasi untuk Contoh Penelusuran \textit{Decoding}}
+\label{tab:contoh_data_decoding_bab4}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}
+>{\hsize=0.80\hsize\centering\arraybackslash}X
+>{\hsize=0.80\hsize\centering\arraybackslash}X
+>{\hsize=0.80\hsize\centering\arraybackslash}X
+>{\hsize=0.80\hsize\centering\arraybackslash}X
+>{\hsize=0.80\hsize\centering\arraybackslash}X
+>{\hsize=0.90\hsize\centering\arraybackslash}X
+>{\hsize=0.80\hsize\centering\arraybackslash}X
+>{\hsize=0.80\hsize\centering\arraybackslash}X
+@{}}
+\toprule
+\textbf{Job} & \textbf{Operasi} & \textbf{Kapal} & \textbf{\textit{Machine}} & \(A_{j,1}\) & \(p_{j,l}\) & \(T^{sail}_{j,l}\) & \(x_{\operatorname{idx}(j,l)}\) \\
+\midrule
+1 & \(O_{1,1}\) & \(s_1\) & \(M_1\) & 0 & 4 & 1 & 0.10 \\
+1 & \(O_{1,2}\) & \(s_1\) & \(M_2\) & -- & 3 & 1 & 0.35 \\
+1 & \(O_{1,3}\) & \(s_1\) & \(M_3\) & -- & 2 & -- & 0.45 \\
+2 & \(O_{2,1}\) & \(s_2\) & \(M_1\) & 1 & 3 & 1 & 0.20 \\
+2 & \(O_{2,2}\) & \(s_2\) & \(M_3\) & -- & 4 & 1 & 0.30 \\
+2 & \(O_{2,3}\) & \(s_2\) & \(M_2\) & -- & 3 & -- & 0.50 \\
+3 & \(O_{3,1}\) & \(s_3\) & \(M_2\) & 0 & 2 & 1 & 0.15 \\
+3 & \(O_{3,2}\) & \(s_3\) & \(M_1\) & -- & 3 & 1 & 0.25 \\
+3 & \(O_{3,3}\) & \(s_3\) & \(M_3\) & -- & 2 & -- & 0.40 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Pada contoh ini, dimisalkan aturan pasang surut hanya aktif pada dua operasi. Pertama, operasi \(O_{2,2}\) pada \(M_3\) untuk kapal \(s_2\) menggunakan mode \textit{sandar} dengan jendela mentah \(W_{M_3,s_2}=\{[12,13)\}\) dan \(L^{\mathrm{sandar}}_{\min}=1\) jam. Kedua, operasi \(O_{3,3}\) pada \(M_3\) untuk kapal \(s_3\) menggunakan mode \textit{alur} dengan jendela mentah \(W_{M_3,s_3}=\{[15,20)\}\) dan \textit{buffer} \(B_{M_3}=1\) jam. Berdasarkan Persamaan~\eqref{eq:arrival_departure_window_practical_bab4}, mode \textit{alur} tersebut menghasilkan:
+\begin{equation}
+    W^{arr}_{M_3,s_3}=[15+1,20]=[16,20],
+    \qquad
+    W^{dep}_{M_3,s_3}=[15,20-1]=[15,19].
+    \label{eq:contoh_window_alur_bab4}
+\end{equation}
+
+Berdasarkan nilai \textit{random-key}, operasi yang \textit{eligible} dipilih dengan nilai terkecil sesuai Persamaan~\eqref{eq:eligible_selection_bab4}. Urutan operasi yang terpilih adalah:
+\begin{equation}
+    O_{1,1}
+    \rightarrow O_{3,1}
+    \rightarrow O_{2,1}
+    \rightarrow O_{3,2}
+    \rightarrow O_{2,2}
+    \rightarrow O_{1,2}
+    \rightarrow O_{3,3}
+    \rightarrow O_{1,3}
+    \rightarrow O_{2,3}.
+    \label{eq:contoh_urutan_decoding_bab4}
+\end{equation}
+
+Penelusuran waktu mulai dan waktu selesai setiap operasi ditunjukkan pada~\ref{tab:contoh_trace_decoding_bab4}. Kolom \(R_{j,l}\) dihitung menggunakan Persamaan~\eqref{eq:release_time_decoder_bab4}, sedangkan \(S_{j,l}\) dan \(C_{j,l}\) dihitung menggunakan Persamaan~\eqref{eq:start_time_decoder_bab4} dan Persamaan~\eqref{eq:completion_time_decoder_bab4}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\caption{Penelusuran Hasil \textit{Decoding} pada Contoh Tiga \textit{Job}}
+\label{tab:contoh_trace_decoding_bab4}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}
+>{\hsize=0.45\hsize\centering\arraybackslash}X
+>{\hsize=0.75\hsize\centering\arraybackslash}X
+>{\hsize=0.70\hsize\centering\arraybackslash}X
+>{\hsize=0.60\hsize\centering\arraybackslash}X
+>{\hsize=0.60\hsize\centering\arraybackslash}X
+>{\hsize=0.60\hsize\centering\arraybackslash}X
+>{\hsize=2.50\hsize\raggedright\arraybackslash}X
+@{}}
+\toprule
+\textbf{Step} & \textbf{Operasi} & \textbf{M} & \(R_{j,l}\) & \(S_{j,l}\) & \(C_{j,l}\) & \textbf{Keterangan} \\
+\midrule
+1 & \(O_{1,1}\) & \(M_1\) & 0 & 0 & 4 & \(\operatorname{Feas}_{1,1}(0)=1\). \\
+2 & \(O_{3,1}\) & \(M_2\) & 0 & 0 & 2 & \(\operatorname{Feas}_{3,1}(0)=1\). \\
+3 & \(O_{2,1}\) & \(M_1\) & 1 & 4 & 7 & Kandidat \(u=1\) konflik kapasitas, lalu bergeser ke \(u'=4\). \\
+4 & \(O_{3,2}\) & \(M_1\) & 3 & 7 & 10 & Kandidat \(u=3\) dan \(u=4\) konflik kapasitas, lalu bergeser ke \(u'=7\). \\
+5 & \(O_{2,2}\) & \(M_3\) & 8 & 9 & 13 & Kandidat \(u=8\) tidak memenuhi mode \textit{sandar}; \(u=9\) layak. \\
+6 & \(O_{1,2}\) & \(M_2\) & 5 & 5 & 8 & \(\operatorname{Feas}_{1,2}(5)=1\). \\
+7 & \(O_{3,3}\) & \(M_3\) & 11 & 16 & 18 & Kandidat awal konflik kapasitas, kemudian kandidat \(u=13\) tidak memenuhi mode \textit{alur}. \\
+8 & \(O_{1,3}\) & \(M_3\) & 9 & 13 & 15 & Kandidat \(u=9\) konflik kapasitas, lalu \(u=13\) layak. \\
+9 & \(O_{2,3}\) & \(M_2\) & 14 & 14 & 17 & \(\operatorname{Feas}_{2,3}(14)=1\). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Penelusuran pada~\ref{tab:contoh_trace_decoding_bab4} menggunakan variabel yang telah didefinisikan pada mekanisme \textit{decoder}. Untuk operasi yang dipilih pada suatu step, waktu \textit{release} dihitung dengan Persamaan~\eqref{eq:release_time_decoder_bab4}. Kandidat waktu mulai \(u\) kemudian diperiksa dengan \(\operatorname{CapFeas}\) dan \(\operatorname{TideFeas}\) pada Persamaan~\eqref{eq:combined_feasibility_bab4}. Jika kandidat melanggar kapasitas, pergeseran waktu menggunakan \(\mathcal{C}_m(u)\) dan \(u'=\min\mathcal{C}_m(u)\) sesuai Persamaan~\eqref{eq:capacity_conflict_set_bab4}--\eqref{eq:next_candidate_from_conflict_bab4}. Waktu mulai aktual tetap ditentukan oleh:
+\begin{equation}
+    S_{j,l}
+    =
+    \min\{u\in\mathcal{H}:u\geq R_{j,l},\operatorname{Feas}_{j,l}(u)=1\},
+    \qquad
+    C_{j,l}=S_{j,l}+p_{j,l}.
+    \label{eq:contoh_pola_hitung_decoder_bab4}
+\end{equation}
+Dengan pola tersebut, penelusuran setiap step adalah sebagai berikut. Jika \(\mathcal{S}_m\) dituliskan pada suatu step, himpunan tersebut menunjukkan operasi yang telah terjadwal pada \textit{machine} \(m\) sebelum operasi pada step tersebut ditempatkan.
+
+\begin{enumerate}
+    \item \textbf{Step 1: \(O_{1,1}\) pada \(M_1\).}
+    \begin{equation}
+        \begin{aligned}
+            R_{1,1}&=A_{1,1}=0,\\
+            \operatorname{CapFeas}_{M_1}(0,4)&=1,\qquad
+            \operatorname{TideFeas}_{M_1,s_1}(0,4)=1,\\
+            \operatorname{Feas}_{1,1}(0)&=1
+            \Rightarrow S_{1,1}=0,\\
+            C_{1,1}&=0+4=4,\\
+            S_{1,1}-R_{1,1}&=0.
+        \end{aligned}
+        \label{eq:contoh_step1_decoder_bab4}
+    \end{equation}
+
+    \item \textbf{Step 2: \(O_{3,1}\) pada \(M_2\).}
+    \begin{equation}
+        \begin{aligned}
+            R_{3,1}&=A_{3,1}=0,\\
+            \operatorname{CapFeas}_{M_2}(0,2)&=1,\qquad
+            \operatorname{TideFeas}_{M_2,s_3}(0,2)=1,\\
+            \operatorname{Feas}_{3,1}(0)&=1
+            \Rightarrow S_{3,1}=0,\\
+            C_{3,1}&=0+2=2,\\
+            S_{3,1}-R_{3,1}&=0.
+        \end{aligned}
+        \label{eq:contoh_step2_decoder_bab4}
+    \end{equation}
+
+    \item \textbf{Step 3: \(O_{2,1}\) pada \(M_1\).}
+    Operasi \(M_1\) telah ditempati oleh \(O_{1,1}\) pada interval \([0,4)\), sehingga kandidat awal \([1,4)\) tidak layak secara kapasitas.
+    \begin{equation}
+        \begin{aligned}
+            R_{2,1}&=A_{2,1}=1,\\
+            \mathcal{S}_{M_1}&=\{[0,4)\},\\
+            \max_{\tau\in[1,4)}N_{M_1}(\tau)&=1
+            \not< Cap_{M_1}=1,\\
+            \mathcal{C}_{M_1}(1)&=\{4\}
+            \Rightarrow u'=4,\\
+            \operatorname{CapFeas}_{M_1}(4,7)&=1,\qquad
+            \operatorname{TideFeas}_{M_1,s_2}(4,7)=1,\\
+            \operatorname{Feas}_{2,1}(4)&=1
+            \Rightarrow S_{2,1}=4,\\
+            C_{2,1}&=4+3=7,\\
+            S_{2,1}-R_{2,1}&=4-1=3.
+        \end{aligned}
+        \label{eq:contoh_step3_decoder_bab4}
+    \end{equation}
+
+    \item \textbf{Step 4: \(O_{3,2}\) pada \(M_1\).}
+    \begin{equation}
+        \begin{aligned}
+            R_{3,2}&=C_{3,1}+T^{sail}_{3,1}=2+1=3,\\
+            \mathcal{S}_{M_1}&=\{[0,4),[4,7)\},\\
+            \mathcal{C}_{M_1}(3)&=\{4,7\}
+            \Rightarrow u'=4,\\
+            \mathcal{C}_{M_1}(4)&=\{7\}
+            \Rightarrow u'=7,\\
+            \operatorname{CapFeas}_{M_1}(7,10)&=1,\qquad
+            \operatorname{TideFeas}_{M_1,s_3}(7,10)=1,\\
+            \operatorname{Feas}_{3,2}(7)&=1
+            \Rightarrow S_{3,2}=7,\\
+            C_{3,2}&=7+3=10,\\
+            S_{3,2}-R_{3,2}&=7-3=4.
+        \end{aligned}
+        \label{eq:contoh_step4_decoder_bab4}
+    \end{equation}
+
+    \item \textbf{Step 5: \(O_{2,2}\) pada \(M_3\).}
+    Secara kapasitas, \(M_3\) masih kosong. Akan tetapi, operasi ini terkena aturan pasang surut mode \textit{sandar} dengan jendela \([12,13)\).
+    \begin{equation}
+        \begin{aligned}
+            R_{2,2}&=C_{2,1}+T^{sail}_{2,1}=7+1=8,\\
+            \operatorname{CapFeas}_{M_3}(8,12)&=1,\\
+            \operatorname{TideFeas}_{M_3,s_2}(8,12)&=0
+            \Rightarrow \operatorname{Feas}_{2,2}(8)=0,\\
+            \operatorname{CapFeas}_{M_3}(9,13)&=1,\\
+            \operatorname{TideFeas}_{M_3,s_2}(9,13)&=1
+            \Rightarrow \operatorname{Feas}_{2,2}(9)=1,\\
+            \Rightarrow S_{2,2}&=9,\\
+            C_{2,2}&=9+4=13,\\
+            S_{2,2}-R_{2,2}&=9-8=1.
+        \end{aligned}
+        \label{eq:contoh_step5_decoder_bab4}
+    \end{equation}
+
+    \item \textbf{Step 6: \(O_{1,2}\) pada \(M_2\).}
+    \begin{equation}
+        \begin{aligned}
+            R_{1,2}&=C_{1,1}+T^{sail}_{1,1}=4+1=5,\\
+            \mathcal{S}_{M_2}&=\{[0,2)\},\\
+            \operatorname{CapFeas}_{M_2}(5,8)&=1,\qquad
+            \operatorname{TideFeas}_{M_2,s_1}(5,8)=1,\\
+            \operatorname{Feas}_{1,2}(5)&=1
+            \Rightarrow S_{1,2}=5,\\
+            C_{1,2}&=5+3=8,\\
+            S_{1,2}-R_{1,2}&=0.
+        \end{aligned}
+        \label{eq:contoh_step6_decoder_bab4}
+    \end{equation}
+
+    \item \textbf{Step 7: \(O_{3,3}\) pada \(M_3\).}
+    Step ini menunjukkan gabungan \textit{congestion wait} dan \textit{tidal wait}. Operasi \(O_{2,2}\) telah menempati \(M_3\) pada interval \([9,13)\), sedangkan mode \textit{alur} mensyaratkan \(S\in[16,20]\) dan \(C\in[15,19]\).
+    \begin{equation}
+        \begin{aligned}
+            R_{3,3}&=C_{3,2}+T^{sail}_{3,2}=10+1=11,\\
+            \mathcal{S}_{M_3}&=\{[9,13)\},\\
+            \mathcal{C}_{M_3}(11)&=\{13\}
+            \Rightarrow u'=13,\\
+            \operatorname{CapFeas}_{M_3}(13,15)&=1,\\
+            \operatorname{TideFeas}_{M_3,s_3}(13,15)&=0
+            \Rightarrow \operatorname{Feas}_{3,3}(13)=0,\\
+            \operatorname{CapFeas}_{M_3}(16,18)&=1,\\
+            \operatorname{TideFeas}_{M_3,s_3}(16,18)&=1
+            \Rightarrow \operatorname{Feas}_{3,3}(16)=1,\\
+            \Rightarrow S_{3,3}&=16,\\
+            C_{3,3}&=16+2=18,\\
+            S_{3,3}-R_{3,3}&=16-11=5.
+        \end{aligned}
+        \label{eq:contoh_step7_decoder_bab4}
+    \end{equation}
+
+    \item \textbf{Step 8: \(O_{1,3}\) pada \(M_3\).}
+    Walaupun \(O_{3,3}\) telah dijadwalkan pada \([16,18)\), masih terdapat slot kosong \([13,16)\) pada \(M_3\). Karena durasi \(O_{1,3}\) adalah 2 jam, operasi ini dapat ditempatkan pada \([13,15)\).
+    \begin{equation}
+        \begin{aligned}
+            R_{1,3}&=C_{1,2}+T^{sail}_{1,2}=8+1=9,\\
+            \mathcal{S}_{M_3}&=\{[9,13),[16,18)\},\\
+            \mathcal{C}_{M_3}(9)&=\{13\}
+            \Rightarrow u'=13,\\
+            \operatorname{CapFeas}_{M_3}(13,15)&=1,\qquad
+            \operatorname{TideFeas}_{M_3,s_1}(13,15)=1,\\
+            \operatorname{Feas}_{1,3}(13)&=1
+            \Rightarrow S_{1,3}=13,\\
+            C_{1,3}&=13+2=15,\\
+            S_{1,3}-R_{1,3}&=13-9=4.
+        \end{aligned}
+        \label{eq:contoh_step8_decoder_bab4}
+    \end{equation}
+
+    \item \textbf{Step 9: \(O_{2,3}\) pada \(M_2\).}
+    \begin{equation}
+        \begin{aligned}
+            R_{2,3}&=C_{2,2}+T^{sail}_{2,2}=13+1=14,\\
+            \mathcal{S}_{M_2}&=\{[0,2),[5,8)\},\\
+            \operatorname{CapFeas}_{M_2}(14,17)&=1,\qquad
+            \operatorname{TideFeas}_{M_2,s_2}(14,17)=1,\\
+            \operatorname{Feas}_{2,3}(14)&=1
+            \Rightarrow S_{2,3}=14,\\
+            C_{2,3}&=14+3=17,\\
+            S_{2,3}-R_{2,3}&=0.
+        \end{aligned}
+        \label{eq:contoh_step9_decoder_bab4}
+    \end{equation}
+\end{enumerate}
+
+Setelah seluruh operasi dijadwalkan, waktu selesai \textit{voyage} dihitung dengan Persamaan~\eqref{eq:completion_time_voyage_bab4}. Karena tidak ada operasi \textit{docking} pada contoh ini, maka \(C_j=\max_l C_{j,l}\), yaitu:
+\begin{equation}
+    C_1=\max\{4,8,15\}=15,\quad
+    C_2=\max\{7,13,17\}=17,\quad
+    C_3=\max\{2,10,18\}=18.
+    \label{eq:contoh_completion_job_bab4}
+\end{equation}
+Misalkan target durasi \textit{voyage} adalah \(\tau_1=14\), \(\tau_2=15\), dan \(\tau_3=18\). Berdasarkan Persamaan~\eqref{eq:due_time_bab4}, diperoleh:
+\begin{equation}
+    d_1=A_{1,1}+\tau_1=0+14=14,\quad
+    d_2=A_{2,1}+\tau_2=1+15=16,\quad
+    d_3=A_{3,1}+\tau_3=0+18=18.
+    \label{eq:contoh_due_time_bab4}
+\end{equation}
+Keterlambatan tiap \textit{voyage} kemudian dihitung dengan Persamaan~\eqref{eq:tardiness_formulation_bab4}:
+\begin{equation}
+    \mathcal{T}_1=\max\{0,15-14\}=1,\quad
+    \mathcal{T}_2=\max\{0,17-16\}=1,\quad
+    \mathcal{T}_3=\max\{0,18-18\}=0.
+    \label{eq:contoh_tardiness_bab4}
+\end{equation}
+Dengan demikian, nilai \textit{fitness} untuk vektor prioritas pada contoh ini adalah:
+\begin{equation}
+    f(X)=\sum_{j\in\mathcal{J}}\mathcal{T}_j
+    =1+1+0=2.
+    \label{eq:contoh_fitness_bab4}
+\end{equation}
+
+Contoh tersebut menunjukkan bahwa \textit{decoder} tidak hanya mengurutkan operasi berdasarkan prioritas, tetapi juga melakukan koreksi waktu mulai agar setiap operasi memenuhi presedensi, kapasitas \textit{machine}, dan kendala pasang surut. Operasi \(O_{2,1}\), \(O_{3,2}\), dan \(O_{1,3}\) memperlihatkan kasus \textit{congestion wait}; operasi \(O_{2,2}\) memperlihatkan kasus \textit{tidal wait} mode \textit{sandar}; sedangkan operasi \(O_{3,3}\) memperlihatkan kasus gabungan, yaitu menunggu akibat konflik kapasitas terlebih dahulu kemudian menunggu jendela pasang surut mode \textit{alur}.
 
 \section{\textit{Crocodile Ambush Optimization Algorithm} (CAOA)}
 Setelah representasi solusi dan mekanisme decoding didefinisikan, algoritma CAOA diimplementasikan untuk mencari vektor prioritas terbaik. Pada tahap inisialisasi, sejumlah agen pencari dibangkitkan secara acak pada ruang pencarian $[0,1]^{n_{op}}$. Setiap agen merepresentasikan satu kandidat vektor prioritas:

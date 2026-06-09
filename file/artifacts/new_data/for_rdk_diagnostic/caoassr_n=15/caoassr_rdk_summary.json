@@ -1,0 +1,11 @@
+{
+    "rdk_checks": 10,
+    "inline_reduced_dim_total": 2389,
+    "inline_explore_dim_total": 6656,
+    "inline_knowledge_reinit_total": 285,
+    "rdk_guidance_total": 9330,
+    "energy_reinit_total": 40,
+    "deterioration_reinit_total": 280,
+    "fe_counter": 1736,
+    "runtime_sec": 56.5442548179999
+}
