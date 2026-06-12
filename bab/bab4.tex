@@ -77,7 +77,7 @@ Setelah waktu operasional distandardisasi, data jadwal pelayaran ditransformasik
 
 Lebih lanjut, dalam konsep pemetaan pelabuhan sebagai \textit{machine}, operasi \textit{docking} diperlakukan secara berbeda dari operasi sandar reguler. Operasi \textit{docking} diidentifikasi berdasarkan waktu proses yang sangat panjang, yaitu $p_{j,l}>90$. Pada kasus tersebut, pelabuhan yang memuat operasi \textit{docking} dipisahkan sebagai \textit{machine} tersendiri dengan penanda khusus berupa \textit{prefix} \texttt{D\_} pada nama pelabuhan yang bersangkutan. Pemisahan ini menghasilkan indeks numerik unik untuk setiap pelabuhan yang digunakan dalam proses \textit{docking}. Dengan demikian, operasi \textit{docking} tidak disamakan dengan operasi sandar reguler pada pelabuhan yang sama, sehingga alokasi \textit{machine} dapat merepresentasikan perbedaan karakteristik operasional antara aktivitas sandar biasa dan aktivitas \textit{docking}.
 
-Selain pemetaan \textit{machine}, dilakukan pula pemrosesan terhadap sejumlah atribut operasional pendukung yang digunakan dalam proses komputasi. Atribut tersebut mencakup ekstraksi nama kapal, nomor \textit{voyage}, serta label rute. Hasil transformasi data jadwal pelayaran ke dalam struktur model dirangkum pada~\ref{tab:transformasi_data_jssp}. Adapun kode lengkap implementasi transformasi data operasional pelayaran ke dalam struktur model JSSP disajikan pada Listing~\ref{lst:lampiran_data_transformer}.
+Selain pemetaan \textit{machine}, dilakukan pula pemrosesan terhadap sejumlah atribut operasional pendukung yang digunakan dalam proses komputasi. Atribut tersebut mencakup ekstraksi nama kapal, nomor \textit{voyage}, serta label rute. Hasil transformasi data jadwal pelayaran ke dalam struktur model dirangkum pada~\ref{tab:transformasi_data_jssp}. Adapun kode lengkap implementasi transformasi data operasional pelayaran ke dalam struktur model JSSP tersedia pada repositori kode program di~\ref{lamp:repo_kode_program}.
 
 \begin{table}[H]
 \centering
@@ -111,7 +111,7 @@ Kapasitas pelabuhan & Kapasitas \textit{machine} & $Cap_m$ & \texttt{num\_berth}
 Pada akhirnya, atribut data yang diperoleh akan menjadi dasar bagi \textit{decoder} untuk membangun jadwal \textit{feasible}.
 
 \subsection{Pemotongan Data Eksperimen}
-Setelah data penuh berhasil ditransformasikan ke dalam format JSSP, tahap pra-pemrosesan menjalankan proses pemotongan data untuk membentuk \textit{dataset} eksperimen utama. Pemotongan data diimplementasikan berdasarkan bulan operasional dominan dari setiap \textit{job} atau \textit{voyage}. Proses ini juga memperhatikan data target untuk setiap \textit{job} yang beroperasi pada bulan terkait. Implementasi kode untuk tahap ini disajikan pada Listing~\ref{lst:lampiran_data_slicer_month}. Data luaran hasil pemotongan bulanan yang digunakan dalam tahap ini ditunjukkan pada~\ref{tab:pemetaan_bulan_operasional}.
+Setelah data penuh berhasil ditransformasikan ke dalam format JSSP, tahap pra-pemrosesan menjalankan proses pemotongan data untuk membentuk \textit{dataset} eksperimen utama. Pemotongan data diimplementasikan berdasarkan bulan operasional dominan dari setiap \textit{job} atau \textit{voyage}. Proses ini juga memperhatikan data target untuk setiap \textit{job} yang beroperasi pada bulan terkait. Implementasi kode untuk tahap ini tersedia pada repositori kode program di~\ref{lamp:repo_kode_program}. Data luaran hasil pemotongan bulanan yang digunakan dalam tahap ini ditunjukkan pada~\ref{tab:pemetaan_bulan_operasional}.
 
 \begin{table}[H]
 \centering

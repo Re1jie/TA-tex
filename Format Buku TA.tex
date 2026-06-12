@@ -198,7 +198,15 @@ terima kasih dan penghargaan kepada:
 
 \item Bapak Drs. Nurul Hidayat, M.Kom, Dr. Dieky Adzkiya, S.Si, M.Si, dan Muhammad Luthfi Shahab, S.Si., M.Si., Ph.D., selaku Dosen Penguji yang telah memberikan kritik dan sarannya untuk perbaikan Laporan Tugas Akhir ini.
 
-\item Bapak/Ibu dosen pengajar, yang telah memberikan ilmu dan pengalaman yang bermanfaat, serta seluruh Karyawan, Tendik dan keluarga besar Departemen Matematika Institut Teknologi Sepuluh Nopember atas dukungan dan bantuannya.
+\item Bapak/Ibu dosen pengajar yang telah memberikan ilmu dan pengalaman yang bermanfaat, serta seluruh karyawan, tenaga kependidikan, dan keluarga besar Departemen Matematika Institut Teknologi Sepuluh Nopember atas dukungan dan bantuannya.
+
+\item Teman-teman penghuni lab yang telah menjadi ruang bertukar cerita, berbagi masukan, dan menjaga suasana tetap menyenangkan selama masa pelaksanaan tugas akhir.
+
+\item Komunitas Jogging KERAS, sebagai teman seperjuangan yang turut menghadirkan canda, semangat, dan kebersamaan selama pengerjaan tugas akhir.
+
+\item Edrico dan Zaky sebagai rekan bertukar pikiran yang telah memberi dukungan, perspektif, dan obrolan terkait dengan \textit{self development} di tengah proses pengerjaan tugas akhir.
+
+\item Teman-teman AXXIIOM dan Matematika angkatan 2022 secara umum, yang telah menjadi bagian berharga dari perjalanan penulis dalam menempuh studi S1 Matematika di ITS.
 
 \end{enumerate}
 
@@ -208,7 +216,7 @@ bermanfaat bagi semua pihak yang membacanya.
 
 \begin{flushright}
 \begin{tabular}{r}
-	Surabaya, 08 Juni 2026\vspace{1cm}\\\\
+	Surabaya, 12 Juni 2026\vspace{1cm}\\\\
 	Fikri Ramadhan
 \end{tabular}
 \end{flushright}
@@ -224,11 +232,15 @@ bermanfaat bagi semua pihak yang membacanya.
 \DaftarTabel
 
 \DaftarSimbol
+\begingroup
+\small
 \noindent
 \begin{longtable}{@{}
->{\raggedright\arraybackslash}p{2.5cm} % Kolom simbol
->{\raggedright\arraybackslash}p{0.5cm} % Kolom titik dua
->{\raggedright\arraybackslash}p{\dimexpr\textwidth-3.5cm\relax} % Kolom definisi (auto wrap menyesuaikan sisa lebar halaman)
+>{\raggedright\arraybackslash}p{4.1cm} % Kolom simbol
+@{\hspace{0.15cm}}
+>{\raggedright\arraybackslash}p{0.3cm} % Kolom titik dua
+@{\hspace{0.15cm}}
+>{\raggedright\arraybackslash}p{\dimexpr\textwidth-4.7cm\relax} % Kolom definisi (auto wrap menyesuaikan sisa lebar halaman)
 @{}}
 
 \multicolumn{3}{@{}l}{\textbf{Notasi Model Penjadwalan}} \\
@@ -240,15 +252,12 @@ $\mathcal{H}$ & : & Horizon waktu penjadwalan. \\
 $j$ & : & Indeks \textit{job} atau \textit{voyage}. \\
 $l$ & : & Indeks urutan operasi. \\
 $m$ & : & Indeks \textit{machine} atau pelabuhan. \\
-$h$ & : & Indeks jendela waktu pasang surut. \\
-$s$ & : & Indeks atau identitas kapal. \\
+$s_j$ & : & Kapal yang melayani \textit{voyage} $j$. \\
 $O_{j,l}$ & : & Operasi ke-$l$ pada \textit{job} $j$. \\
-$r_{j,l}$ & : & Indeks \textit{machine} yang memproses operasi $O_{j,l}$ pada formulasi JSSP umum. \\
 $m(j,l)$ & : & Fungsi pemetaan operasi $O_{j,l}$ ke \textit{machine} pada formulasi implementatif. \\
-$n_j$ & : & Jumlah operasi pada \textit{job} $j$. \\
+$n_{op}$ & : & Jumlah seluruh operasi yang dijadwalkan. \\
 $p_{j,l}$ & : & Waktu proses operasi $O_{j,l}$. \\
 $A_{j,l}$ & : & Waktu kedatangan relatif operasi $O_{j,l}$. \\
-$D_{j,l}$ & : & Waktu keberangkatan relatif operasi $O_{j,l}$. \\
 $T^{sail}_{j,l}$ & : & Waktu layar setelah operasi $O_{j,l}$. \\
 $R_{j,l}$ & : & Waktu \textit{release} operasi $O_{j,l}$. \\
 $S_{j,l}$ & : & Waktu mulai operasi $O_{j,l}$. \\
@@ -257,33 +266,40 @@ $C_j$ & : & Waktu selesai \textit{job} $j$. \\
 $\tau_j$ & : & Target durasi \textit{voyage} $j$. \\
 $d_j$ & : & \textit{Due time} \textit{voyage} $j$. \\
 $\mathcal{T}_j$ & : & \textit{Tardiness} atau keterlambatan \textit{voyage} $j$. \\
+$\sum_{j\in\mathcal{J}}\mathcal{T}_j$ & : & \textit{Total tardiness} seluruh \textit{voyage}. \\
 $Cap_m$ & : & Kapasitas \textit{machine} $m$. \\
+$\mathcal{S}$ & : & Jadwal hasil \textit{decoding}. \\
+$\mathcal{S}_m$ & : & Himpunan operasi yang telah dijadwalkan pada \textit{machine} $m$. \\
 $N_m(\tau)$ & : & Jumlah operasi aktif pada \textit{machine} $m$ pada waktu $\tau$. \\
-$q_j$ & : & Indeks operasi berikutnya dari \textit{voyage} $j$ pada proses \textit{decoding}. \\
+\\
+\multicolumn{3}{@{}l}{\textbf{Notasi \textit{Decoder} dan Kelayakan Jadwal}} \\
+$X$ & : & Vektor solusi \textit{random-key}. \\
+$x_{i,d}$ & : & Nilai dimensi ke-$d$ dari vektor solusi agen ke-$i$. \\
+$L_{ref}$ & : & Daftar referensi operasi pada representasi \textit{random-key}. \\
+$E_t$ & : & Himpunan operasi \textit{eligible} pada langkah \textit{decoding} ke-$t$. \\
+$O_t^*$ & : & Operasi terpilih pada langkah \textit{decoding} ke-$t$. \\
+$\operatorname{Feas}_{j,l}(t)$ & : & Syarat kelayakan kandidat waktu mulai $t$ untuk operasi $O_{j,l}$. \\
+$\operatorname{CapFeas}_m(\cdot)$ & : & Fungsi kelayakan kapasitas pada \textit{machine} $m$. \\
+$\operatorname{TideFeas}_{m,s}(\cdot)$ & : & Fungsi kelayakan pasang surut pada pasangan \textit{machine} $m$ dan kapal $s$. \\
 \\
 \multicolumn{3}{@{}l}{\textbf{Notasi Kendala Pasang Surut}} \\
-$E^{\min}_m$ & : & Batas minimum elevasi aman pada \textit{machine} $m$. \\
+$E^{\min}$ atau $E^{\min}_m$ & : & Batas minimum elevasi aman pada aturan pasang surut atau pada \textit{machine} $m$. \\
 $H_{m,\tau}$ & : & Elevasi pasang surut pada \textit{machine} $m$ di waktu $\tau$. \\
 $B_m$ & : & Durasi manuver atau \textit{buffer} pada \textit{machine} $m$ yang harus berada di dalam \textit{raw tidal feasible window}. \\
-$W_m$ & : & Jendela waktu feasible pada \textit{machine} $m$. \\
-$W^{arr}_{m,s}$ & : & Himpunan waktu kedatangan feasible pada mode \textit{alur} untuk \textit{machine} $m$ dan kapal $s$. \\
-$W^{dep}_{m,s}$ & : & Himpunan waktu keberangkatan feasible pada mode \textit{alur} untuk \textit{machine} $m$ dan kapal $s$. \\
-$\Delta^{sand}$ & : & Minimal irisan waktu operasi dengan jendela pasang surut pada mode \textit{sandar}. \\
-$\ell(\cdot,\cdot)$ & : & Panjang irisan dua interval waktu. \\
-$q_m$ & : & Jumlah jendela waktu pasang surut pada \textit{machine} $m$. \\
+$W_m$ & : & Himpunan jendela waktu \textit{feasible} pada \textit{machine} $m$. \\
+$W_{m,s}$ & : & Himpunan jendela waktu pasang surut mentah pada \textit{machine} $m$ untuk kapal $s$. \\
+$W^{arr}_{m,s}$ atau $W^{arr}_{m,s_j}$ & : & Himpunan waktu kedatangan \textit{feasible} pada mode \textit{alur}. \\
+$W^{dep}_{m,s}$ atau $W^{dep}_{m,s_j}$ & : & Himpunan waktu keberangkatan \textit{feasible} pada mode \textit{alur}. \\
+$L^{\mathrm{sandar}}_{\min}$ & : & Minimal panjang irisan interval operasi dengan jendela pasang surut pada mode \textit{sandar}. \\
 \\
 \multicolumn{3}{@{}l}{\textbf{Notasi Algoritma dan Evaluasi}} \\
-$X$ & : & Vektor solusi \textit{random-key}. \\
 $X_i$ & : & Vektor solusi agen ke-$i$ dalam populasi. \\
-$x_i$ atau $x_{i,d}$ & : & Nilai komponen prioritas pada vektor solusi. \\
-$L_{ref}$ & : & Daftar referensi operasi pada representasi \textit{random-key}. \\
-$\phi_{j,l}$ & : & Skor prioritas operasi $O_{j,l}$ pada \textit{decoder}. \\
-$\operatorname{Feas}_{j,l}(t)$ & : & Syarat kelayakan kandidat waktu mulai operasi $O_{j,l}$. \\
-$\mathcal{C}(u)$ & : & Himpunan waktu selesai operasi yang konflik dengan kandidat interval $[u,u+p)$. \\
 $f(X)$ & : & Nilai \textit{fitness} solusi $X$. \\
+$f_i$ & : & Nilai \textit{fitness} agen ke-$i$. \\
+$f^*$ & : & Nilai \textit{fitness} terbaik yang ditemukan. \\
 $X^*$ & : & Vektor prioritas terbaik. \\
-$n_{op}$ & : & Jumlah operasi yang dijadwalkan. \\
 $N_p$ & : & Ukuran populasi atau jumlah agen. \\
+$N$ & : & Jumlah agen pencari pada skenario eksperimen. \\
 $MaxIter$ & : & Jumlah iterasi maksimum. \\
 $lb,ub$ & : & Batas bawah dan batas atas ruang pencarian. \\
 $\alpha$ & : & Koefisien pergerakan menuju pemimpin pada CAOA. \\
@@ -293,22 +309,30 @@ $\delta$ & : & Ambang deteriorasi nilai \textit{fitness}. \\
 $E_i$ & : & Energi agen ke-$i$. \\
 $E_0$ & : & Energi awal agen. \\
 $P_{\mathrm{inf}}$ & : & Penalti untuk solusi yang menghasilkan jadwal infeasible. \\
+\\
+\multicolumn{3}{@{}l}{\textbf{Notasi SSR dan \textit{Knowledge-Guided Reinitialization}}} \\
 $\mathcal{A}$ & : & \textit{Elite archive} pada CAOASSR. \\
-$\mathcal{A}^{pop}$ & : & Himpunan \textit{elite} dari populasi berjalan. \\
 $\mathcal{A}^{+}$ & : & Gabungan \textit{elite archive} dan \textit{elite} populasi berjalan. \\
-$\mathcal{A}_d$ & : & Himpunan solusi \textit{elite} yang memiliki sinyal valid untuk dimensi ke-$d$. \\
-$E_t$ & : & Himpunan operasi \textit{eligible} pada langkah \textit{decoding} ke-$t$. \\
+$K_d$ & : & Nilai pengetahuan prioritas untuk dimensi ke-$d$. \\
+$\mathcal{K}$ & : & Himpunan pengetahuan prioritas yang digunakan untuk reinisialisasi terarah. \\
+$\mathcal{G}$ & : & Himpunan panduan pencarian berdimensi. \\
 $\mathrm{Conf}^{G}_d$ & : & Tingkat kepercayaan \textit{guidance} dimensi ke-$d$. \\
-$\mathrm{Conf}^{K}_d$ & : & Tingkat kepercayaan pengetahuan prioritas dimensi ke-$d$. \\
+$\rho_d$ & : & Korelasi dimensi ke-$d$ terhadap nilai \textit{fitness}. \\
 $\rho_{\min}$ & : & Ambang minimum kekuatan korelasi pada \textit{directional anchor}. \\
 $I^{guide}_d$ & : & Interval panduan pencarian pada dimensi ke-$d$. \\
 $N_e$ & : & Ukuran \textit{elite archive}. \\
 $IT$ & : & Interval pembaruan mekanisme SSR. \\
 $\theta_{conf}$ & : & Ambang kepercayaan dimensi pada \textit{inline guidance}. \\
-$p_{guide}$ & : & Peluang aktivasi \textit{inline guidance}. \\
+\\
+\multicolumn{3}{@{}l}{\textbf{Notasi Analisis Hasil dan Statistik}} \\
+$W$ & : & Total waktu tunggu pada suatu \textit{voyage} atau operasi, sesuai konteks analisis. \\
+$\Delta\mathcal{T}_j$ & : & Perubahan \textit{tardiness} \textit{voyage} $j$ antara dua metode penjadwalan. \\
+$p$-\textit{value} & : & Nilai probabilitas hasil uji statistik. \\
+$H_0$ & : & Hipotesis nol pada pengujian statistik. \\
 $A_{12}$ & : & Ukuran efek Vargha--Delaney. \\
 
 \end{longtable}
+\endgroup
 
 %%%%%%%%%%%%%%%%%%%%%%%%  Daftar  %%%%%%%%%%%%%%%5%%%%%%%%%%
 
@@ -340,21 +364,14 @@ $A_{12}$ & : & Ukuran efek Vargha--Delaney. \\
 \DaftarLampiran
 % Source Code yang digunakan pada penelitian ini adalah\\
 % \lstinputlisting[language=python, style=mystyle]{file/code.py}
-% \Lampiran{Kode Program Transformasi Data Jadwal Pelayaran ke Struktur JSSP}
 
-\lstinputlisting[
-    language=Python,
-    style=mystyle,
-    caption={Implementasi transformasi data jadwal pelayaran ke struktur JSSP},
-    label={lst:lampiran_data_transformer}
-]{file/code/data_transformer.py}
-
-\lstinputlisting[
-    language=Python,
-    style=mystyle,
-    caption={Implementasi Pemotongan Data Experimen},
-    label={lst:lampiran_data_slicer_month}
-]{file/code/data_slicer_month.py}
+\Lampiran{Repositori Kode Program Lengkap}
+\label{lamp:repo_kode_program}
+Kode program lengkap yang digunakan dalam penelitian ini tersedia pada repositori GitHub berikut:
+\begin{center}
+    \url{https://github.com/Re1jie/5002221001-TA-code}
+\end{center}
+Repositori tersebut memuat implementasi pra-pemrosesan data, pembentukan representasi JSSP, proses \textit{decoding}, perhitungan \textit{fitness}, serta implementasi algoritma optimasi yang digunakan pada eksperimen. Dengan demikian, lampiran ini digunakan sebagai rujukan kode program lengkap agar naskah utama tetap ringkas dan tidak memuat ulang seluruh berkas implementasi.
 
 
 % \begin{longtable}[H]{|c|c|c|c|c|c|c|}
@@ -409,9 +426,14 @@ $A_{12}$ & : & Ukuran efek Vargha--Delaney. \\
 
 %%%%%%%%%%%%%%%%%%%%%%%%  Biodata  %%%%%%%%%%%%%%%5%%%%%%%%%%
 	
-\Biodata{foto/logoITS}
+\Biodata{foto/FotoPenulis.png}
 
-	
+Fikri Ramadhan merupakan mahasiswa Program Studi Sarjana Matematika, Fakultas Sains dan Analitika Data, Institut Teknologi Sepuluh Nopember, dengan fokusan bidang studi pada ilmu komputer. Selama masa studi, penulis memiliki ketertarikan pada matematika terapan, optimasi, analisis data, serta pengembangan sistem komputasi untuk mendukung pengambilan keputusan berbasis data.
+
+Melalui pengalaman magang di PT Pelayaran Nasional Indonesia (Persero), penulis memperoleh pemahaman mengenai proses operasional pelayaran kapal penumpang, termasuk perencanaan jadwal, pengolahan data pelayaran, serta kendala operasional seperti kapasitas pelabuhan dan aturan pasang surut yang memengaruhi ketepatan jadwal. Pengalaman tersebut menjadi salah satu dasar dalam penyusunan tugas akhir berjudul \textit{Aplikasi Algoritma CAOA-SSR untuk Optimasi Job Shop Scheduling Problem pada Jaringan Pelayaran Liner Kapal Penumpang PT. PELNI (Persero)}.
+
+Dalam tugas akhir ini, penulis berfokus pada pemodelan penjadwalan \textit{voyage} kapal penumpang sebagai \textit{Job Shop Scheduling Problem}. Penelitian ini mengintegrasikan \textit{Crocodile Ambush Optimization Algorithm} dengan mekanisme \textit{Search Space Reduction} untuk memperoleh jadwal yang feasible terhadap kendala operasional dan mampu meminimalkan total keterlambatan pelayaran. Melalui penelitian ini, penulis berharap pendekatan optimasi berbasis data dapat memberikan kontribusi bagi perencanaan jadwal transportasi laut yang lebih efektif.
+
 %%%%%%%%%%%%%%%%%%%%%%%%  Biodata  %%%%%%%%%%%%%%%5%%%%%%%%%%
-	
+
 \end{document}
