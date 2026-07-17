@@ -96,9 +96,21 @@
    \renewcommand\@bulan{#1}
 }
 
+% BARU - Fikri
+\newcommand\@bulaneng{December}
+\DeclareRobustCommand\BulanEng[1]{%
+   \renewcommand\@bulaneng{#1}
+}
+
 \newcommand\@tglsetuju{12 Desember 2010}
 \DeclareRobustCommand\TanggalDisetujui[1]{%
    \renewcommand\@tglsetuju{#1}
+}
+
+% BARU - Fikri
+\newcommand\@tglsetujueng{12 December 2010}
+\DeclareRobustCommand\TanggalDisetujuiEng[1]{%
+   \renewcommand\@tglsetujueng{#1}
 }
 
 \newcommand\@fak{Matematika dan Ilmu Pengetahuan Alam}
@@ -334,57 +346,121 @@
 \cleardoublepage
 \setcounter{page}{1} 
 \begin{center}
+    \tikz[remember picture,overlay] 
+    \node[opacity=1,inner sep=0pt] at (current page.center)
+        {\includegraphics[width=\paperwidth,height=\paperheight]{file/WM Lembar Pengesahan.jpg}};
 {\fontsize{14}{2}\selectfont{\textbf{LEMBAR PENGESAHAN}}}\vspace{1cm}\\
 \textbf{\@judul}\vspace{0.75cm}\\
 \textbf{TUGAS AKHIR}\vspace{0.25cm}\\
 Diajukan untuk memenuhi salah satu syarat\\memperoleh gelar Sarjana Matematika pada\\ Program Studi S-1 Matematika\\Departemen \@jur\\Fakultas \@fak\\Institut Teknologi Sepuluh Nopember\vspace{0.5cm}\\
         Oleh: \textbf{\@nama}\\
-        NRP.~\@NRP\vspace{0.5cm}\\
+        NRP~\@NRP\vspace{0.5cm}\\
        	Surabaya, \@bulan~\@thn\\
        	Disetujui oleh Tim Penguji Tugas Akhir:\\
        \vspace{0.5cm}
       \ifthenelse{\equal{\@pbbdua}{}\OR\equal{\@pbbdua}{ }}
         {
 \begin{tabular}{ll}
-\multicolumn{2}{c}{Pembimbing}\vspace{0.5cm}\\
+\multicolumn{2}{c}{\textbf{Pembimbing:}}\vspace{0.5cm}\\
 1. \@pbbsatu & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
-\hspace{0.5cm}NIP. \@NIPpbbsatu & \vspace{0.5cm}\\
-\multicolumn{2}{c}{Penguji}\vspace{0.5cm}\\
+\hspace{0.5cm}NIP \@NIPpbbsatu & \vspace{0.5cm}\\
+\multicolumn{2}{c}{\textbf{Penguji:}}\vspace{0.5cm}\\
 1. \@pujsatu & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
-\hspace{0.5cm}NIP. \@NIPpujsatu & \vspace{0.75cm}\\
+\hspace{0.5cm}NIP \@NIPpujsatu & \vspace{0.75cm}\\
 2. \@pujdua & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
-\hspace{0.5cm}NIP. \@NIPpujdua & \vspace{0.75cm}\\
+\hspace{0.5cm}NIP \@NIPpujdua & \vspace{0.75cm}\\
 3. \@pujtiga & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
-\hspace{0.5cm}NIP. \@NIPpujtiga & \vspace{0.3cm}\\
+\hspace{0.5cm}NIP \@NIPpujtiga & \vspace{0.3cm}\\
 \end{tabular}
         }
         {
 \begin{tabular}{ll}
-\multicolumn{2}{c}{Pembimbing}\vspace{0.5cm}\\
+\multicolumn{2}{c}{\textbf{Pembimbing:  }}\vspace{0.5cm}\\
 1. \@pbbsatu & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
-\hspace{0.5cm}NIP. \@NIPpbbsatu & \vspace{0.5cm}\\
+\hspace{0.5cm}NIP \@NIPpbbsatu & \vspace{0.5cm}\\
 2. \@pbbdua & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
-\hspace{0.5cm}NIP. \@NIPpbbdua & \vspace{0.1cm}\\
-\multicolumn{2}{c}{Penguji}\vspace{0.5cm}\\
+\hspace{0.5cm}NIP \@NIPpbbdua & \vspace{0.1cm}\\
+\multicolumn{2}{c}{\textbf{Penguji:}}\vspace{0.5cm}\\
 1. \@pujsatu & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
-\hspace{0.5cm}NIP. \@NIPpujsatu & \vspace{0.5cm}\\
+\hspace{0.5cm}NIP \@NIPpujsatu & \vspace{0.5cm}\\
 2. \@pujdua & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
-\hspace{0.5cm}NIP. \@NIPpujdua & \vspace{0.5cm}\\
+\hspace{0.5cm}NIP \@NIPpujdua & \vspace{0.5cm}\\
 3. \@pujtiga & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
-\hspace{0.5cm}NIP. \@NIPpujtiga & \vspace{0.2cm}\\
+\hspace{0.5cm}NIP \@NIPpujtiga & \vspace{0.2cm}\\
 \end{tabular}
         }\\
     \begin{flushright}
     \begin{tabular}{c}
-    Mengetahui                        \\
+    Mengetahui,                        \\
     Kepala Departemen Matematika      \\
     Fakultas Sains dan Analitika Data \vspace{1.5cm}\\
     \underline{\@kadep}                   \\
-    NIP. \@NIPkadep                       
+    NIP \@NIPkadep                       
     \end{tabular}
     \end{flushright}
 \end{center}
 \addcontentsline{toc}{chapter}{LEMBAR PENGESAHAN}
+}
+
+% BARU - Fikri
+\newcommand\LembarPengesahanEng{%
+\cleardoublepage
+\setcounter{page}{1} 
+\begin{center}
+  \tikz[remember picture,overlay] 
+    \node[opacity=1,inner sep=0pt] at (current page.center)
+        {\includegraphics[width=\paperwidth,height=\paperheight]{file/WM Lembar Pengesahan.jpg}};
+{\fontsize{14}{2}\selectfont{\textbf{APROVAL SHEET}}}\vspace{1cm}\\
+\textbf{\@juduleng}\vspace{0.75cm}\\
+\textbf{FINAL PROJECT}\vspace{0.25cm}\\
+Submitted to fulfill one of the requirements\\For obtaining a degree Bachelor of Mathematics at\\Bachelor Program of Mathematics\\Department of Mathematics\\Faculty of Science and Data Analytics\\Institut Teknologi Sepuluh Nopember\vspace{0.5cm}\\
+        By: \textbf{\@nama}\\
+        NRP~\@NRP\vspace{0.5cm}\\
+       	Surabaya, \@bulaneng~\@thn\\
+       	Approved By:\\
+       \vspace{0.5cm}
+      \ifthenelse{\equal{\@pbbdua}{}\OR\equal{\@pbbdua}{ }}
+        {
+\begin{tabular}{ll}
+\multicolumn{2}{c}{\textbf{Advisor:}}\vspace{0.5cm}\\
+1. \@pbbsatu & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
+\hspace{0.5cm}NIP \@NIPpbbsatu & \vspace{0.5cm}\\
+\multicolumn{2}{c}{\textbf{Examiners:}}\vspace{0.5cm}\\
+1. \@pujsatu & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
+\hspace{0.5cm}NIP \@NIPpujsatu & \vspace{0.75cm}\\
+2. \@pujdua & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
+\hspace{0.5cm}NIP \@NIPpujdua & \vspace{0.75cm}\\
+3. \@pujtiga & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
+\hspace{0.5cm}NIP \@NIPpujtiga & \vspace{0.3cm}\\
+\end{tabular}
+        }
+        {
+\begin{tabular}{ll}
+\multicolumn{2}{c}{\textbf{Advisor:}}\vspace{0.5cm}\\
+1. \@pbbsatu & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
+\hspace{0.5cm}NIP \@NIPpbbsatu & \vspace{0.5cm}\\
+2. \@pbbdua & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
+\hspace{0.5cm}NIP \@NIPpbbdua & \vspace{0.1cm}\\
+\multicolumn{2}{c}{\textbf{Examiners:}}\vspace{0.5cm}\\
+1. \@pujsatu & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
+\hspace{0.5cm}NIP \@NIPpujsatu & \vspace{0.5cm}\\
+2. \@pujdua & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
+\hspace{0.5cm}NIP \@NIPpujdua & \vspace{0.5cm}\\
+3. \@pujtiga & \hspace{1cm}(\dots\dots\dots\dots\dots\dots) \\
+\hspace{0.5cm}NIP \@NIPpujtiga & \vspace{0.2cm}\\
+\end{tabular}
+        }\\
+    \begin{flushright}
+    \begin{tabular}{c}
+    Acknowledged by                       \\
+    Head of Mathematics Department     \\
+    Faculty of Science and Data Analytics \vspace{1.5cm}\\
+    \underline{\@kadep}                   \\
+    NIP \@NIPkadep                       
+    \end{tabular}
+    \end{flushright}
+\end{center}
+\addcontentsline{toc}{chapter}{APROVAL SHEET}
 }
 
 \newcommand\LembarOrisinalitas{
@@ -401,14 +477,14 @@ Diajukan untuk memenuhi salah satu syarat\\memperoleh gelar Sarjana Matematika p
               {Dosen Pembimbing / NIP &:& \@pbbsatu~/ \\ & & \@NIPpbbsatu\\}
               {Dosen Pembimbing / NIP &:& 1.~ \@pbbsatu~/ \@NIPpbbsatu\\&& 2.~ \@pbbdua~/ \@NIPpbbdua\\}
     \end{tabular}\vspace{1cm}\\
- dengan ini menyatakan bahwa Tugas Akhir dengan judul “\@judul” adalah hasil karya sendiri, bersifat orisinal, dan ditulis dengan mengikuti kaidah penulisan ilmiah.\\\\
+ Dengan ini menyatakan bahwa Tugas Akhir dengan judul “\@judul” adalah hasil karya sendiri, bersifat orisinal, dan ditulis dengan mengikuti kaidah penulisan ilmiah.\\\\
 Bilamana di kemudian hari ditemukan ketidaksesuaian dengan pernyataan ini, maka saya bersedia menerima sanksi sesuai dengan ketentuan yang berlaku di Institut Teknologi Sepuluh Nopember.\\ \vspace{1cm}
     \ifthenelse{\equal{\@pbbdua}{}\OR\equal{\@pbbdua}{ }}
       {\begin{flushleft}
         \begin{tabular}{L{9cm}L{7cm}}
     		&Surabaya, \@tglsetuju\\
     		&\\
-    		Mengetahui&\\
+    		Mengetahui,&\\
     		Dosen Pembimbing &Mahasiswa\\
     		&\\
     		&\\
@@ -416,21 +492,21 @@ Bilamana di kemudian hari ditemukan ketidaksesuaian dengan pernyataan ini, maka 
     		&\\
     		&\\
     		\underline{\@pbbsatu}&\underline{\@namaa}\\
-    		NIP. \@NIPpbbsatu &NRP. \@NRP
+    		NIP \@NIPpbbsatu &NRP \@NRP
     	\end{tabular}
         \end{flushleft}}
       {\vspace{-0.5cm}\begin{flushleft}
         \begin{tabular}{L{9cm}L{7cm}}
     		&Surabaya, \@tglsetuju\\
     		&\\
-    		Mengetahui&\\
+    		Mengetahui,&\\
     		Dosen Pembimbing 2&Dosen Pembimbing 1\\
     		&\\
     		&\\
     		&\\
     		&\\
     		\underline{\@pbbdua}&\underline{\@pbbsatu}\\
-    		NIP. \@NIPpbbdua &NIP. \@NIPpbbsatu
+    		NIP \@NIPpbbdua &NIP \@NIPpbbsatu
     	\end{tabular}
         \end{flushleft}
         \begin{center}
@@ -442,12 +518,77 @@ Bilamana di kemudian hari ditemukan ketidaksesuaian dengan pernyataan ini, maka 
     		\hspace{1cm}\\
     		\hspace{1cm}\\
     		\underline{\@namaa}\\
-    		NRP. \@NRP
+    		NRP \@NRP
     	    \end{tabular}
         \end{center}
       }
 	\vspace{2cm}
 \addcontentsline{toc}{chapter}{PERNYATAAN ORISINALITAS}
+}
+
+% BARU - Fikri
+\newcommand\LembarOrisinalitasEng{
+\cleardoublepage
+    \begin{center}
+        {\fontsize{14}{2}\selectfont{\textbf{STATEMENT OF ORIGINALITY}}}
+    \end{center}\vspace{1.5cm}
+    \noindent
+    The undersigned below:\vspace{1cm}\\
+    \begin{tabular}{lcl}
+        Student's Name / NRP &:& \@namaa~/ \@NRP\vspace{0.15cm}\\
+        Departement &:& Mathematics\vspace{0.15cm}\\
+        \ifthenelse{\equal{\@pbbdua}{}\OR\equal{\@pbbdua}{ }}
+              {Advisor / NIP &:& \@pbbsatu~/ \\ & & \@NIPpbbsatu\\}
+              {Advisor / NIP &:& 1.~ \@pbbsatu~/ \@NIPpbbsatu\\&& 2.~ \@pbbdua~/ \@NIPpbbdua\\}
+    \end{tabular}\vspace{1cm}\\
+ Hereby declare that the Final Project with the title of “\@juduleng” is the result of my own work, is original, and is written by following the rules of scientific writing.\\\\
+If in the future there is a discrepancy with this statement, then I am willing to accept sanctions
+in accordance with the provisions that apply at Institut Teknologi Sepuluh Nopember.\\ \vspace{1cm}
+    \ifthenelse{\equal{\@pbbdua}{}\OR\equal{\@pbbdua}{ }}
+      {\begin{flushleft}
+        \begin{tabular}{L{9cm}L{7cm}}
+    		&Surabaya, \@tglsetujueng\\
+    		&\\
+    		Acknowledged,&\\
+    		Advisor &Student\\
+    		&\\
+    		&\\
+    		&\\
+    		&\\
+    		&\\
+    		\underline{\@pbbsatu}&\underline{\@namaa}\\
+    		NIP \@NIPpbbsatu &NRP \@NRP
+    	\end{tabular}
+        \end{flushleft}}
+      {\vspace{-0.5cm}\begin{flushleft}
+        \begin{tabular}{L{9cm}L{7cm}}
+    		&Surabaya, \@tglsetujueng\\
+    		&\\
+    		Acknowledged,&\\
+    		Advisor 2&Advisor 1\\
+    		&\\
+    		&\\
+    		&\\
+    		&\\
+    		\underline{\@pbbdua}&\underline{\@pbbsatu}\\
+    		NIP \@NIPpbbdua &NIP \@NIPpbbsatu
+    	\end{tabular}
+        \end{flushleft}
+        \begin{center}
+            \begin{tabular}{c}
+            \hspace{1cm}\\
+            Student\\
+    		\hspace{1cm}\\
+    		\hspace{1cm}\\
+    		\hspace{1cm}\\
+    		\hspace{1cm}\\
+    		\underline{\@namaa}\\
+    		NRP \@NRP
+    	    \end{tabular}
+        \end{center}
+      }
+	\vspace{2cm}
+\addcontentsline{toc}{chapter}{STATEMENT OF ORIGINALITY}
 }
 
 \newenvironment*{Abstrak}{%-------------------------------

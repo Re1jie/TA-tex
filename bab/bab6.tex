@@ -11,13 +11,14 @@ Berdasarkan tujuan penelitian, implementasi, dan hasil eksperimen yang telah dil
     \item Hasil evaluasi menunjukkan bahwa CAOASSR memberikan kualitas solusi dan stabilitas terbaik dibandingkan CAOA, GWO, dan FCFS. Pada hasil representatif, CAOASSR memperoleh \textit{total tardiness} 265 jam, lebih rendah dibandingkan FCFS sebesar 359 jam, GWO sebesar 277 jam, dan CAOA sebesar 269 jam. Pada eksperimen \textit{multi-run}, CAOASSR juga menghasilkan rata-rata \textit{total tardiness} terendah dan standar deviasi terkecil pada seluruh variasi \(N\). Uji Friedman, Wilcoxon dengan koreksi Holm, dan ukuran efek Vargha--Delaney menunjukkan bahwa perbedaan kinerja tersebut signifikan dan mengarah pada keunggulan CAOASSR. Meskipun demikian, CAOASSR membutuhkan waktu komputasi lebih tinggi, sehingga pemilihan parameter \(N\) perlu mempertimbangkan keseimbangan antara kualitas solusi, stabilitas, dan runtime.
 \end{enumerate}
 
+% Revisi Pak Muhklash - Poin 2
 \section{Saran}
 Berdasarkan hasil penelitian dan batasan yang digunakan, beberapa saran untuk pengembangan penelitian selanjutnya adalah sebagai berikut.
 
 \begin{enumerate}
     \item Penelitian selanjutnya dapat memperluas fungsi objektif menjadi pendekatan multiobjektif. Selain \textit{total tardiness}, aspek lain seperti biaya operasional kapal, biaya sandar, konsumsi bahan bakar, emisi, pemerataan beban pelabuhan, atau prioritas layanan tertentu dapat dimasukkan agar jadwal yang dihasilkan lebih sesuai dengan kebutuhan pengambilan keputusan operasional.
 
-    \item Model penjadwalan dapat dikembangkan ke arah penjadwalan dinamis atau \textit{real-time rescheduling}. Pada kondisi operasional nyata, jadwal dapat berubah akibat keterlambatan aktual, gangguan cuaca, perubahan ketersediaan dermaga, atau perubahan rute. Oleh karena itu, integrasi mekanisme pembaruan jadwal secara berkala dapat menjadi pengembangan penting.
+    \item Efisiensi komputasi CAOA-SSR dapat ditingkatkan melalui optimasi proses \textit{decoding} dan juga evaluasi \textit{fitness} secara paralel. Pengembangan ini ditujukan untuk meningkatkan efisiensi komputasi dengan tetap mempertahankan kualitas solusi yang dihasilkan algoritma.
 
-    \item Hasil algoritma dapat diintegrasikan ke dalam prototipe sistem pendukung keputusan yang menyediakan visualisasi \textit{Gantt chart}, indikator keterlambatan, konflik kapasitas, dan dampak pasang surut. Integrasi tersebut akan memudahkan evaluasi jadwal oleh pengguna operasional dan membantu membandingkan beberapa alternatif jadwal secara interaktif.
+    \item Hasil algoritma dapat diintegrasikan ke dalam prototipe sistem pendukung keputusan yang menyediakan visualisasi, indikator keterlambatan, konflik kapasitas, dan dampak pasang surut. Integrasi tersebut akan memudahkan evaluasi jadwal oleh pengguna operasional dan membantu membandingkan beberapa alternatif jadwal secara interaktif.
 \end{enumerate}
