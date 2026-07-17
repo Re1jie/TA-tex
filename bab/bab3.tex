@@ -5,355 +5,150 @@ Pada bab ini akan dijelaskan secara komprehensif mengenai urutan pelaksanaan Tug
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.8\textwidth]{foto/flowchartpenelitian.png}
+	\includegraphics[width=\textwidth]{foto/infokan.png}
 	\caption{Diagram Alir Metodologi}
 	\label{fig:diagramalir}
 \end{figure}
 
 \section{Tahapan Penelitian}
-Penelitian dilakukan dengan serangkaian proses yang telah disajikan pada diagram alir (\ref{fig:diagramalir}). Proses diawali dengan pengumpulan data jadwal pelayaran kapal penumpang tahun anggaran 2025 dari PT. PELNI. Selanjutnya, dilakukan pra-pemrosesan yang meliputi pembersihan data, standardisasi, dan transformasi data. Lalu dikonstruksi algoritma hibrida CAOA dengan teknik reduksi ruang pencarian SSR yang nantinya akan diperoleh hasil. Pada akhirnya, dilakukan uji dan evaluasi algoritma dan diakhiri dengan penarikan kesimpulan.
+Penelitian ini dilakukan melalui serangkaian tahapan sebagaimana ditunjukkan pada~\ref{fig:diagramalir}. Tahapan penelitian diawali dengan pengumpulan data dan juga pra-pemrosesan terhadap data jadwal operasional pelayaran kapal penumpang tahun anggaran 2025 dari PT PELNI. Setelah itu, dilakukan studi literatur untuk memperkuat landasan konseptual terkait penjadwalan, \textit{Job Shop Scheduling Problem} (JSSP), \textit{random-key encoding}, mekanisme \textit{decoding}, serta algoritma metaheuristik yang digunakan. Lebih lanjut, akan dijelaskan secara komprehensif terkait dengan tahapan penelitian yang digunakan pada penelitian ini pada subbab selanjutnya.
 
 \subsection{Pengumpulan Data}
-Pada tahap ini, dilakukan pengumpulan data jadwal pelayaran kapal penumpang pada tahun 2025 yang diperoleh dari PT. Pelayaran Nasional Indonesia (Persero). Fitur data ini terdiri dari informasi mengenai urutan pelabuhan yang dikunjungi pada rotasi perjalanan (\textit{voyage}) yang ditugaskan terhadap kapal tersebut. Selain urutan pelabuhan, terdapat informasi terkait \textit{Estimated Time Arrival} (ETA), \textit{Estimated Time Departure} (ETD), jam layar, jam labuh, dan juga tipe kapal. Pada data juga terdapat informasi pendukung lain seperti kecepatan kapal, jarak antar pelabuhan, dan juga faktor pasang surut.
+Tahap pengumpulan data dilakukan untuk memperoleh data operasional yang menjadi dasar pembentukan model penjadwalan \textit{voyage} kapal penumpang. Data utama yang digunakan dalam penelitian ini adalah data jadwal operasional pelayaran kapal penumpang tahun anggaran 2025 yang diperoleh dari PT. Pelayaran Nasional Indonesia (Persero). Data tersebut memuat informasi perjalanan kapal dalam bentuk urutan kunjungan pelabuhan pada setiap \textit{voyage}, beserta atribut waktu dan atribut operasional yang diperlukan dalam proses pemodelan.
 
-Objek penelitian mencakup keseluruhan armada kapal penumpang tipe komersial yang beroperasi aktif. Data armada terdiri dari 25 unit kapal yang diklasifikasikan ke dalam tiga kategori berdasarkan kapasitas angkut penumpang, yaitu Tipe 2000, Tipe 1000, dan Tipe 500. Rincian klasifikasi armada yang digunakan dalam penelitian disajikan pada~\ref{tab:data_armada_detail}.
+Unit observasi pada data jadwal pelayaran adalah aktivitas kunjungan kapal pada suatu pelabuhan dalam satu \textit{voyage} tertentu. Dengan demikian, setiap baris data dipahami sebagai satu operasi pelabuhan yang dilakukan. Informasi yang digunakan secara umum meliputi identitas kapal dan \textit{voyage}, urutan kunjungan pelabuhan, waktu kedatangan, waktu keberangkatan, durasi sandar/proses di pelabuhan, serta waktu layar menuju pelabuhan berikutnya.
 
-\begin{table}[H]
-    \centering
-    \caption{Daftar Kapal Penumpang PT. PELNI}
-    \label{tab:data_armada_detail}
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{|l|c|c|p{8.5cm}|}
-    \hline
-    \textbf{Tipe Kapal} & \textbf{Kapasitas} & \textbf{Jml} & \textbf{Nama Kapal} \\ \hline
-    \multirow{3}{*}{Tipe 2000} & \multirow{3}{*}{$\pm$ 2.000 Pax} & \multirow{3}{*}{11} & 
-    KM. Labobar, KM. Dorolonda, KM. Nggapulu, KM. Bukit Siguntang, KM. Lambelu, KM. Tidar, KM. Sinabung, KM. Kelud, KM. Gunung Dempo, KM. Dobonsolo, KM. Ciremai. \\ \hline
-    
-    \multirow{3}{*}{Tipe 1000} & \multirow{3}{*}{$\pm$ 1.000 Pax} & \multirow{3}{*}{9} & 
-    KM. Kelimutu, KM. Lawit, KM. Tatamailau, KM. Sirimau, KM. Bukit Raya, KM. Tilongkabila, KM. Leuser, KM. Binaiya, KM. Awu. \\ \hline
-    
-    \multirow{2}{*}{Tipe 500} & \multirow{2}{*}{$\pm$ 500 Pax} & \multirow{2}{*}{5} & 
-    KM. Sangiang, KM. Pangrango, KM. Wilis, KM. Egon, KFC. Jetliner. \\ \hline
-    
-    \multicolumn{2}{|l|}{\textbf{Total Armada Operasional}} & \textbf{25} &  \\ \hline
-    \end{tabular}
-\end{table}
-
-Jaringan pelayaran yang dimodelkan menghubungkan total 72 pelabuhan yang menjadi simpul dalam rute pelayaran liner. Daftar lengkap seluruh nama pelabuhan singgah disusun pada~\ref{tab:list_pelabuhan} berikut.
-
-\begin{longtable}{@{}cl|cl|cl@{}}
-\caption{Daftar Nama Pelabuhan Singgah} \label{tab:list_pelabuhan} \\
-\toprule
-\textbf{No} & \textbf{Nama Pelabuhan} & \textbf{No} & \textbf{Nama Pelabuhan} & \textbf{No} & \textbf{Nama Pelabuhan} \\ \midrule
-\endfirsthead
-
-\toprule
-\textbf{No} & \textbf{Nama Pelabuhan} & \textbf{No} & \textbf{Nama Pelabuhan} & \textbf{No} & \textbf{Nama Pelabuhan} \\ \midrule
-\endhead
-
-\midrule
-\multicolumn{6}{r}{\textit{(bersambung ke halaman berikutnya)}} \\
-\endfoot
-
-\bottomrule
-\endlastfoot
-
-1 & AGATS & 27 & KAIMANA & 53 & RAHA \\
-2 & AMBON & 28 & KALABAHI & 54 & ROTE \\
-3 & AWERANGE & 29 & KARIMUN JAWA & 55 & SAMPIT \\
-4 & BACAN & 30 & KENDARI & 56 & SANANA \\
-5 & BALIKPAPAN & 31 & KIJANG & 57 & SAUMLAKI \\
-6 & BANDA & 32 & KUMAI & 58 & SEMARANG \\
-7 & BANGGAI & 33 & KUPANG & 59 & SERASAN \\
-8 & BATAM & 34 & LABUAN BAJO & 60 & SERUI \\
-9 & BATULICIN & 35 & LARANTUKA & 61 & SORONG \\
-10 & BAUBAU & 36 & LEMBAR & 62 & SURABAYA \\
-11 & BELAWAN & 37 & LETUNG & 63 & TANJUNG BALAI KARIMUN \\
-12 & BENOA & 38 & LEWOLEBA & 64 & TANJUNG PANDAN \\
-13 & BIAK & 39 & LUWUK & 65 & TANJUNG PRIOK \\
-14 & BIMA & 40 & MAKASSAR & 66 & TARAKAN \\
-15 & BITUNG & 41 & MANOKWARI & 67 & TAREMPA \\
-16 & BLINYU & 42 & MAUMERE & 68 & TERNATE \\
-17 & BONTANG & 43 & MERAUKE & 69 & TIDORE \\
-18 & CILEGON & 44 & MIDAI & 70 & TIMIKA \\
-19 & CIREBON & 45 & NABIRE & 71 & TUAL \\
-20 & DOBO & 46 & NAMLEA & 72 & WAIKELO \\
-21 & ENDE & 47 & NAMROLE & 73 & WAINGAPU \\
-22 & FAKFAK & 48 & NATUNA & 74 & WANCI \\
-23 & GESER & 49 & NUNUKAN & 75 & WAREN \\
-24 & GORONTALO & 50 & PANTOLOAN & 76 & WASIOR \\
-25 & JAILOLO & 51 & PAREPARE &  &  \\
-26 & JAYAPURA & 52 & PONTIANAK &  &  \\
-\end{longtable}
+Selain data jadwal pelayaran, penelitian ini juga menggunakan data pendukung berupa data target trayek, dan pasang surut pelabuhan. Data target trayek digunakan untuk menentukan batas waktu penyelesaian \textit{voyage}, sedangkan data pasang surut digunakan untuk membentuk kendala operasional pada proses penjadwalan.
 
 \subsection{Pra-pemrosesan Data}
-Tahap \textit{preprocessing} data dilakukan dengan tujuan untuk menghilangkan komponen \textit{noise} yang menyebabkan nilai keterlambatan menjadi tidak representatif, khususnya waktu \textit{docking} kapal yang menghasilkan jam labuh $(p_{l,j})$ yang ekstrem. Berdasarkan wawancara terkait minimal dan maksimal jam sandar setiap tipe kapal, diperoleh formulasi matematis yang direpresentasikan sebagai:
-\begin{equation}
-\label{eq:data_cleansing}
-    p_{l,j} = 
-        \begin{cases} 
-        8, & \text{jika } l=1 \text{ untuk } j \in \mathcal{V}_{2000} \\
-        7, & \text{jika } l=1 \text{ untuk } j \in \mathcal{V}_{1000} \\
-        \min\left(p_{l,j}^{raw}, 48\right), & \text{lainnya}
-        \end{cases}
-\end{equation}
-di mana $\mathcal{V}_{type}$ merupakan himpunan kapal berdasarkan kategori kapasitas, $p_{l,j}^{raw}$ merupakan data durasi sandar mentah dari jadwal eksisting, dan $p_{l,j}$ merupakan waktu proses yang telah divalidasi dan digunakan dalam algoritma CAOA-SSR.
-
-Selanjutnya, dilakukan pra-pemrosesan data pasang surut untuk memetakan kendala \textit{hard constraint} berupa jendela waktu pasang (\textit{tidal time windows}). Secara umum, kedalaman kolam dermaga diasumsikan memadai sehingga elevasi air dapat diabaikan saat kapal bersandar. Namun, operasi pelabuhan yang riil mensyaratkan pengecualian bagi tipe kapal tertentu, yaitu kapal penumpang yang memiliki \textit{rampdoor} di mana mewajibkan stabilitas elevasi selama proses bongkar muat.
-
-Untuk mengakomodasi karakteristik dinamis ini, diperkenalkan parameter batas bawah elevasi ($E_{j,r}^{\min}$), batas atas elevasi ($E_{j,r}^{\max}$), serta indikator boolean kewajiban pengawasan sandar ($F_{j,r} \in \{0, 1\}$). Jika $F_{j,r} = 1$, kapal $j$ di pelabuhan $r$ mewajibkan pemenuhan rentang elevasi pasang surut selama proses sandar berlangsung. Sebaliknya, jika $F_{j,r} = 0$, pengawasan elevasi hanya diberlakukan mutlak saat manuver melintasi alur pelayaran yang dipengaruhi durasi waktu penyangga ($B_{j,r}$).
-
-Berdasarkan aturan tersebut, himpunan periode waktu pengawasan pasang surut, dinotasikan sebagai $\mathcal{T}_{j,r}(t)$ untuk rencana waktu mulai sandar $t$, diformulasikan sebagai:
-
-\begin{equation}
-\label{eq:tide_eval_window}
-    \mathcal{T}_{j,r}(t) = 
-        \begin{cases} 
-        [t - B_{j,r}, t + p_{l,j} + B_{j,r}], & \text{jika } F_{j,r} = 1 \\
-        [t - B_{j,r}, t] \cup [t + p_{l,j}, t + p_{l,j} + B_{j,r}], & \text{jika } F_{j,r} = 0
-        \end{cases}
-\end{equation}
-data elevasi pasang surut ($H_{r,t}$) kemudian dikonversi menjadi matriks ketersediaan biner ($W_{j,r,t}$). Matriks ini memvalidasi apakah pada setiap jam pengamatan $\tau$ di dalam himpunan waktu $\mathcal{T}_{j,r}(t)$, elevasi air berada pada rentang aman yang diizinkan. Formulasi matematisnya direpresentasikan sebagai:
-
-\begin{equation}
-\label{eq:tide_conversion}
-    W_{j,r,t} = 
-        \begin{cases} 
-        1, & \text{jika } E_{j,r}^{\min} \leq H_{r,\tau} \leq E_{j,r}^{\max}, \quad \forall \tau \in \mathcal{T}_{j,r}(t) \\
-        0, & \text{lainnya}
-        \end{cases}
-\end{equation}
-nilai $W_{j,r,t}=1$ mengindikasikan bahwa jadwal sandar pada waktu $t$ valid karena alur pelayaran dan kondisi dermaga terjamin aman untuk dilewati dan disandari secara komprehensif sesuai spesifikasi kapal. Sebaliknya, nilai 0 menandakan larangan operasi akibat prediksi elevasi ekstrem pada rentang waktu pengawasan tersebut. Matriks biner ini selanjutnya berfungsi sebagai masker validasi kelayakan waktu mulai ($S_{l,j}$) dalam algoritma CAOA-SSR.
-
-Tahap terakhir dari pra-pemrosesan adalah dengan melakukan transformasi data jadwal pelayaran kapal agar selaras dengan formulasi \textit{Job Shop Scheduling Problem} (JSSP), sebagaimana dirangkum dalam~\ref{tab:transformasi_data}.
-\renewcommand{\arraystretch}{1.5}
-\small
-
-\begin{longtable}{@{}
->{\raggedright\arraybackslash}p{3.2cm}
->{\raggedright\arraybackslash}p{3.2cm}
->{\raggedright\arraybackslash}p{2.2cm}
->{\raggedright\arraybackslash}p{6.5cm}
-@{}}
-
-\caption{Pemetaan Transformasi Data Riil ke Model JSSP}
-\label{tab:transformasi_data} \\
-
-\toprule
-\textbf{Atribut Data Asli} &
-\textbf{Komponen JSSP} &
-\textbf{Notasi} &
-\textbf{Logika Transformasi} \\
-\midrule
-\endfirsthead
-
-\toprule
-\textbf{Atribut Data Asli} &
-\textbf{Komponen JSSP} &
-\textbf{Notasi} &
-\textbf{Logika Transformasi} \\
-\midrule
-\endhead
-
-\midrule
-\multicolumn{4}{r}{\textit{(lanjutan pada halaman berikutnya)}} \\
-\endfoot
-
-\bottomrule
-\endlastfoot
-
-\textit{Voyage} &
-Pekerjaan (\textit{Job}) &
-$j \in J$ &
-Setiap satu siklus perjalanan yang dilakukan oleh sebuah kapal ($v$) dipetakan menjadi satu entitas pekerjaan unik bernotasi $j$. \\
-
-Pelabuhan Singgah &
-Mesin (\textit{Machine}) &
-$r_{l,j} \in M$ &
-Nama pelabuhan dipetakan ke indeks $r \in M$. Jika $r_{l,j} = k$, maka operasi tersebut diproses di pelabuhan indeks ke-$k$. \\
-
-Waktu (Tanggal \& Jam) &
-Horizon Waktu &
-$t$ &
-Konversi ke bilangan riil dalam jam dengan menetapkan $t = 0$ sebagai waktu inisialisasi yang merepresentasikan tanggal jadwal paling awal. \\
-
-Durasi Pelayanan &
-Waktu Proses &
-$p_{l,j}$ &
-Merepresentasikan durasi okupansi dermaga berdasarkan jam labuh. \\
-
-Jam Layar (\textit{Sailing}) &
-Waktu Transportasi &
-$TSail_{l,j}$ &
-Substitusi data jam layar menjadi $TSail_{l,j}$ sebagai \textit{lag time}. Operasi $O_{l+1,j}$ tidak dapat dimulai sebelum durasi ini selesai. \\
-
-ETA (\textit{Arrival}) &
-Waktu Kedatangan (\textit{Arrival Time}) &
-$A_{l,j}$ &
-Data ETA jadwal rencana ditetapkan sebagai waktu kedatangan ($A_{l,j}$). Nilai ini berfungsi sebagai kendala batas bawah untuk waktu mulai sandar ($S_{l,j}$), di mana operasi tidak dapat dimulai sebelum kapal tiba di pelabuhan ($S_{l,j} \ge A_{l,j}$). \\
-
-ETD (\textit{Departure Time}) &
-Batas Waktu (\textit{Due Date}) &
-$T_{l,j}$ &
-Data ETD dari dokumen jadwal resmi ditetapkan sebagai target waktu ($T_{l,j}$). Nilai ini bersifat parameter tetap (konstanta) yang menjadi acuan perhitungan penalti keterlambatan. \\
-
-\end{longtable}
-
-Berdasarkan transformasi pada~\ref{tab:transformasi_data}, seluruh data disusun ulang menjadi struktur data operasi yang memuat vektor atribut lengkap untuk setiap pekerjaan $j$. Struktur ini tidak hanya mendefinisikan pasangan urutan mesin ($R_{l,j}$) dan durasi pelayanan ($p_{l,j}$), tetapi juga mengintegrasikan parameter waktu transportasi ($TSail_{l,j}$) sebagai kendala jeda waktu antar-operasi, serta target batas waktu ($T_{l,j}$) sebagai acuan evaluasi kinerja. Himpunan data terstruktur ini kemudian berfungsi sebagai parameter input deterministik bagi algoritma CAOA untuk menginisialisasi populasi jadwal awal.
-
-\subsection{Konstruksi Algoritma}
-Pada tahapan ini, model matematis JSSP dan data yang telah diproses diintegrasikan ke dalam prosedur komputasi. Konstruksi algoritma dirancang melalui tiga mekanisme utama yang saling berinteraksi secara sekuensial, yaitu skema representasi solusi, mekanisme evaluasi jadwal, dan prosedur hibridasi algoritma. Kerangka kerja komputasi dan alur logika dari algoritma yang diusulkan divisualisasikan secara komprehensif pada~\ref{fig:hybridalgflowchart}. Penjelasan mengenai logika operasional dari setiap komponen dalam alur tersebut diuraikan melalui tahapan berikut:
+Tahap pra-pemrosesan data dilakukan untuk mengubah data mentah menjadi struktur data yang dapat digunakan dalam model \textit{Job Shop Scheduling Problem} (JSSP). Secara metodologis, tahap ini berfungsi untuk menyeragamkan format data, membentuk parameter waktu, memetakan entitas operasional ke dalam komponen model, serta menyiapkan kendala yang akan diperiksa pada proses penjadwalan. Proses dalam penelitian ini mencakup validasi dan standardisasi waktu, transformasi data jadwal pelayaran ke struktur JSSP, pemotongan data eksperimen atau \textit{data slicing}, pembentukan \textit{tidal feasible windows}, serta penyusunan luaran pra-pemrosesan. Seluruh hasil pra-pemrosesan tersebut menjadi masukan bagi proses \textit{decoding} dan evaluasi algoritma optimasi. Prosedur pra-pemrosesan dalam penelitian ini dijelaskan dalam poin berikut.
 
 \begin{enumerate}
-    \item \textbf{Representasi Solusi (\textit{Encoding}):}
-    Mengingat permasalahan ini merupakan varian JSSP diskrit, sedangkan algoritma CAOA bekerja pada ruang pencarian kontinu, diperlukan mekanisme pemetaan domain yang presisi. Implementasi teknik \textit{Ranked Order Value} (ROV) dalam penelitian ini mengacu pada skema \textit{Operation-based Permutation} yang telah didefinisikan pada Bab 2.
+    \item \textbf{Validasi dan Standardisasi Waktu}
 
-    Setiap agen pencari (buaya) dalam algoritma direpresentasikan sebagai vektor posisi kontinu $X = [x_1, x_2, \dots, x_D]$ dengan dimensi $D$ sebesar total operasi seluruh pekerjaan ($D = \sum_{j \in J} m_j$). Proses encoding dilakukan dengan langkah-langkah sistematis sebagai berikut:
-    \begin{enumerate}
-        \item Mengurutkan elemen vektor $X$ secara menaik untuk mendapatkan vektor indeks posisi $\pi$.
-        \item Memetakan vektor $\pi$ terhadap daftar referensi pekerjaan tetap ($L_{ref}$) untuk menghasilkan urutan operasi diskrit $S$.
-    \end{enumerate}
-    Dalam urutan $S$ tersebut, kemunculan ke-$l$ dari bilangan $j$ merepresentasikan operasi ke-$l$ dari kapal $j$ ($O_{l,j}$). Pendekatan ini secara matematis menjamin bahwa setiap solusi kandidat yang dibangkitkan selalu memenuhi batasan presedensi, sehingga urutan kunjungan pelabuhan tetap terjaga valid tanpa memerlukan algoritma perbaikan tambahan.
+    Data jadwal pelayaran yang diperoleh masih berada dalam bentuk tanggal dan jam operasional. Oleh karena itu, dilakukan validasi dan standardisasi terhadap atribut waktu agar seluruh informasi kedatangan, keberangkatan, durasi sandar, dan waktu layar dapat digunakan secara konsisten dalam proses pemodelan.
 
-    \item \textbf{Mekanisme \textit{Decoding} dan Evaluasi \textit{Fitness}:}
-    Urutan operasi $S$ yang dihasilkan dari tahap \textit{encoding} selanjutnya ditransformasikan menjadi jadwal operasional semi-aktif. Algoritma membaca urutan $S$ dari kiri ke kanan dan menjadwalkan setiap operasi pada ketersediaan waktu paling awal yang memungkinkan. Dengan menerapkan skema jadwal operasional semi-aktif ini, satu permutasi solusi dipetakan ke tepat satu jadwal fisik yang unik, sehingga menghilangkan ambiguitas ruang pencarian waktu yang kontinu.
-    
-    Prosedur ini menghitung waktu mulai ($S_{l,j}$) untuk setiap operasi dengan mengevaluasi kondisi ketersediaan sumber daya dan kelayakan akses pelabuhan secara simultan. Persamaan matematisnya direpresentasikan sebagai:
-    \begin{equation}
-    \label{eq:start_time_calc}
-        S_{l,j} = \min \left\{ t \mid t \ge \max(A_{l,j}, C_{l,k}) \land W_{j, r_{l,j}, t} = 1 \right\}
-    \end{equation}
-    Persamaan di atas menggabungkan dua logika batasan utama:
-    \begin{enumerate}
-        \item Ketersediaan Sumber Daya dan Kedatangan ($\max(A_{l,j}, C_{l,k})$):
-        Waktu mulai $t$ harus lebih besar atau sama dengan batas bawah waktu operasional, yang dievaluasi dari nilai maksimum antara waktu kedatangan kapal ($A_{l,j}$) dan waktu penyelesaian operasi kapal pendahulu $k$ ($C_{l,k}$) pada dermaga yang sama. Komponen ini menerapkan logika \textit{clash avoidance} untuk mencegah benturan jadwal (\textit{overlap}) dalam penggunaan fasilitas pelabuhan.
+    \item \textbf{Transformasi Data Jadwal Pelayaran ke Struktur JSSP}
 
-        \item Validasi Kelayakan Operasional Melalui \textit{Mask} Pasang Surut ($W_{j, r_{l,j}, t} = 1$):
-        Berbeda dengan evaluasi durasi secara mentah, algoritma mendelegasikan validasi kompleksitas pasang surut ke dalam pembacaan matriks ketersediaan biner $W_{j, r_{l,j}, t}$ yang telah dihitung pada tahap pra-pemrosesan. Syarat ini menjamin bahwa waktu mulai $t$ yang dipilih oleh jadwal hanya akan dieksekusi jika matriks bernilai 1. Hal ini mengonfirmasi secara instan bahwa seluruh jendela waktu kritis (\textit{time windows}), baik fase manuver alur yang melibatkan \textit{buffer time} maupun durasi sandar aktual yang mempertimbangkan parameter fisik seperti \textit{rampdoor}, telah divalidasi dan terjamin keamanannya dari risiko elevasi ekstrem.
-    \end{enumerate}
+    Setelah waktu operasional distandardisasi, data jadwal pelayaran ditransformasikan ke dalam struktur JSSP. Pada transformasi ini, satu \textit{voyage} direpresentasikan sebagai \textit{job}, kunjungan kapal ke pelabuhan direpresentasikan sebagai operasi, dan pelabuhan direpresentasikan sebagai \textit{machine}. Transformasi ini menjaga urutan operasi dalam setiap \textit{voyage} agar kendala presedensi tetap dapat dimodelkan.
 
-    Dengan demikian, $S_{l,j}$ adalah titik waktu paling awal di mana kapal sudah tersedia di area pelabuhan, fasilitas dermaga telah dibebaskan oleh kapal pendahulu, dan kondisi pasang surut memvalidasi seluruh rangkaian manuver operasi. Setelah waktu mulai ditetapkan, waktu penyelesaian operasi (\textit{Completion Time}, $C_{l,j}$) dievaluasi secara deterministik sebagai akumulasi dari waktu mulai dan durasi sandar:
-    \begin{equation}
-        C_{l,j} = S_{l,j} + p_{l,j}
-    \end{equation}
+    \item \textbf{Pemotongan Data Eksperimen}
 
-    Selanjutnya, variabel $A_{l,j}$ merepresentasikan waktu kedatangan kapal di pelabuhan tujuan. Nilai ini dihitung secara rekursif berdasarkan waktu selesai operasi di pelabuhan sebelumnya ($C_{l-1,j}$), ditambah dengan waktu penyangga manuver keluar dari pelabuhan sebelumnya ($B_{j, r_{l-1}}$), dan durasi pelayaran($TSail_{l-1,j}$):
-    \begin{equation}
-        A_{l,j} = C_{l-1,j} + B_{j, r_{l-1}} + TSail_{l-1,j}
-    \end{equation}
-    Untuk operasi pertama pada rute pelayaran ($l=1$), nilai $A_{1,j}$ disesuaikan dengan waktu kedatangan awal kapal (inisialisasi sistem) pada pelabuhan keberangkatan pertama.
+    Setelah seluruh data ditransformasikan ke dalam format JSSP, dilakukan \textit{data slicing} berbasis bulan operasional untuk membentuk \textit{dataset} eksperimen utama. Tahap ini menentukan bulan dominan untuk setiap pasangan kapal dan \textit{voyage}, kemudian membawa seluruh operasi dari \textit{voyage} yang bulan dominannya masuk ke periode terpilih. Dengan demikian, proses optimasi dapat difokuskan pada \textit{subset} berbasis horizon waktu tanpa memutus struktur operasi dalam satu \textit{voyage}.
 
-    Setelah urutan operasi dikodekan menjadi jadwal yang utuh, kualitas solusi dievaluasi menggunakan fungsi \textit{fitness} untuk meminimalkan total keterlambatan jadwal operasional sesuai fungsi tujuan utama pada Persamaan (\ref{eq:tardiness}). Nilai \textit{fitness} ($f$) dihitung sebagai akumulasi penalti \textit{tardiness}:
-    \begin{equation}
-        f = \sum_{j=1}^{n} \sum_{l=1}^{m} \max(0, C_{l,j} - T_{l,j})
-    \end{equation}
-    di mana $C_{l,j}$ adalah waktu selesai aktual yang dihasilkan oleh algoritma penugasan, dan $T_{l,j}$ adalah tenggat waktu (\textit{due date}) penyelesaian operasi yang direferensikan dari transformasi data historis PT. PELNI pada~\ref{tab:transformasi_data}.
+    \item \textbf{Pembentukan \textit{Tidal Feasible Windows}}
 
-    \item \textbf{Mekanisme \textit{Search Space Reduction} (SSR):} 
-    Untuk menangani stagnasi pada ruang pencarian berdimensi tinggi, diterapkan strategi SSR. Dalam penelitian ini, mekanisme SSR yang diusulkan oleh~\cite{huang2024pc} dimodifikasi untuk mengakomodasi karakteristik \textit{Ranked Order Value} (ROV) yang bersifat non-linear. Mengingat ROV memetakan nilai kontinu ke dalam permutasi berdasarkan peringkat, analisis korelasi Pearson pada referensi asli menjadi bias karena adanya ketidakcocokkan topologi antara nilai posisi dan struktur jadwal. Oleh karena itu, diterapkan pendekatan \textit{Proximity-based Reduction}.
-    
-    Proses diawali dengan penetapan jadwal evaluasi stagnasi ($IT$) yang dimodifikasi dari Persamaan~\ref{eq:interval_check}. Mengingat dimensi permasalahan yang sangat besar, $IT$ dimodifikasi menjadi proporsional terhadap durasi evolusi, yakni sebesar 10\% dari total iterasi maksimum ($Max_{iter}$):
-    \begin{equation}
-        IT = \lceil Max_{iter}  \times 0.1 \rceil
-        \label{eq:interval_check_bab3}
-    \end{equation}
-    
-    Pada setiap kelipatan iterasi $IT$, dilakukan pengecekan stagnasi menggunakan indikator tingkat perbaikan ($FI$). Jika kondisi $FI < DTh$ terpenuhi, mekanisme SSR diaktifkan untuk memfokuskan pencarian. Namun, guna mencegah fenomena \textit{interval collapse} yang dapat mematikan kemampuan eksplorasi struktur permutasi pada skema ROV, diterapkan mekanisme \textit{Safety Clamp}. Interval reduksi ($RI_j$) dihitung dengan mempertimbangkan rasio jarak posisi terbaik ($Dis_j$) namun dibatasi oleh ambang batas minimum ($\delta_{\min}$):
-    \begin{equation}
-        Range_j = \max(x_{j,G}) - \min(x_{j,G})
-    \end{equation}
-    
-    \begin{equation}
-        Dis_j = \frac{\max(x_{j,G}) - x_{best, j}}{Range_j}
-    \end{equation}
+    Data pasang surut diproses untuk membentuk jendela waktu operasional yang layak pada pelabuhan tertentu. Kendala pasang surut diperlakukan sebagai \textit{hard constraint}, sehingga operasi yang terdampak aturan pasang surut harus ditempatkan pada waktu yang memenuhi kelayakan operasional.
 
-    \begin{equation}
-        RI_j = \max \left( Range_j \times \max(Dis_j, 1 - Dis_j), \delta_{\min} \right)
-        \label{eq:safety_ssr}
-    \end{equation}
-    di mana $Dis_j$ adalah rasio posisi relatif solusi terbaik, dan nilai $\delta_{\min}$ ditetapkan secara proporsional sebesar 5\% hingga 10\% dari rentang inisialisasi awal untuk menjamin terjadinya tumpang tindih interval antar-dimensi. Hal ini krusial dalam skema ROV untuk memastikan algoritma tetap memiliki peluang melakukan pertukaran peringkat meskipun ruang pencarian telah direduksi. Selanjutnya, batas atas ($up_{j}$) dan batas bawah ($low_{j}$) diperbarui untuk memusatkan area pencarian di sekitar posisi terbaik pada dimensi ke-$j$ ($x_{best, j}$):
-    \begin{equation}
-        \begin{aligned}
-             low_{j}^{baru} &= x_{best, j} - \frac{RI_j}{2} \\
-             up_{j}^{baru} &= x_{best, j} + \frac{RI_j}{2}
-        \end{aligned}
-        \label{eq:ssr_update_method}
-    \end{equation}
-    mekanisme ini tidak sepenuhnya menjaga hubungan kedekatan antar-solusi, namun dipilih untuk menyeimbangkan stabilitas peringkat dan fokus eksploitasi.
+    \item \textbf{Luaran Pra-pemrosesan}
 
-    \item \textbf{Mekanisme Pengaman (\textit{Boundary Check}):} 
-    Guna memastikan validitas ruang pencarian, dilakukan pengecekan agar batas baru tidak melanggar domain inisialisasi awal ($x_{\min}, x_{\max}$). Hal ini krusial untuk menjaga agar elemen vektor posisi tetap berada dalam rentang yang valid sesuai skema \textit{encoding}:
-    \begin{equation}
-        \begin{aligned}
-            low_{j} &= \max(low_{j}^{baru}, x_{\min}) \\
-            up_{j} &= \min(up_{j}^{baru}, x_{\max})
-        \end{aligned}
-        \label{eq:boundary_check}
-    \end{equation}
-    Melalui mekanisme modifikasi ini, algoritma menghindari risiko kesalahan prediksi arah yang disebabkan oleh sifat pengurutan ROV, dan secara efektif mengintensifkan eksploitasi di wilayah yang terbukti memuat solusi berkualitas tinggi.
-
-    \item \textbf{Prosedur Integrasi Algoritma Hibrida:} 
-    Struktur utama algoritma bekerja dalam dua fase. Fase pertama adalah eksplorasi-eksploitasi global menggunakan strategi \textit{ambushing} CAOA sesuai Persamaan (\ref{eq:posiupdate}) dan peluruhan energi (\ref{eq:energydecay}). Fase kedua adalah reduksi ruang lokal, di mana jika kondisi stagnasi terpenuhi pada poin 3, mekanisme SSR akan memangkas batas pencarian ($up_{j}, low_{j}$) secara dinamis. Integrasi ini bertujuan untuk mengintensifkan pencarian di area prospektif serta mempercepat konvergensi solusi menuju optimum global.
+    Keluaran dari tahap pra-pemrosesan berupa data luaran yang digunakan dalam proses optimasi. Secara umum, data luaran tersebut mencakup data operasi, data \textit{machine}, data target \textit{voyage}, data aturan pasang surut, dan jendela waktu \textit{feasible}. Data ini menjadi penghubung antara data operasional pelayaran dan model penjadwalan yang digunakan dalam penelitian.
 \end{enumerate}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{foto/flowchartalgoritma.png} % Pastikan file ada
-    \caption{Diagram Alir Konstruksi Algoritma \textit{Hybrid} CAOA-SSR untuk Penyelesaian JSSP}
-    \label{fig:hybridalgflowchart}
-\end{figure}
+\subsection{Formulasi Permasalahan Optimasi Penjadwalan \textit{Voyage} sebagai JSSP}
+Berdasarkan data hasil pra-pemrosesan, permasalahan penjadwalan \textit{voyage} diformulasikan sebagai varian \textit{Job Shop Scheduling Problem} (JSSP). Dalam formulasi ini, \textit{voyage} dipandang sebagai \textit{job}, kunjungan pelabuhan dipandang sebagai operasi, dan pelabuhan dipandang sebagai \textit{machine}. Setiap operasi memiliki urutan dalam \textit{voyage}, waktu kedatangan, durasi proses, waktu layar, serta \textit{machine} tujuan.
 
-\subsection{Desain Eksperimen}
-Rancangan eksperimen disusun untuk memvalidasi kinerja algoritma \textit{hybrid} CAOA-SSR dalam menyelesaikan permasalahan JSSP pelayaran liner menggunakan data operasional nyata. Eksperimen ini bertujuan untuk menguji \textit{robustness} algoritma dalam mengurai konflik penjadwalan pada jaringan pelayaran yang padat serta mengukur efisiensi komputasi yang dihasilkan dibandingkan metode konvensional.
+Formulasi permasalahan mempertimbangkan beberapa kendala utama, yaitu kendala presedensi antaroperasi dalam satu \textit{voyage}, batas waktu mulai operasi berdasarkan waktu kedatangan dan waktu layar, kapasitas \textit{machine}, serta kendala pasang surut pada pelabuhan tertentu. Dengan kendala tersebut, jadwal yang dihasilkan harus tetap \textit{feasible} secara operasional.
+
+Fungsi objektif penelitian ini adalah minimisasi total keterlambatan atau \textit{total tardiness}. Keterlambatan dihitung pada \textit{level} \textit{voyage} dengan membandingkan waktu selesai \textit{voyage} terhadap batas waktu penyelesaiannya. Dengan demikian, model diarahkan untuk menghasilkan jadwal yang tidak hanya \textit{feasible}, tetapi juga mengurangi keterlambatan penyelesaian \textit{voyage} secara keseluruhan.
+
+\subsection{Konstruksi \textit{Decoder} dan Algoritma CAOASSR untuk Optimasi Penjadwalan}
+Pada tahap ini, data hasil pra-pemrosesan diintegrasikan dengan \textit{decoder} dan algoritma optimasi untuk membentuk prosedur penyelesaian JSSP. Konstruksi algoritma dalam penelitian ini didasarkan pada pemisahan antara \textit{optimizer} dan \textit{decoder}. \textit{Optimizer} bekerja pada ruang pencarian kontinu berupa vektor prioritas, sedangkan \textit{decoder} menerjemahkan vektor prioritas tersebut menjadi jadwal operasional.
+
+Dengan pemisahan tersebut, algoritma optimasi tidak secara langsung menentukan waktu mulai dan waktu selesai operasi. Algoritma hanya mencari konfigurasi prioritas operasi yang menghasilkan nilai \textit{fitness} terbaik setelah diterjemahkan oleh \textit{decoder}. Secara garis besar, konstruksi penyelesaian terdiri atas representasi solusi, mekanisme \textit{decoding}, pemeriksaan kapasitas dan pasang surut, evaluasi \textit{fitness}, serta mekanisme pencarian algoritma CAOASSR. Prosedur konstruksi akan dijelaskan dalam rincian sebagai berikut:
 
 \begin{enumerate}
-    \item \textbf{Lingkungan Komputasi:} Seluruh implementasi algoritma dituliskan menggunakan bahasa pemrograman Python 3.12. Eksekusi program dilakukan pada perangkat dengan spesifikasi prosesor AMD Ryzen 5 5600H, memori RAM 16 GB, dan sistem operasi Windows 11 23H2. Mengingat sifat stokastik dari algoritma metaheuristik, setiap skenario pengujian dieksekusi sebanyak 30 kali secara independen ($N=30$). Jumlah ini dipilih untuk memperoleh estimasi statistik yang stabil, yang memungkinkan asumsi normalitas pada distribusi hasil sehingga uji validitas statistik dapat dilakukan secara akurat.
+    \item \textbf{Representasi Solusi Berbasis \textit{Random-Key}}
 
-    \item \textbf{Data Uji:} Pengujian menggunakan data riil jadwal operasional PT. PELNI tahun anggaran 2025 yang mencakup 25 kapal dengan puluhan variasi rute operasional. Data ini dipilih karena merepresentasikan kompleksitas JSSP skala besar dengan frekuensi kunjungan tinggi pada pelabuhan hub berkapasitas terbatas. Kondisi ini mensimulasikan kondisi \textit{bottleneck} ekstrem yang memicu konflik sumber daya, sehingga efektif untuk menguji kapabilitas algoritma dalam mengurai antrean padat. Selain itu, variasi durasi pelayaran dan waktu pelayanan yang beragam antar-kapal memberikan ruang uji yang komprehensif untuk memvalidasi mekanisme \textit{decoding} serta \textit{clash avoidance} algoritma.
+    Permasalahan JSSP memiliki keputusan diskrit berupa urutan operasi, sedangkan CAOASSR bekerja pada ruang kontinu. Oleh karena itu, digunakan representasi \textit{random-key} untuk menghubungkan nilai kontinu dengan prioritas operasi. Nilai prioritas tersebut menjadi dasar bagi \textit{decoder} dalam memilih operasi yang akan dijadwalkan.
 
-    \item \textbf{Parameterisasi Algoritma:} Parameter kontrol awal diadopsi dari rekomendasi studi literatur~\cite{xu2025crocodile}. Parameter dasar CAOA yang akan diuji meliputi ukuran populasi ($N \in [20, 100]$), maksimum iterasi ($Max_{iter}$), serta koefisien kontrol $\alpha$ dan $\beta$. Khusus untuk mekanisme SSR, ambang batas stagnasi ($DTh$) dan interval pengecekan akan diatur secara adaptif untuk mendeteksi jebakan optimum lokal di tengah ruang pencarian yang berdimensi besar.
-    
-    \item \textbf{Pencatatan Dinamika Konvergensi:}
-    Pada setiap iterasi, nilai fitness terbaik dicatat untuk membentuk kurva konvergensi algoritma. Data ini digunakan untuk menghitung indikator \textit{iteration-to-best} dan \textit{convergence slope} sebagai representasi dinamika eksploitasi dan efisiensi pencarian solusi.
+    \item \textbf{Mekanisme \textit{Decoding} Berbasis Prioritas}
 
-    \item \textbf{Skenario Komparasi:} Untuk menjawab rumusan masalah terkait evaluasi kinerja, dilakukan dua skema perbandingan terstruktur. Skema pertama adalah uji ablasi yang membandingkan performa \textit{hybrid} CAOA-SSR terhadap CAOA standar tanpa mekanisme SSR, dengan tujuan untuk mengisolasi dan memvalidasi kontribusi mekanisme reduksi ruang pencarian terhadap peningkatan efisiensi komputasi serta kemampuan menghindari stagnasi lokal. Selanjutnya, skema kedua berupa \textit{benchmarking} algoritma yang dilakukan dengan membandingkan kualitas solusi terhadap algoritma metaheuristik pembanding yang mapan, yaitu \textit{Genetic Algorithm} (GA) dan \textit{Particle Swarm Optimization} (PSO), di mana seluruh algoritma dijalankan dengan batasan yang setara untuk memastikan validitas perbandingan.
+    \textit{Decoder} menerjemahkan vektor prioritas menjadi jadwal operasional secara bertahap. Pada setiap langkah, \textit{decoder} hanya mempertimbangkan operasi yang telah memenuhi kendala presedensi. Operasi yang memiliki prioritas lebih tinggi dipilih terlebih dahulu, kemudian ditempatkan pada waktu \textit{feasible} paling awal.
 
-    \item \textbf{Indikator Kinerja:} 
-    Evaluasi performa algoritma dilakukan menggunakan serangkaian metrik kuantitatif yang dirancang untuk menilai kualitas solusi, dinamika konvergensi, serta efisiensi komputasi. Kualitas solusi diukur melalui \textit{Total Tardiness}, yaitu nilai fungsi tujuan minimum sesuai dengan Persamaan~\ref{eq:tardiness} yang diperoleh dari setiap eksperimen, serta \textit{Mean Fitness} sebagai representasi kinerja rata-rata dari $N=30$ eksekusi independen. Dinamika konvergensi dianalisis menggunakan dua indikator utama. Pertama, \textit{iteration-to-best}, yaitu iterasi saat solusi terbaik global pertama kali dicapai. Kedua, \textit{convergence slope}, yang mengukur laju penurunan nilai fitness pada fase awal pencarian.\textit{Slope} ini dihitung berdasarkan kemiringan kurva konvergensi pada 20\% iterasi pertama. Selanjutnya, \textit{robustness} algoritma terhadap inisialisasi acak dievaluasi melalui standar deviasi nilai solusi akhir antar-eksekusi. Terakhir, kelayakan implementasi praktis dinilai melalui \textit{runtime}, yang diukur berdasarkan rata-rata durasi waktu komputasi dalam satuan detik, dengan konfigurasi iterasi dan ukuran populasi yang disetarakan.
+    \item \textbf{Formalisasi Pemeriksaan Kapasitas dan Kendala Pasang Surut}
+
+    Pemeriksaan kapasitas dan kendala pasang surut dilakukan pada saat \textit{decoder} mencari \textit{slot} waktu \textit{feasible}. Kapasitas digunakan untuk memastikan tidak terjadi penggunaan \textit{machine} melebihi kapasitas yang tersedia, sedangkan kendala pasang surut digunakan untuk memastikan operasi tertentu ditempatkan pada jendela waktu yang layak.
+
+    \item \textbf{Evaluasi \textit{Fitness} Berdasarkan \textit{Total Tardiness}}
+
+    Setelah seluruh operasi berhasil dijadwalkan, kualitas solusi dievaluasi berdasarkan total keterlambatan pada \textit{level} \textit{voyage}. Jika proses \textit{decoding} menghasilkan jadwal yang tidak \textit{feasible}, solusi tersebut diberi penalti agar tidak dipertahankan sebagai solusi terbaik.
+
+    \item \textbf{Mekanisme Algoritma CAOA untuk Optimasi}
+
+    Algoritma CAOA digunakan sebagai kerangka pencarian untuk menemukan vektor prioritas terbaik. Dalam penelitian ini, mekanisme CAOA disesuaikan agar setiap kandidat solusi dievaluasi melalui \textit{decoder}. Dengan demikian, kualitas solusi selalu dinilai berdasarkan jadwal hasil \textit{decoding}.
+
+    \item \textbf{Integrasi SSR dan \textit{Knowledge-Guided Reinitialization}}
+
+    Untuk meningkatkan kemampuan pencarian, mekanisme \textit{Search Space Reduction} (SSR) dan \textit{knowledge-guided reinitialization} diintegrasikan pada proses algoritma CAOA. Mekanisme ini memanfaatkan informasi dari solusi berkualitas untuk mengarahkan pencarian, menjaga variasi populasi, dan mengurangi risiko stagnasi.
+
+    \item \textbf{Alur Integrasi CAOASSR dengan \textit{Decoder}}
+
+    Secara keseluruhan, CAOASSR membangkitkan dan memperbarui vektor prioritas, sedangkan \textit{decoder} membentuk jadwal, memeriksa kendala, dan menghitung nilai \textit{fitness}. Setelah proses iterasi selesai, vektor prioritas terbaik di-\textit{decode} ulang untuk memperoleh jadwal akhir.
+\end{enumerate}
+
+\subsection{Desain Eksperimen}
+Rancangan eksperimen disusun untuk mengevaluasi kinerja algoritma CAOASSR dalam menyelesaikan permasalahan JSSP pada penjadwalan \textit{voyage} kapal penumpang. Eksperimen dilakukan untuk menilai kualitas solusi, kestabilan performa antar-\textit{run}, efisiensi waktu komputasi, serta perilaku konvergensi algoritma. Secara umum, desain eksperimen dari penelitian ini dijelaskan dalam poin berikut:
+
+\begin{enumerate}
+    \item \textbf{Lingkungan Komputasi}
+
+    Lingkungan komputasi dicatat agar eksperimen dapat ditelusuri dan dibandingkan secara konsisten. Informasi ini berguna untuk interpretasi waktu komputasi dan \textit{reproducibility} eksperimen.
+
+    \item \textbf{\textit{Dataset} Eksperimen}
+
+    \textit{Dataset} eksperimen diperoleh dari hasil pra-pemrosesan data jadwal pelayaran kapal penumpang. \textit{Dataset} yang digunakan merupakan data yang telah ditransformasikan ke dalam struktur JSSP dan disesuaikan dengan kebutuhan eksperimen.
+
+    \item \textbf{Metode yang Dibandingkan}
+
+    Eksperimen membandingkan algoritma usulan dengan metode pembanding. Perbandingan dilakukan agar kontribusi mekanisme CAOASSR dapat dievaluasi terhadap \textit{baseline} operasional maupun \textit{baseline} metaheuristik.
+
+    \item \textbf{Konfigurasi Parameter Algoritma}
+
+    Parameter algoritma ditetapkan sebelum eksperimen dijalankan. Pengaturan parameter dibuat konsisten antaralgoritma agar perbandingan performa tidak dipengaruhi oleh perbedaan konfigurasi yang tidak sepadan.
+
+    \item \textbf{Protokol Multi-\textit{run} dan \textit{Seed}}
+
+    Karena algoritma metaheuristik bersifat stokastik, eksperimen dilakukan dalam skema \textit{multi-run}. Penggunaan \textit{seed} yang terkontrol bertujuan agar variasi hasil akibat proses acak dapat diamati dan dibandingkan secara adil.
+
+    \item \textbf{Metrik yang Dicatat}
+
+    Metrik utama yang dicatat adalah \textit{total tardiness}. Selain itu, dicatat pula metrik pendukung yang berkaitan dengan kualitas jadwal, kelayakan jadwal, waktu komputasi, konvergensi, dan perilaku mekanisme tambahan pada algoritma.
+
+    \item \textbf{Data Luaran Eksperimen}
+
+    Setiap eksekusi algoritma menghasilkan data luaran eksperimen berupa jadwal hasil optimasi, metrik evaluasi, vektor prioritas terbaik, nilai \textit{fitness}, dan kurva konvergensi. Data luaran tersebut digunakan sebagai dasar analisis hasil dan pembahasan.
+
+    \item \textbf{Alur Eksekusi Eksperimen}
+
+    Alur eksekusi eksperimen disusun agar seluruh algoritma diuji pada \textit{instance}, \textit{decoder}, fungsi objektif, dan protokol evaluasi yang sama. Dengan demikian, hasil perbandingan dapat dibaca sebagai akibat dari perbedaan strategi pencarian.
 \end{enumerate}
 
 \subsection{Analisis Hasil}
-Data kuantitatif yang diperoleh dari eksperimen komputasi dianalisis secara komprehensif untuk menjawab rumusan masalah. Analisis dilakukan melalui tiga perspektif utama:
+Data hasil eksperimen dianalisis untuk mengevaluasi kualitas solusi, kelayakan jadwal, efisiensi komputasi, perilaku konvergensi, serta signifikansi perbedaan performa antaralgoritma. Analisis dilakukan berdasarkan hasil eksperimen \textit{multi-run} dan data jadwal yang dihasilkan oleh \textit{decoder}.
 
 \begin{enumerate}
-    \item \textbf{Analisis Statistik Signifikansi:} Mengingat sifat stokastik dari algoritma metaheuristik, perbandingan rata-rata nilai \textit{fitness} semata tidak cukup untuk menarik kesimpulan yang valid. Oleh karena itu, dilakukan uji hipotesis menggunakan \textit{Wilcoxon Rank-Sum Test} dengan taraf signifikansi $\alpha = 0.05$. Besaran pengaruh praktis dari perbedaan kinerja dianalisis menggunakan statistik Vargha-Delaney $\hat{A}_{12}$ untuk melengkapi interpretasi signifikansi statistik. Uji ini bertujuan untuk memverifikasi secara statistik apakah superioritas kinerja algoritma \textit{hybrid} CAOA-SSR usulan terhadap algoritma pembanding bersifat signifikan atau hanya merupakan variasi acak.
+    \item \textbf{Analisis Kualitas Solusi}
 
-    \item \textbf{Analisis Komputasi dan Konvergensi:} Kurva konvergensi dari setiap skenario diplot untuk memvisualisasikan perilaku penurunan nilai fungsi tujuan terhadap jumlah iterasi. Analisis ini difokuskan untuk mengevaluasi dampak mekanisme SSR. Efektivitas metode divalidasi dengan kemampuan algoritma \textit{hybrid} untuk keluar dari jebakan optimum lokal lebih cepat dibandingkan versi standar. Hal ini diindikasikan secara visual oleh penurunan kurva yang tajam pada fase stagnasi setelah mekanisme reduksi ruang diaktifkan. Analisis ini diperkaya dengan perbandingan kuantitatif terhadap indikator \textit{iteration-to-best} dan \textit{convergence slope} untuk memvalidasi bahwa percepatan konvergensi yang terjadi bukan sekadar artefak visual, melainkan refleksi peningkatan efisiensi eksploitasi akibat mekanisme SSR.
+    Kualitas solusi dianalisis berdasarkan nilai \textit{total tardiness} yang dihasilkan oleh setiap algoritma. Analisis ini digunakan untuk melihat kemampuan algoritma dalam mengurangi keterlambatan penyelesaian \textit{voyage}.
 
-   \item \textbf{Visualisasi Jadwal} Solusi terbaik ($G_{best}$) yang dihasilkan di-\textit{decode} dan divisualisasikan dengan \textit{Gantt Chart} untuk memverifikasi validitas jadwal secara operasional. Verifikasi ini memastikan seluruh batasan matematis terpenuhi, meliputi validasi \textit{resource constraint} agar tidak terjadi tumpang tindih penggunaan dermaga pada indeks mesin $r$ yang sama sesuai logika Persamaan (\ref{eq:clash_avoidance}), serta validasi \textit{precedence constraint} untuk menjamin urutan kunjungan pelabuhan dan waktu tempuh ($TSail$) tanpa pelanggaran. Selain itu, grafik ini juga memberikan ilustrasi kualitatif terhadap perbaikan jadwal yang dihasilkan.
+    \item \textbf{Analisis Kelayakan Jadwal}
+
+    Kelayakan jadwal dianalisis untuk memastikan bahwa solusi yang dihasilkan memenuhi kendala operasional yang dimodelkan, termasuk presedensi, waktu kedatangan, waktu layar, kapasitas \textit{machine}, dan kendala pasang surut. Hasil \textit{run} dikategorikan \textit{feasible} apabila seluruh operasi berhasil dijadwalkan tanpa pelanggaran kendala dan tanpa \textit{error} komputasi pada proses \textit{decoding}. Metrik yang dicatat meliputi jumlah \textit{run} berhasil \textit{feasible}, jumlah \textit{run} \textit{infeasible} atau mengalami galat, serta \textit{success rate} kelayakan jadwal.
+
+    \item \textbf{Analisis Efisiensi Komputasi}
+
+    Efisiensi komputasi dianalisis berdasarkan waktu eksekusi setiap algoritma. Analisis ini digunakan untuk membaca keseimbangan antara kualitas solusi dan biaya komputasi.
+
+    \item \textbf{Analisis Konvergensi}
+
+    Perilaku konvergensi dianalisis melalui perkembangan nilai \textit{fitness} terbaik selama iterasi. Analisis ini membantu melihat pola perbaikan solusi dan potensi stagnasi selama proses pencarian.
+
+    \item \textbf{Analisis Statistik Perbandingan Algoritma}
+
+    Analisis statistik dilakukan untuk menilai apakah perbedaan performa antaralgoritma bersifat signifikan. Pengujian statistik digunakan karena algoritma metaheuristik memiliki komponen stokastik dan hasilnya dapat bervariasi antar-\textit{run}.
+
+    \item \textbf{Visualisasi Jadwal}
+
+    Jadwal hasil optimasi divisualisasikan dalam bentuk \textit{Gantt chart}. Visualisasi ini digunakan untuk memberikan gambaran kualitatif mengenai struktur jadwal, urutan operasi, penggunaan \textit{machine}, dan kemunculan keterlambatan pada jadwal akhir.
 \end{enumerate}
-
-\subsection{Jadwal Kegiatan}
-Berikut ini disajikan tabel jadwal kegiatan yang akan dilakukan selama pengerjaan tugas akhir dan berkoresponden dengan metodologi sebagai berikut.
-
-\begin{table}[H]
- \caption{Jadwal Kegiatan}
- \centering
-	\begin{tabular}{|C{0.5cm}|L{4cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|C{0.22cm}|}\hline
-		
-		&&\multicolumn{16}{c|}{\textbf{Bulan ke-}}\\\cline{3-18}
-		\multicolumn{1}{|c|}{\textbf{No}}&\multicolumn{1}{c|}{\textbf{Nama Kegiatan}}&\multicolumn{4}{c|}{1}&\multicolumn{4}{c|}{2}&\multicolumn{4}{c|}{3}&
-        \multicolumn{4}{c|}{4}\\\cline{3-18}
-		&&1&2&3&4&1&2&3&4&1&2&3&4&1&2&3&4\\\cline{1-18}
-		
-1&Studi literatur&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&&&\\\hline
-2&Pengumpulan Data&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&&&&&&&&&&&&\\\hline
-3&Pra-Pemrosesan Data&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&&&&&&&&&&&\\\hline
-4&Konstruksi Algoritma &&&&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&&&\\\hline
-5 & Uji dan Evaluasi Algoritma & & & & \cellcolor{black!}&\cellcolor{black!} &\cellcolor{black!} &\cellcolor{black!} & \cellcolor{black!} & \cellcolor{black!} & \cellcolor{black!} &\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&&& \\ \hline
-6 & Penarikan Kesimpulan dan Saran & & & & & & & & & & \cellcolor{black!}& \cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!} \\ \hline
-7 & Penyusunan Laporan Tugas Akhir & & & &\cellcolor{black!} &\cellcolor{black!} &\cellcolor{black!} &\cellcolor{black!} &\cellcolor{black!} &\cellcolor{black!} & \cellcolor{black!} & \cellcolor{black!} & \cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}&\cellcolor{black!}& \cellcolor{black!}\\ \hline
-
-\end{tabular}
-\label{TabelJadwalKegiatan}
-\end{table}

@@ -1,0 +1,388 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%
+%%% File ini ditujukan untuk menulis 
+%%% Paper POMITS menggunakan LaTeX untuk program sarjana
+%%% di Institut Teknologi Sepuluh Nopember, Surabaya.
+%%%
+%%% Komentar, saran, koreksi, modifikasi untuk file ini dipersilakan
+%%%
+%%% Didapat dari: Ahmad Zaki Al Muntazhar(
+%%% Matematika ITS 2019
+%%% Revisi terahir oleh: Ahmad Hisbu Zakiyudin
+%%% Matematika ITS 2020
+%%% <azakiyudin1790@gmail.com>
+%%% Revisi terakhir (Juni 2024): 
+%%% 1. Penyesuaian Header (masih belum sama persis), 
+%%% 2. Penyesuaian Penomoran Definisi, Teorema, Contoh, dan Persamaan (2022),
+%%% 3. Penyempurnaan sesuai Format POMITS.
+%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[journal]{IEEEtran}
+% correct bad hyphenation here
+\hyphenation{op-tical net-works semi-conduc-tor}
+\usepackage{amssymb,amsmath,amsthm,graphicx}
+\usepackage{caption,tabularx,multicol,multirow}
+\usepackage{listings,color,booktabs}
+\usepackage{float}
+\usepackage{algpseudocode}
+\usepackage{array}
+\usepackage{scrfontsizes}
+\usepackage{afterpage}
+\usepackage{subfig}
+\usepackage{mathtools}
+\usepackage{physics}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{algpseudocode}
+\captionsetup[figure]{labelsep=period}
+\captionsetup[figure]{name={Gambar}}
+
+\captionsetup[table]{name={Tabel},labelsep=newline,justification=centering,singlelinecheck=false}
+\tolerance=1
+\emergencystretch=\maxdimen
+\hyphenpenalty=10000
+\hbadness=10000
+\setlength{\parindent}{0.36cm}
+\newenvironment{breakablealgorithm}
+  {% \begin{breakablealgorithm}
+   \begin{center}
+     \refstepcounter{algorithm}% New algorithm
+     \hrule height.8pt depth0pt \kern2pt% \@fs@pre for \@fs@ruled
+     \renewcommand{\caption}[2][\relax]{% Make a new \caption
+       {\raggedright\textbf{\fname@algorithm~\thealgorithm} ##2\par}%
+       \ifx\relax##1\relax % #1 is \relax
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##2}%
+       \else % #1 is not \relax
+         \addcontentsline{loa}{algorithm}{\protect\numberline{\thealgorithm}##1}%
+       \fi
+       \kern2pt\hrule\kern2pt
+     }
+  }{% \end{breakablealgorithm}
+     \kern2pt\hrule\relax% \@fs@post for \@fs@ruled
+   \end{center}
+  }
+
+
+\newtheorem{defn}{Definisi}[section]
+\newtheorem{teo}[defn]{Teorema}
+\newtheorem{thm}{Teorema}
+\newtheorem{lemma}{Lemma}
+\newtheorem{lemmas}[defn]{Lemma}
+\newtheorem{cor}[defn]{Akibat}
+\newtheorem{asumsi}[defn]{Asumsi}
+\theoremstyle{definition}
+\newtheorem{con}{Contoh}[section]
+\theoremstyle{definition}
+\theoremstyle{plain}
+\newtheorem{prop}{Proposisi}
+\renewcommand{\proofname}{Bukti}
+\renewcommand{\thedefn}{\arabic{section}.\arabic{defn}}
+\renewcommand{\thecon}{\arabic{section}.\arabic{con}}
+
+\newcommand{\normlp}[1]{\left\|#1\right\|_{L^p_{\lambda}(0,T;H)}}% Fungsi norm (||x||)
+\newcommand{\R}{\mathbb{R}}
+\renewcommand{\natural}{\mathbb{N}}
+\newcommand{\Xpl}{X^R_{p,\lambda}}
+\newcommand{\Xpls}{X^R_{p,\lambda^*}}
+\newcommand{\qpl}{q^R_{p,\lambda}}
+\newcommand{\qpls}{q^R_{p,\lambda^*}}
+\newcommand{\katakunci}[1]{%
+    \noindent\\
+    \textit{\textbf{Kata Kunci---}}{\textbf{#1}}
+}
+
+%\renewcommand\thetheorem{\arabic{section}.\arabic{theorem}}
+\renewcommand{\listfigurename}{\hfill\normalsize\textbf{DAFTAR GAMBAR}\hfill}
+\renewcommand{\listtablename}{\hfill\normalsize\textbf{DAFTAR TABEL}\hfill}
+\renewcommand{\contentsname}{\hfill\normalsize\textbf{DAFTAR ISI}\hfill}
+\renewcommand{\refname}{}
+\renewcommand{\arraystretch}{1.2}
+
+\newcolumntype{L}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{ITSblue}{rgb}{0.08,0.38,0.74}
+
+\lstdefinestyle{mypseudo}{ 
+commentstyle=\bfseries,
+keywordstyle=\bfseries,
+breakatwhitespace=false,         
+breaklines=true,                 
+captionpos=b,                    
+keepspaces=true,                  
+showspaces=false,                
+showstringspaces=false,
+showtabs=false,
+literate={\ \ }{{\ }}2
+}
+\lstset{basicstyle=\sffamily\scriptsize,style=mypseudo}
+\def\abstractname{Abstrak}
+%\renewcommand{\thetable}{\arabic{table}}
+
+\begin{document}
+
+    \title{\changefontsizes{24}Aplikasi Algoritma CAOA-SSR untuk Optimasi \textit{Job Shop Scheduling Problem} pada Jaringan Pelayaran \textit{Liner} Kapal Penumpang PT. X\\ \vspace{12pt}}
+    
+    \author{\changefontsizes{11}Fikri Ramadhan dan Imam Mukhlash\\
+    Departemen Matematika, Fakultas Sains dan Analitika Data\\
+    Institut Teknologi Sepuluh Nopember (ITS)\\
+    Jl. Arief Rahman Hakim, Surabaya 60111 Indonesia\\ \vspace{-1em}}
+    \markboth{\small JURNAL TEKNIK ITS Vol. X, No. Y, (2026) ISSN: 2337-3539 (2301-9271 Print)}{}
+    
+     \maketitle
+    
+    \begin{abstract}
+   \small \noindent Penjadwalan \textit{voyage} kapal penumpang pada jaringan pelayaran \textit{liner} membutuhkan pengaturan layanan pelabuhan yang memenuhi urutan kunjungan, kapasitas \textit{berth}, waktu layar antarpelabuhan, dan kendala pasang surut. Penelitian ini memformulasikan penjadwalan \textit{voyage} PT. X sebagai varian \textit{Job Shop Scheduling Problem} (JSSP), dengan \textit{voyage} sebagai \textit{job}, kunjungan pelabuhan sebagai operasi, dan pelabuhan sebagai \textit{machine}. Solusi direpresentasikan dengan \textit{random-key}, sedangkan \textit{decoder} deterministik membangun jadwal \textit{feasible} melalui pemilihan operasi yang memenuhi presedensi, pencarian \textit{earliest feasible slot}, serta pemeriksaan kapasitas dan jendela pasang surut. Algoritma yang diusulkan adalah CAOASSR, yaitu hibridasi \textit{Crocodile Ambush Optimization Algorithm} (CAOA) dengan \textit{Search Space Reduction} sebagai panduan pencarian berbasis solusi \textit{elite} dan \textit{knowledge-guided reinitialization}. Eksperimen utama menggunakan data bulan Januari yang terdiri atas 624 operasi, 44 \textit{voyage}, 25 kapal, dan 72 \textit{machine}. Hasil representatif menunjukkan CAOASSR menghasilkan \textit{total tardiness} 265 jam, lebih rendah dibandingkan FCFS 359 jam, GWO 277 jam, dan CAOA 269 jam. Pada evaluasi multi-\textit{run}, CAOASSR memperoleh rata-rata \textit{total tardiness} terendah dan standar deviasi terkecil pada seluruh variasi jumlah agen pencari. Uji Friedman, Wilcoxon dengan koreksi Holm, dan ukuran efek Vargha--Delaney menunjukkan bahwa keunggulan CAOASSR terhadap CAOA dan GWO konsisten secara statistik pada konfigurasi eksperimen yang digunakan.
+    \end{abstract}
+    
+    \katakunci{\small CAOASSR, CAOA, \textit{Job Shop Scheduling Problem}, penjadwalan \textit{voyage}, \textit{random-key}, \textit{total tardiness}, pasang surut.}
+    
+    \IEEEpeerreviewmaketitle
+    
+     \section{PENDAHULUAN}
+     \normalsize \IEEEPARstart{K}{apal} laut merupakan moda transportasi berkapasitas besar yang tetap penting bagi mobilitas penumpang antarpulau di Indonesia. Peningkatan jumlah penumpang kapal laut perlu diimbangi dengan keandalan jadwal karena keterlambatan pada satu pelabuhan dapat memengaruhi pelabuhan berikutnya dalam satu jaringan pelayaran \textit{liner}. Masalah ini berkaitan dengan keterbatasan kapasitas layanan pelabuhan, antrean \textit{berth}, dan kondisi alam seperti pasang surut \cite{dulebenets2021vessel,cheraghchi2018modeling,talley2016port,qu2024liner}.
+
+    Penjadwalan \textit{voyage} kapal penumpang dapat dipandang sebagai persoalan optimasi. Dalam penelitian ini, satu \textit{voyage} direpresentasikan sebagai satu \textit{job}; setiap kunjungan pelabuhan direpresentasikan sebagai operasi; dan pelabuhan atau fasilitas layanan direpresentasikan sebagai \textit{machine}. Struktur ini sejalan dengan fleksibilitas JSSP dalam merepresentasikan persoalan transportasi yang memiliki urutan aktivitas dan sumber daya terbatas \cite{lamorgese2019noncompact,jamili2014train}. Karena JSSP termasuk persoalan optimasi kombinatorial yang sulit diselesaikan secara eksak pada skala besar, pendekatan metaheuristik menjadi pilihan yang relevan \cite{aslam2021dynamic,jiang2020simultaneous,abdolrazzagh2024review}.
+
+    Penelitian ini menggunakan CAOA sebagai kerangka pencarian karena algoritma tersebut memiliki mekanisme pemimpin stokastik, peluruhan energi, dan reinisialisasi untuk menjaga keseimbangan eksplorasi dan eksploitasi \cite{xu2025crocodile}. Untuk meningkatkan stabilitas pencarian pada representasi berdimensi tinggi, CAOA dikembangkan dengan mekanisme \textit{Search Space Reduction} (SSR). Pada penelitian ini SSR tidak dimaknai sebagai pemotongan ruang pencarian permanen, melainkan sebagai panduan dimensi berbasis solusi \textit{elite} dan pengetahuan prioritas. Algoritma hibrida tersebut disebut CAOASSR.
+
+    Kontribusi penelitian ini diringkas sebagai berikut. Pertama, penelitian memformulasikan penjadwalan \textit{voyage} kapal penumpang PT. X sebagai varian JSSP dengan kapasitas \textit{berth}, waktu layar, \textit{due time}, dan kendala pasang surut. Kedua, penelitian menerapkan representasi \textit{random-key} dan \textit{decoder} deterministik agar kandidat solusi kontinu dapat diterjemahkan menjadi jadwal \textit{feasible}. Ketiga, penelitian mengevaluasi CAOASSR terhadap FCFS, GWO \cite{mirjalili2014grey}, dan CAOA menggunakan metrik kualitas solusi, kelayakan jadwal, konvergensi, runtime, serta uji statistik nonparametrik.
+    
+    \section{METODE PENELITIAN}
+    Alur metodologi penelitian yang digunakan ditunjukkan pada Gambar~\ref{fig:metodologi}.
+
+    \begin{figure*}[!t]
+        \centering
+        \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{foto/infokan.png}
+        \caption{Diagram metodologi penelitian.}
+        \label{fig:metodologi}
+    \end{figure*}
+
+    \subsection{Data dan Pra-pemrosesan}
+    Data utama penelitian adalah data \textit{emplooi} PT. X tahun anggaran 2025. Data ini memuat identitas kapal dan \textit{voyage}, urutan pelabuhan, waktu kedatangan, waktu keberangkatan, serta atribut operasional lain yang diperlukan untuk penjadwalan. Data pendukung meliputi target trayek dan aturan pasang surut pelabuhan. Pra-pemrosesan dilakukan dengan standardisasi waktu, transformasi data operasional ke struktur JSSP, pemotongan data berbasis bulan operasional, dan pembentukan \textit{tidal feasible windows}.
+
+    Waktu kedatangan dan keberangkatan dikonversi menjadi jam relatif terhadap waktu acuan $T_0$. Untuk operasi $O_{j,l}$ pada \textit{voyage} $j$, waktu proses dan waktu layar didefinisikan sebagai
+    \begin{equation}
+        p_{j,l}=D_{j,l}-A_{j,l},
+        \label{eq:paper_processing_time}
+    \end{equation}
+    \begin{equation}
+        T^{sail}_{j,l}=A_{j,l+1}-D_{j,l}, \quad l=1,\ldots,n_j-1.
+        \label{eq:paper_sailing_time}
+    \end{equation}
+    Operasi \textit{docking} dengan waktu proses sangat panjang dipisahkan sebagai \textit{machine} khusus agar tidak bercampur dengan operasi sandar reguler pada pelabuhan yang sama.
+
+    \subsection{Formulasi JSSP Penjadwalan Voyage}
+    Misalkan $\mathcal{J}$ adalah himpunan \textit{voyage}, $\mathcal{O}_j$ adalah himpunan operasi pada \textit{voyage} $j$, dan $\mathcal{M}$ adalah himpunan \textit{machine}. Operasi $O_{j,l}$ diproses pada \textit{machine} $m(j,l)$, memiliki waktu mulai $S_{j,l}$, waktu selesai $C_{j,l}$, dan waktu proses $p_{j,l}$. Hubungan waktu proses ditulis sebagai
+    \begin{equation}
+        C_{j,l}=S_{j,l}+p_{j,l}.
+        \label{eq:paper_completion}
+    \end{equation}
+    Operasi pertama tidak dapat dimulai sebelum waktu kedatangan awal, sedangkan operasi berikutnya harus menunggu operasi sebelumnya selesai dan waktu layar terpenuhi:
+    \begin{equation}
+        S_{j,1}\geq A_{j,1},
+        \label{eq:paper_first_arrival}
+    \end{equation}
+    \begin{equation}
+        S_{j,l+1}\geq C_{j,l}+T^{sail}_{j,l}.
+        \label{eq:paper_precedence}
+    \end{equation}
+
+    Kapasitas \textit{machine} diperiksa melalui jumlah operasi aktif pada waktu $\tau$. Jika $\mathcal{S}_m$ adalah operasi yang telah dijadwalkan pada \textit{machine} $m$, maka
+    \begin{equation}
+        N_m(\tau)=\sum_{O_{i,q}\in\mathcal{S}_m} I_{i,q}(\tau),
+        \label{eq:paper_occupancy}
+    \end{equation}
+    dengan $I_{i,q}(\tau)=1$ jika $S_{i,q}\leq\tau<C_{i,q}$ dan 0 selain itu. Kandidat interval $[t,t+p)$ layak secara kapasitas apabila
+    \begin{equation}
+        \max_{\tau\in[t,t+p)}N_m(\tau)<Cap_m.
+        \label{eq:paper_capacity}
+    \end{equation}
+    Kendala pasang surut diperlakukan sebagai \textit{hard constraint}. Pada mode \textit{alur}, waktu masuk dan keluar harus berada pada jendela yang layak dengan memperhitungkan \textit{buffer}. Pada mode \textit{sandar}, interval sandar harus memiliki irisan minimal satu jam dengan salah satu jendela pasang surut yang layak.
+
+    Waktu selesai \textit{voyage} dihitung dari operasi non-\textit{docking} apabila tersedia. Dengan $\bar{\mathcal{O}}_j$ sebagai himpunan operasi evaluasi, maka
+    \begin{equation}
+        C_j=\max_{O_{j,l}\in\bar{\mathcal{O}}_j}C_{j,l}.
+        \label{eq:paper_job_completion}
+    \end{equation}
+    \textit{Due time} ditentukan dari waktu kedatangan awal dan target durasi \textit{voyage} $\tau_j$:
+    \begin{equation}
+        d_j=A_{j,1}+\tau_j.
+        \label{eq:paper_due_time}
+    \end{equation}
+    Keterlambatan \textit{voyage} adalah
+    \begin{equation}
+        \mathcal{T}_j=\max(0,C_j-d_j),
+        \label{eq:paper_tardiness}
+    \end{equation}
+    sehingga fungsi objektif penelitian ini adalah
+    \begin{equation}
+        \min \sum_{j\in\mathcal{J}}\mathcal{T}_j.
+        \label{eq:paper_objective}
+    \end{equation}
+
+    \subsection{\textit{Random-Key Decoder}}
+    Kandidat solusi direpresentasikan sebagai vektor prioritas kontinu
+    \begin{equation}
+        X=(x_1,x_2,\ldots,x_{n_{op}}),\quad x_i\in[0,1],
+        \label{eq:paper_random_key}
+    \end{equation}
+    dengan setiap elemen merepresentasikan prioritas satu operasi pada daftar referensi $L_{ref}$. Nilai lebih kecil berarti prioritas lebih tinggi. Vektor $X$ tidak langsung menjadi jadwal; jadwal dibentuk oleh \textit{decoder} secara bertahap.
+
+    Pada langkah ke-$t$, \textit{decoder} membentuk himpunan operasi yang telah memenuhi presedensi $E_t$, kemudian memilih operasi dengan prioritas terkecil:
+    \begin{equation}
+        O_t^*=\arg\min_{O_{j,l}\in E_t}x_{\operatorname{idx}(j,l)}.
+        \label{eq:paper_priority_selection}
+    \end{equation}
+    Waktu \textit{release} operasi adalah
+    \begin{equation}
+        R_{j,l}=
+        \begin{cases}
+        A_{j,1}, & l=1,\\
+        C_{j,l-1}+T^{sail}_{j,l-1}, & l>1.
+        \end{cases}
+        \label{eq:paper_release}
+    \end{equation}
+    Setelah operasi dipilih, \textit{decoder} mencari waktu mulai paling awal yang memenuhi kapasitas dan pasang surut:
+    \begin{equation}
+        S_{j,l}=\min\{t\in\mathcal{H}:t\geq R_{j,l},\operatorname{Feas}_{j,l}(t)=1\}.
+        \label{eq:paper_start_time}
+    \end{equation}
+    Jika tidak ditemukan waktu layak pada horizon penjadwalan, solusi diberi penalti besar sehingga tidak dipilih sebagai solusi terbaik.
+
+    \subsection{CAOASSR}
+    CAOASSR mempertahankan struktur utama CAOA, yaitu inisialisasi populasi, pemilihan pemimpin stokastik, pembaruan posisi, peluruhan energi, dan reinisialisasi. Setiap agen pencari adalah vektor prioritas $X_i\in[0,1]^{n_{op}}$, dan nilai \textit{fitness} diperoleh hanya setelah vektor tersebut didekode menjadi jadwal.
+
+    Mekanisme SSR ditambahkan sebagai panduan pencarian berbasis solusi \textit{elite}. Solusi \textit{elite} yang \textit{feasible} disimpan dalam arsip dan digunakan untuk membentuk rentang panduan pada dimensi tertentu. Dimensi dengan sinyal kuat diarahkan ke area yang lebih prospektif, sedangkan dimensi dengan sinyal lemah tetap dieksplorasi. Selain itu, \textit{knowledge-guided reinitialization} membangkitkan ulang kandidat berdasarkan pola prioritas dari jadwal \textit{elite}. Dengan rancangan ini, SSR berfungsi sebagai pengarah eksploitasi, sementara reinisialisasi berbasis pengetahuan menjaga keragaman populasi.
+
+    \subsection{Desain Eksperimen}
+    Eksperimen utama menggunakan data bulan Januari dengan 624 operasi, 44 \textit{voyage}, 25 kapal, dan 72 \textit{machine}. Metode yang dibandingkan adalah FCFS sebagai \textit{baseline} operasional deterministik, GWO sebagai pembanding metaheuristik, CAOA sebagai algoritma dasar, dan CAOASSR sebagai algoritma usulan. Evaluasi stokastik dilakukan sebanyak 30 \textit{run} untuk setiap skenario jumlah agen $N=5$, $N=10$, dan $N=15$ menggunakan \textit{seed} 1--30. Metrik utama adalah \textit{total tardiness}; metrik pendukung meliputi \textit{max tardiness}, jumlah \textit{voyage} terlambat, \textit{runtime}, \textit{iteration-to-best}, dan status kelayakan jadwal.
+
+    \section{HASIL DAN PEMBAHASAN}
+    \subsection{Hasil Representatif}
+    Skenario pengujian mencakup rentang jadwal 13--961 jam dengan total waktu proses 2.793 jam. FCFS menghasilkan \textit{total tardiness} 359 jam dan 12 \textit{voyage} terlambat. Hasil ini menunjukkan bahwa aturan pelayanan berdasarkan kedatangan belum cukup untuk mengendalikan propagasi keterlambatan pada sistem dengan kapasitas dan pasang surut.
+
+    \begin{table}[H]
+    \centering
+    \caption{Perbandingan metrik kinerja hasil representatif}
+    \label{tab:paper_perbandingan_metode}
+    \renewcommand{\arraystretch}{1.2}
+    \scriptsize
+    \resizebox{\columnwidth}{!}{%
+    \begin{tabular}{@{}lrrrrl@{}}
+    \toprule
+    \textbf{Metrik} & \textbf{FCFS} & \textbf{GWO} & \textbf{CAOA} & \textbf{CAOASSR} & \textbf{Satuan} \\
+    \midrule
+    \textit{Total tardiness} & 359 & 277 & 269 & \textbf{265} & jam \\
+    \textit{Max tardiness} & 65 & \textbf{47} & \textbf{47} & \textbf{47} & jam \\
+    Jumlah \textit{voyage} terlambat & 12 & \textbf{11} & 12 & \textbf{11} & \textit{voyage} \\
+    Total \textit{congestion wait} & \textbf{206} & 281 & 297 & 295 & jam \\
+    \textit{Max congestion wait} & \textbf{20} & 50 & 50 & 50 & jam \\
+    Total \textit{tidal wait} & 125 & 133 & \textbf{89} & 102 & jam \\
+    \textit{Max tidal wait} & 73 & 73 & 73 & 73 & jam \\
+    \bottomrule
+    \end{tabular}
+    }
+    \end{table}
+
+    Berdasarkan Tabel \ref{tab:paper_perbandingan_metode}, seluruh metaheuristik menurunkan \textit{total tardiness} dibandingkan FCFS. CAOASSR menghasilkan nilai terendah, yaitu 265 jam. Dengan CAOASSR sebagai kontrol, penurunan terhadap FCFS sebesar 94 jam atau 26,18\%, terhadap GWO sebesar 12 jam atau 4,33\%, dan terhadap CAOA sebesar 4 jam atau 1,49\%. Nilai \textit{max tardiness} turun dari 65 jam pada FCFS menjadi 47 jam pada ketiga metaheuristik.
+
+    Perlu dicatat bahwa penurunan \textit{tardiness} tidak selalu sejalan dengan penurunan total waktu tunggu. Total \textit{congestion wait} pada CAOASSR naik menjadi 295 jam, lebih tinggi daripada FCFS. Namun, sebagian besar waktu tunggu tersebut berpindah ke \textit{voyage} yang masih memiliki \textit{slack}, sehingga tidak menambah nilai objektif. Dengan kata lain, optimasi tidak sekadar mengurangi waktu tunggu total, tetapi menempatkan waktu tunggu pada posisi yang dampaknya lebih kecil terhadap \textit{due time}.
+
+    \subsection{Kelayakan, Konvergensi, dan Stabilitas}
+    Seluruh \textit{run} CAOA, CAOASSR, dan GWO pada $N=5$, $N=10$, dan $N=15$ menghasilkan jadwal \textit{feasible}. Dengan demikian, perbandingan statistik dilakukan pada 270 jadwal valid, bukan pada hasil yang bercampur dengan kegagalan \textit{decoding}.
+
+    \begin{table}[H]
+    \centering
+    \caption{Statistik deskriptif \textit{total tardiness} pada eksperimen multi-\textit{run}}
+    \label{tab:paper_statistik_deskriptif}
+    \renewcommand{\arraystretch}{1.2}
+    \scriptsize
+    \resizebox{\columnwidth}{!}{%
+    \begin{tabular}{@{}llrrrrr@{}}
+    \toprule
+    \textbf{$N$} & \textbf{Algoritma} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{Min} & \textbf{Max} \\
+    \midrule
+    5 & CAOA & 269,57 & 3,60 & 268,50 & 265,00 & 277,00 \\
+    5 & CAOASSR & \textbf{267,17} & \textbf{1,91} & 266,50 & 265,00 & 274,00 \\
+    5 & GWO & 270,77 & 5,56 & 269,00 & 265,00 & 284,00 \\
+    10 & CAOA & 266,23 & 1,04 & 266,00 & 265,00 & 268,00 \\
+    10 & CAOASSR & \textbf{265,47} & \textbf{0,78} & 265,00 & 265,00 & 268,00 \\
+    10 & GWO & 269,80 & 5,98 & 266,00 & 265,00 & 283,00 \\
+    15 & CAOA & 265,43 & 0,63 & 265,00 & 265,00 & 267,00 \\
+    15 & CAOASSR & \textbf{265,07} & \textbf{0,25} & 265,00 & 265,00 & 266,00 \\
+    15 & GWO & 266,83 & 2,48 & 266,00 & 265,00 & 275,00 \\
+    \bottomrule
+    \end{tabular}
+    }
+    \end{table}
+
+    Tabel \ref{tab:paper_statistik_deskriptif} menunjukkan bahwa CAOASSR memperoleh rata-rata \textit{total tardiness} terendah pada seluruh nilai $N$. Standar deviasinya juga paling kecil, yaitu 1,91 pada $N=5$, 0,78 pada $N=10$, dan 0,25 pada $N=15$. Pola ini menunjukkan bahwa SSR dan \textit{knowledge-guided reinitialization} tidak hanya memperbaiki rata-rata solusi, tetapi juga membuat hasil antarseed lebih rapat.
+
+    \begin{figure*}[t]
+    \centering
+    \subfloat[$N=5$]{%
+        \includegraphics[width=0.32\textwidth]{file/artifacts/new_data/nonparametric/nonparametric_20260525_153644/convergence_mean_comparison.png}
+        \label{fig:paper_kurva_konvergensi_n5}
+    }\hfill
+    \subfloat[$N=10$]{%
+        \includegraphics[width=0.32\textwidth]{file/artifacts/new_data/nonparametric/nonparametric_20260525_153655/convergence_mean_comparison.png}
+        \label{fig:paper_kurva_konvergensi_n10}
+    }\hfill
+    \subfloat[$N=15$]{%
+        \includegraphics[width=0.32\textwidth]{file/artifacts/new_data/nonparametric/nonparametric_20260525_153711/convergence_mean_comparison.png}
+        \label{fig:paper_kurva_konvergensi_n15}
+    }
+    \caption{Kurva konvergensi rata-rata \textit{total tardiness} untuk CAOA, CAOASSR, dan GWO pada tiga variasi jumlah agen pencari.}
+    \label{fig:paper_kurva_konvergensi}
+    \end{figure*}
+
+    Pola konvergensi pada Gambar \ref{fig:paper_kurva_konvergensi} memperlihatkan bahwa seluruh algoritma mengalami penurunan nilai objektif yang tajam pada fase awal pencarian, kemudian memasuki fase perbaikan bertahap ketika populasi mulai berkumpul pada area solusi yang lebih baik. Pada $N=5$, CAOASSR berangkat dari rata-rata awal 337,07 jam dan mencapai rata-rata akhir 267,17 jam, dengan perbaikan absolut 69,90 jam atau 20,26\%. CAOA berakhir pada 269,57 jam, sedangkan GWO pada 270,77 jam. Dengan jumlah agen yang kecil, mekanisme SSR membantu CAOASSR mempertahankan arah eksploitasi yang lebih efektif tanpa kehilangan kemampuan menemukan perbaikan baru pada iterasi lanjut.
+
+    Pada $N=10$, jarak akhir antaralgoritma menjadi lebih jelas. CAOASSR mencapai rata-rata akhir 265,47 jam dari rata-rata awal 326,97 jam, sehingga perbaikannya sebesar 61,50 jam atau 18,49\%. CAOA berakhir pada 266,23 jam, sedangkan GWO masih berada pada 269,80 jam. Kurva ini menunjukkan bahwa tambahan agen memperkaya kandidat awal, tetapi keunggulan CAOASSR terutama berasal dari kemampuan mengarahkan dimensi prioritas menuju pola solusi \textit{elite}. GWO tetap memperlihatkan penurunan awal yang cepat, tetapi lebih mudah tertahan pada nilai akhir yang lebih tinggi.
+
+    Pada $N=15$, ketiga algoritma mencapai kualitas solusi yang lebih baik, tetapi CAOASSR tetap memberikan nilai akhir rata-rata terendah, yaitu 265,07 jam. Nilai tersebut dicapai dari rata-rata awal 320,77 jam dengan perbaikan absolut 55,70 jam atau 17,13\%. Median iterasi terbaik CAOASSR adalah 175,0, sedikit lebih cepat daripada CAOA sebesar 180,5, sedangkan GWO mencapai median iterasi terbaik 68,5. Walaupun GWO cenderung menemukan solusi terbaiknya lebih cepat, rata-rata akhirnya 266,83 jam masih lebih tinggi daripada CAOASSR dan CAOA. Dengan demikian, kecepatan konvergensi awal tidak selalu identik dengan kualitas solusi akhir; pada kasus ini, CAOASSR lebih lambat secara komputasi, tetapi menghasilkan pencarian yang lebih stabil dan lebih konsisten menuju nilai \textit{total tardiness} minimum.
+
+    Dari sisi \textit{runtime}, CAOASSR memiliki biaya komputasi tertinggi karena terdapat pembaruan \textit{elite archive}, panduan dimensi, dan reinisialisasi terarah. Pada $N=15$, rata-rata \textit{runtime} CAOASSR adalah 208,40 detik, lebih tinggi daripada CAOA 166,13 detik dan GWO 141,80 detik. Dengan demikian, CAOASSR memberikan pertukaran yang jelas: waktu komputasi lebih besar, tetapi kualitas dan stabilitas solusi lebih baik.
+
+    \subsection{Analisis Statistik}
+    Uji Friedman digunakan untuk menguji perbedaan global antaralgoritma. Karena metrik diminimalkan, peringkat lebih kecil menunjukkan performa lebih baik. Hasil uji pada Tabel \ref{tab:paper_friedman} menunjukkan bahwa seluruh skenario memiliki \textit{p-value} di bawah 0,05, sehingga terdapat perbedaan performa yang signifikan antara CAOA, CAOASSR, dan GWO.
+
+    \begin{table}[H]
+    \centering
+    \caption{Hasil uji Friedman}
+    \label{tab:paper_friedman}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabular}{@{}crrl@{}}
+    \toprule
+    \textbf{$N$} & \textbf{Statistik} & \textbf{\textit{p-value}} & \textbf{Keputusan} \\
+    \midrule
+    5 & 7,8679 & 0,0195660 & Signifikan \\
+    10 & 15,4615 & 0,0004391 & Signifikan \\
+    15 & 25,3243 & $3{,}17\times10^{-6}$ & Signifikan \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+
+    Uji lanjutan Wilcoxon signed-rank dengan koreksi Holm menggunakan CAOASSR sebagai kontrol. Seluruh perbandingan CAOASSR terhadap CAOA dan GWO menolak $H_0$. Selisih rata-rata CAOASSR terhadap CAOA adalah -2,4000 jam pada $N=5$, -0,7667 jam pada $N=10$, dan -0,3667 jam pada $N=15$. Terhadap GWO, selisih rata-ratanya adalah -3,6000 jam, -4,3333 jam, dan -1,7667 jam. Tanda negatif menunjukkan bahwa CAOASSR menghasilkan \textit{total tardiness} yang lebih rendah.
+
+    Ukuran efek Vargha--Delaney $A_{12}$ juga selalu lebih besar dari 0,5. Terhadap CAOA, nilai $A_{12}$ adalah 0,6950, 0,7150, dan 0,6522 untuk $N=5$, $N=10$, dan $N=15$. Terhadap GWO, nilainya 0,6494, 0,7450, dan 0,8422. Hal ini menunjukkan bahwa CAOASSR lebih sering menghasilkan \textit{total tardiness} yang lebih rendah dibandingkan algoritma pembanding.
+
+    Secara keseluruhan, peningkatan jumlah agen pencari memperbaiki kualitas solusi semua algoritma, tetapi juga meningkatkan runtime. Dalam konfigurasi eksperimen ini, $N=15$ memberikan kualitas dan stabilitas terbaik untuk CAOASSR, sedangkan $N=10$ dapat dipandang sebagai pilihan yang lebih seimbang karena rata-rata \textit{total tardiness} sudah rendah dengan runtime yang lebih kecil.
+
+    \section{KESIMPULAN}
+    Penelitian ini berhasil memformulasikan penjadwalan \textit{voyage} kapal penumpang PT. X sebagai varian JSSP dengan mempertimbangkan presedensi, waktu kedatangan, waktu layar, kapasitas pelabuhan, \textit{due time}, dan kendala pasang surut. Representasi \textit{random-key} dan \textit{decoder} deterministik mampu menjaga kelayakan jadwal, terbukti dari seluruh \textit{run} algoritma stokastik yang menghasilkan jadwal \textit{feasible}.
+
+    CAOASSR memberikan hasil terbaik pada konfigurasi eksperimen yang digunakan. Pada hasil representatif, CAOASSR menghasilkan \textit{total tardiness} 265 jam, lebih rendah daripada FCFS 359 jam, GWO 277 jam, dan CAOA 269 jam. Pada eksperimen multi-\textit{run}, CAOASSR memperoleh rata-rata \textit{total tardiness} terendah dan standar deviasi terkecil pada seluruh nilai $N$. Hasil uji Friedman, Wilcoxon dengan koreksi Holm, dan ukuran efek Vargha--Delaney mendukung bahwa perbedaan performa tersebut konsisten secara statistik. Kelemahan utama CAOASSR adalah runtime yang lebih tinggi, sehingga pengembangan berikutnya dapat diarahkan pada optimasi komputasi, model multiobjektif, dan penjadwalan ulang dinamis.
+
+    \section*{UCAPAN TERIMA KASIH}
+    Penulis mengucapkan terima kasih kepada Departemen Matematika Institut Teknologi Sepuluh Nopember dan PT. X atas dukungan data dan arahan yang diberikan dalam penyusunan penelitian ini.
+    
+    \section*{DAFTAR PUSTAKA}
+    \bibliographystyle{IEEEtran}
+    \bibliography{file/daftarPustaka}
+       
+\end{document}

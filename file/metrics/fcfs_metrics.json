@@ -1,0 +1,14 @@
+{
+    "total_tardiness": 359.0,
+    "max_tardiness": 65.0,
+    "late_voyage_count": 12,
+    "is_feasible": true,
+    "infeasible_reason": null,
+    "total_tidal_wait": 125.0,
+    "max_tidal_wait": 73.0,
+    "tidal_adjusted_operation_count": 13,
+    "total_congestion_wait": 206.0,
+    "max_congestion_wait": 20.0,
+    "congestion_adjusted_operation_count": 31,
+    "both_tidal_congestion_adjusted_operation_count": 0
+}

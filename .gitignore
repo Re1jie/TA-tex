@@ -12,3 +12,6 @@
 
 # Ignore output files
 Format Buku TA.pdf
+
+# Agent dotfiles
+.codex

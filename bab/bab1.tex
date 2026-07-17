@@ -1,47 +1,79 @@
 \hbadness=10000
 
 \chapter{PENDAHULUAN}
+
 \section{Latar Belakang}
-Moda transportasi kapal laut menyediakan sarana transportasi yang ekonomis dengan kapasitas muatan yang besar~\cite{zhao2024vessel}. Mengambil dari publikasi statistik transportasi laut oleh Badan Pusat Statistik (BPS) Indonesia, tercatat sebanyak 20 juta penumpang yang menggunakan kapal laut di tahun 2022, 24 juta di 2023, dan 30 juta di tahun 2024. Hal ini menunjukkan bahwa tren moda transportasi ini memiliki prospek yang menjanjikan untuk tahun berikutnya. Peningkatan dalam penggunaan moda transportasi ini juga diimbangi dengan timbulnya tantangan dalam pelaksanaannya. Salah satu tantangan yang dihadapi dalam jaringan pelayaran liner adalah permasalahan dalam keputusan operasional, spesifiknya adalah kemacetan di pelabuhan yang berakibat pada keterlambatan kapal untuk sandar di dermaga~\cite{dulebenets2021vessel, cheraghchi2018modeling}. Penelitian oleh~\cite{talley2016port} menyatakan bahwa keterlambatan pada suatu pelabuhan dapat memengaruhi pelabuhan yang lain dalam satu trayek jaringan yang terhubung. Propagasi keterlambatan yang disebabkan berdampak signifikan terhadap performa pelayaran kapal dan pelabuhan, dikarenakan faktor metrik ketepatan atau kepatuhan menyangkut pada reliabilitas jadwal~\cite{qu2024liner}. Hal ini diperkuat oleh penelitian yang dilakukan oleh~\cite{zhang2022schedule} bahwa industri pelayaran liner saat ini sedang dihadapkan dengan tantangan serius dalam reliabilitas jadwal, yang sering kali diperparah oleh efek propagasi keterlambatan antar pelabuhan. Oleh karena itu, penelitian mengenai optimasi penjadwalan yang mampu meningkatkan keandalan layanan menjadi sangat krusial.
+% Revisi Pak Mukhlash - Poin 1
+Moda transportasi kapal laut menyediakan sarana transportasi yang ekonomis dengan kapasitas muatan yang besar~\citep{zhao2024vessel}. Berdasarkan publikasi statistik transportasi laut oleh Badan Pusat Statistik (BPS) Indonesia, jumlah penumpang kapal laut tercatat sebanyak 20 juta penumpang pada tahun 2022, 24 juta penumpang pada tahun 2023, dan 30 juta penumpang pada tahun 2024~\citep{bps_transportasilaut_2024}. Peningkatan tersebut menunjukkan bahwa layanan pelayaran penumpang masih memiliki peran penting dalam sistem transportasi nasional. Namun, peningkatan aktivitas operasional tersebut juga menimbulkan tantangan dalam menjaga keandalan jadwal pelayaran.
 
-Untuk menjawab permasalahan tersebut, pada penelitian ini dimodelkan permasalahan sebagai \textit{Job Shop Scheduling Problem} (JSSP) dengan premis dasar dari penelitian oleh~\cite{lamorgese2019noncompact} yang menggeneralisir bahwa JSSP dapat diimplementasikan pada permasalahan dalam operasional transportasi dengan tujuan untuk memaksimalkan atau meminimalisir suatu tujuan tertentu. Dalam kasus ini, formulasi JSSP digunakan sebagai konstruksi model matematis dengan fungsi tujuan untuk meminimalkan total waktu keterlambatan dari jadwal pelayaran liner kapal penumpang. Setiap kapal dipandang sebagai \textit{job} yang harus diproses melalui urutan pelabuhan yang ditentukan, dan setiap pelabuhan sebagai \textit{machine} dengan kapasitas layanan terbatas. Kompleksitas penjadwalan pelayaran liner meningkat secara eksponensial seiring bertambahnya dimensi masalah, mengakibatkan ruang pencarian solusi menjadi sangat besar. Permasalahan ini tergolong kelas \textit{NP-hard} sehingga sulit diselesaikan menggunakan metode eksak~\cite{aslam2021dynamic,jiang2020simultaneous}. Maka dari itu, muncul berbagai penelitian terkini dengan mengaplikasikan penyelesaian secara aproksimasi untuk mendapatkan solusi optimal dari permasalahan \textit{NP-hard}, dengan waktu komputasi wajar.
+% Revisi Pak Mukhlash - Poin 1
+Salah satu tantangan utama dalam jaringan pelayaran \textit{liner} adalah keterlambatan kapal akibat keterbatasan kapasitas layanan pelabuhan dan kemacetan operasional di dermaga~\citep{dulebenets2021vessel, cheraghchi2018modeling}. Keterlambatan pada suatu pelabuhan tidak hanya berdampak secara lokal, tetapi dapat memengaruhi pelabuhan berikutnya dalam satu jaringan trayek yang saling terhubung~\citep{talley2016port}. Propagasi keterlambatan tersebut berdampak terhadap reliabilitas jadwal, yang merupakan salah satu indikator penting dalam performa layanan pelayaran~\citep{qu2024liner}. Kondisi ini sejalan dengan penelitian~\citep{zhang2022schedule} yang menyatakan bahwa industri pelayaran \textit{liner} masih menghadapi tantangan serius dalam menjaga reliabilitas jadwal akibat efek keterlambatan antarpelabuhan.
 
-Survey terbaru yang dibahas oleh~\cite{abdolrazzagh2024review} menunjukkan bahwa metodologi penyelesaian dalam JSSP dapat diklasifikasikan menjadi tiga kategori: metode eksak, algoritma heuristik, dan algoritma metaheuristik. Dalam kasus penjadwalan pelayaran liner yang bersifat \textit{NP-hard}, pendekatan dengan metaheuristik menjadi pilihan yang populer karena kapabilitasnya untuk menghasilkan solusi yang lebih baik dibandingkan dengan algoritma heuristik. Berdasarkan tinjauan tersebut, pendekatan dengan melakukan hibridasi pada algoritma metaheuristik terbukti memberikan performa terbaik dalam penyelesaian JSSP dibandingkan dengan algoritma tunggal. Oleh karena itu, penelitian ini mengusulkan penyelesaian JSSP menggunakan algoritma metaheuristik terbaru, \textit{Crocodile Ambush Optimization Algorithm} (CAOA), yang diintegrasikan dengan mekanisme \textit{Search Space Reduction} (SSR). Mekanisme SSR berfungsi mengidentifikasi area prospektif dan membuang informasi yang tidak relevan guna mempercepat konvergensi populasi~\cite{huang2024pc, xu2025crocodile}.
+Permasalahan tersebut menunjukkan bahwa penjadwalan pelayaran \textit{liner} dapat dipandang sebagai persoalan optimasi. Dalam penelitian ini, permasalahan penjadwalan perjalanan atau \textit{voyage} kapal penumpang dimodelkan sebagai varian \textit{Job Shop Scheduling Problem} (JSSP). Pemodelan ini didasarkan pada gagasan bahwa JSSP dapat digunakan untuk merepresentasikan persoalan operasional transportasi dengan tujuan memaksimalkan atau meminimalkan ukuran kinerja tertentu~\citep{lamorgese2019noncompact}. Pada konteks penelitian ini, setiap \textit{voyage} kapal dipandang sebagai \textit{job}, sedangkan kunjungan pelabuhan dalam \textit{voyage} tersebut dipandang sebagai rangkaian operasi yang harus diproses pada pelabuhan sebagai \textit{machine}. Fungsi tujuan yang digunakan adalah meminimalkan total keterlambatan atau \textit{total tardiness}.
 
-Dengan dilakukannya penelitian ini, diharapkan penerapan dari metode hibridasi algoritma metaheuristik CAOA dengan teknik reduksi ruang pencarian ke dalam formulasi JSSP dapat menghasilkan kualitas jadwal pelayaran dengan total waktu keterlambatan yang minimal, serta dengan waktu komputasi yang efisien.
+% Revisi Pak Mukhlash - Poin 1
+Penjadwalan dengan struktur JSSP memiliki kompleksitas tinggi karena melibatkan urutan operasi, keterbatasan kapasitas sumber daya, dan ruang pencarian solusi yang besar. Aturan penjadwalan konvensional seperti \textit{first-come first-served} (FCFS) dinilai tidak lagi memadai untuk menangani kompleksitas batasan operasional~\citep{xu2026joint}. Permasalahan ini termasuk dalam kelas \textit{NP-hard}, sehingga penyelesaian menggunakan metode eksak dapat membutuhkan waktu komputasi yang tinggi pada skala masalah yang besar~\citep{aslam2021dynamic, jiang2020simultaneous}. Oleh karena itu, pendekatan aproksimasi dengan menggunakan algoritma metaheuristik banyak digunakan untuk memperoleh solusi berkualitas baik dalam waktu komputasi yang lebih wajar.
+
+Survei oleh~\citep{abdolrazzagh2024review} menunjukkan bahwa metode penyelesaian JSSP dapat diklasifikasikan ke dalam metode eksak dan aproksimasi. Pada permasalahan penjadwalan berskala besar, algoritma metaheuristik menjadi salah satu pendekatan yang banyak digunakan karena kemampuannya mengeksplorasi ruang solusi secara fleksibel. Selain itu, hibridisasi metaheuristik juga banyak dikembangkan untuk meningkatkan keseimbangan antara eksplorasi dan eksploitasi dalam proses pencarian solusi.
+
+Berdasarkan latar belakang tersebut, penelitian ini mengevaluasi penggunaan \textit{Crocodile Ambush Optimization Algorithm} (CAOA), yaitu algoritma metaheuristik yang terinspirasi dari perilaku penyergapan buaya~\citep{xu2025crocodile}, untuk mencari prioritas penjadwalan pada representasi \textit{random-key}. Algoritma tersebut kemudian dikembangkan dengan mekanisme \textit{Search Space Reduction} (SSR) yang dalam penelitian ini diadaptasi sebagai \textit{search guidance} berbasis informasi \textit{elite} pada dimensi tertentu, bukan sebagai pemotongan ruang pencarian global yang permanen. Algoritma hibrida CAOA dengan mekanisme \textit{Search Space Reduction} selanjutnya disebut sebagai CAOASSR. Melalui pemisahan antara \textit{optimizer} dan \textit{decoder}, penelitian ini mengevaluasi apakah integrasi \textit{search guidance} dan \textit{knowledge-guided reinitialization} mampu meningkatkan kualitas solusi dan stabilitas pencarian dibandingkan CAOA standar dan GWO pada konfigurasi eksperimen yang digunakan.
 
 \section{Rumusan Masalah}
-Berdasarkan latar belakang yang telah dibahas sebelumnya, didapat rumusan masalah pada topik ini adalah sebagai berikut.
+
+Berdasarkan latar belakang yang telah diuraikan, rumusan masalah dalam penelitian ini adalah sebagai berikut.
 \begin{enumerate}
-    \item Bagaimana permasalahan penjadwalan pelayaran liner kapal penumpang dapat direpresentasikan sebagai \textit{Job Shop Scheduling Problem} (JSSP)?
-    \item Bagaimana penerapan algoritma \textit{Crocodile Ambush Optimization Algorithm} (CAOA) dengan mekanisme \textit{Search Space Reduction} dalam menyelesaikan permasalahan JSSP tersebut?
-    \item Bagaimana kinerja algoritma CAOA dengan mekanisme \textit{Search Space Reduction} ditinjau dari \textit{total tardiness}, \textit{iteration-to-best}, \textit{convergence slope} dan \textit{runtime} yang dihasilkan?
+    \item Bagaimana permasalahan penjadwalan \textit{voyage} kapal penumpang dapat direpresentasikan sebagai varian \textit{Job Shop Scheduling Problem} (JSSP) dengan mempertimbangkan \textit{precedence constraint}, \textit{arrival time}, \textit{sailing time}, kapasitas pelabuhan terbatas, \textit{due time} setiap \textit{voyage}, dan kendala pasang surut?
+
+    \item Bagaimana hibridasi algoritma \textit{Crocodile Ambush Optimization Algorithm} dengan mekanisme \textit{Search Space Reduction} dapat diterapkan pada representasi \textit{random-key} dan \textit{decoder} untuk menghasilkan jadwal pelayaran yang \textit{feasible} pada permasalahan JSSP penjadwalan \textit{voyage} kapal penumpang?
+
+    \item Bagaimana kinerja CAOASSR dibandingkan dengan CAOA standar, GWO, dan \textit{baseline} FCFS berdasarkan \textit{total tardiness}, efisiensi komputasi, perilaku konvergensi, kelayakan jadwal, dan hasil uji statistik nonparametrik untuk algoritma stokastik?
 \end{enumerate}
+
 \section{Batasan Masalah}
-Agar penelitian ini lebih terarah dan fokus pada tujuan utama optimasi penjadwalan, ditetapkan beberapa batasan masalah dan asumsi model sebagai berikut:
+
+Agar penelitian lebih terarah dan sesuai dengan ruang lingkup model yang dikembangkan, ditetapkan beberapa batasan masalah sebagai berikut.
 \begin{enumerate}
-    \item Penelitian ini difokuskan secara spesifik pada armada kapal penumpang yang dioperasikan oleh PT. PELNI (Persero). Kapal diklasifikasikan berdasarkan kapasitas angkut menjadi tiga kategori: Tipe 2000, Tipe 1000, dan Tipe 500. Masing-masing tipe memiliki karakteristik durasi sandar minimum yang berbeda, spesifik pada pelabuhan asal sebagai prasyarat kesiapan operasional.
-    
-    \item Dalam pemetaan ke model JSSP, setiap pelabuhan dipandang sebagai mesin dengan kapasitas layanan terbatas, di mana pelabuhan reguler dimodelkan memiliki satu fasilitas tambatan, sedangkan pelabuhan \textit{hub} dimodelkan memiliki dua fasilitas tambatan untuk mengakomodasi volume trafik yang lebih tinggi. Akibat keterbatasan ini, antrean akan terbentuk secara otomatis apabila permintaan sandar melebihi kapasitas dermaga yang tersedia pada jendela waktu tertentu.
-    
-    \item Optimasi dilakukan dengan fungsi tujuan tunggal yaitu meminimalkan total waktu keterlambatan. Faktor ekonomi seperti biaya bahan bakar, biaya sandar pelabuhan, serta perhitungan emisi karbon tidak dimasukkan dalam fungsi tujuan model ini.
-    
-    \item Kendala operasional akibat fluktuasi pasang surut air laut diperhitungkan sebagai \textit{hard constraint time windows} pada pelabuhan-pelabuhan spesifik yang memiliki batasan kedalaman alur. Kapal hanya diizinkan sandar jika ketinggian air pada horizon waktu t memenuhi syarat draft minimum kapal ($h_t \geq d_{\min}$).
-    
-    \item Kinerja algoritma dievaluasi berdasarkan dua indikator utama, yaitu kualitas solusi dari nilai fungsi objektif yang diperoleh dan juga efisiensi komputasi. Aspek manajerial seperti rotasi kru kapal atau manajemen kargo berada di luar lingkup evaluasi penelitian ini.
+    \item Penelitian ini difokuskan pada penjadwalan \textit{voyage} kapal penumpang PT. PELNI (Persero) berdasarkan data historis yang telah diproses ke dalam format JSSP. Data yang digunakan mencakup informasi kapal, \textit{voyage}, urutan kunjungan pelabuhan, waktu kedatangan, waktu keberangkatan, durasi sandar, dan waktu pelayaran antaroperasi.
+
+    \item Satu \textit{job} dalam model direpresentasikan sebagai satu \textit{voyage} kapal, yaitu kombinasi antara identitas kapal dan nomor \textit{voyage}. Identitas kapal saja tidak cukup untuk membedakan satu \textit{job} dengan \textit{job} lainnya, karena satu kapal dapat memiliki beberapa \textit{voyage} dalam horizon penjadwalan yang digunakan. Setiap \textit{voyage} diperlakukan sebagai unit penjadwalan tersendiri yang terdiri atas rangkaian operasi kunjungan pelabuhan.
+
+    \item Setiap \textit{job} terdiri atas rangkaian operasi kunjungan pelabuhan yang harus mengikuti urutan historisnya. Model tidak melakukan optimasi pemilihan rute kapal. Urutan kunjungan pelabuhan pada setiap \textit{voyage} dianggap telah diketahui dan tidak diubah oleh algoritma. \textit{Optimizer} hanya menentukan prioritas penjadwalan antaroperasi yang telah memenuhi syarat presedensi.
+
+    \item Setiap pelabuhan dimodelkan sebagai \textit{machine} dengan kapasitas layanan terbatas. Kapasitas pelabuhan direpresentasikan melalui jumlah \textit{berth} yang tersedia. Konflik penggunaan pelabuhan terjadi apabila jumlah operasi yang berlangsung secara bersamaan melebihi kapasitas layanan yang tersedia.
+
+    \item Kendala operasional akibat pasang surut air laut dimodelkan sebagai \textit{hard constraint} berbasis jendela waktu \textit{feasible} pada pelabuhan dan kapal tertentu. Jadwal yang melanggar kendala pasang surut dianggap tidak \textit{feasible} dan tidak diterima sebagai solusi valid.
+
+    \item Pada mode pasang surut \textit{sandar}, operasi dianggap memenuhi kendala apabila interval sandar $[S_{j,l}, C_{j,l})$ memiliki irisan minimal satu jam dengan setidaknya satu \textit{tidal feasible window} mentah. Asumsi ini digunakan karena pada konteks operasional penelitian, kapal membutuhkan sedikitnya satu jam kondisi pasang surut yang \textit{feasible} untuk mendukung proses bongkar muat. Dengan demikian, penelitian ini tidak mensyaratkan seluruh interval sandar berada sepenuhnya di dalam satu jendela pasang surut.
+
+    \item Fungsi tujuan yang digunakan adalah fungsi tujuan tunggal, yaitu meminimalkan \textit{total tardiness} pada \textit{level} \textit{voyage}. \textit{Tardiness} dihitung sebagai selisih positif antara waktu selesai \textit{voyage} dan \textit{due time} dari \textit{voyage} tersebut.
+
+    \item Faktor ekonomi seperti biaya bahan bakar, biaya sandar pelabuhan, biaya operasional kapal, serta perhitungan emisi karbon tidak dimasukkan ke dalam fungsi tujuan. Selain itu, aspek manajerial seperti rotasi kru kapal, prioritas komersial, manajemen kargo, ketidakpastian cuaca, dan perubahan jadwal yang bersifat \textit{real-time} berada di luar ruang lingkup penelitian ini.
+
+    \item Kinerja algoritma dievaluasi berdasarkan \textit{total tardiness} sebagai metrik kualitas solusi utama, serta \textit{max tardiness}, jumlah \textit{voyage} terlambat, \textit{runtime}, \textit{iteration-to-best}, perilaku konvergensi, dan status kelayakan jadwal sebagai metrik pendukung. FCFS digunakan sebagai \textit{baseline} operasional deterministik, sedangkan uji statistik \textit{multi-run} utama hanya diterapkan pada CAOASSR, CAOA standar, dan GWO.
+
+    \item Perbandingan performa algoritma stokastik dilakukan menggunakan statistik deskriptif dan uji statistik nonparametrik. Uji \textit{Friedman} digunakan sebagai uji global, sedangkan uji \textit{Wilcoxon signed-rank}, koreksi \textit{Holm}, dan ukuran efek Vargha--Delaney $A_{12}$ digunakan untuk analisis perbandingan berpasangan berdasarkan \textit{seed} yang sama.
 \end{enumerate}
+
 \section{Tujuan}
-Tujuan yang ingin dicapai dalam penelitian ini adalah:
+
+Tujuan yang ingin dicapai dalam penelitian ini adalah sebagai berikut.
 \begin{enumerate}
-    \item Memformulasikan permasalahan penjadwalan pelayaran liner kapal penumpang ke dalam model \textit{Job Shop Scheduling Problem} (JSSP) dengan mempertimbangkan urutan kunjungan pelabuhan dan keterbatasan kapasitas layanan.
-    \item Merancang dan mengimplementasikan pendekatan penyelesaian JSSP menggunakan algoritma \textit{Crocodile Ambush Optimization Algorithm} (CAOA) yang diintegrasikan dengan mekanisme \textit{Search Space Reduction} (SSR) untuk meminimalkan total waktu keterlambatan jadwal pelayaran.
-    \item Menganalisis kualitas solusi dan efisiensi komputasi yang dihasilkan oleh algoritma \textit{hybrid} CAOA-SSR berdasarkan luaran \textit{total tardiness}, \textit{iteration-to-best}, \textit{convergence slope} dan \textit{runtime} yang diperoleh.
+    \item Memformulasikan permasalahan penjadwalan \textit{voyage} kapal penumpang sebagai varian \textit{Job Shop Scheduling Problem} (JSSP) dengan mempertimbangkan urutan operasi pelabuhan, \textit{arrival time}, \textit{sailing time}, kapasitas pelabuhan terbatas, \textit{due time} setiap \textit{voyage}, dan kendala pasang surut.
+
+    \item Mengembangkan dan menerapkan algoritma hibrida CAOASSR pada representasi \textit{random-key} dan \textit{decoder} untuk menghasilkan jadwal pelayaran yang \textit{feasible} pada permasalahan JSSP penjadwalan \textit{voyage} kapal penumpang dengan tujuan meminimalkan \textit{total tardiness}.
+
+    \item Menganalisis kualitas solusi, stabilitas, kelayakan jadwal, dan efisiensi komputasi dari algoritma CAOASSR melalui perbandingan terhadap CAOA standar, GWO, dan \textit{baseline} operasional FCFS berdasarkan \textit{total tardiness}, \textit{max tardiness}, jumlah \textit{voyage} terlambat, \textit{iteration-to-best}, \textit{runtime}, serta uji statistik nonparametrik untuk algoritma stokastik.
 \end{enumerate}
 
 \section{Manfaat}
-Penelitian ini diharapkan dapat memberikan manfaat sebagai berikut:
-\begin{enumerate}
-    \item Penelitian ini diharapkan dapat memberikan kontribusi akademis berupa penerapan formulasi \textit{Job Shop Scheduling Problem} (JSSP) pada konteks penjadwalan pelayaran liner kapal penumpang, serta menjadi referensi tambahan dalam pengembangan dan penerapan algoritma metaheuristik hibrida pada permasalahan optimasi penjadwalan yang bersifat \textit{NP-hard}.
 
-    \item Penelitian ini diharapkan dapat memberikan gambaran solusi penjadwalan pelayaran dengan total waktu keterlambatan yang minimal, dengan memperhatikan aspek biaya komputasi yang efisien. Sehingga dapat dijadikan sebagai alternatif maupun pertimbangan dalam pengambilan keputusan operasional penjadwalan pelayaran kapal penumpang.
+Penelitian ini diharapkan dapat memberikan manfaat sebagai berikut.
+\begin{enumerate}
+    \item Memberikan kontribusi akademis berupa formulasi permasalahan penjadwalan \textit{voyage} kapal penumpang sebagai varian \textit{Job Shop Scheduling Problem} (JSSP) dengan mempertimbangkan batasan operasional seperti urutan operasi, kapasitas pelabuhan terbatas, waktu pelayaran antaroperasi, \textit{due time} setiap \textit{voyage}, dan kendala pasang surut.
+
+    \item Memberikan kontribusi metodologis melalui pengembangan algoritma hibrida CAOASSR untuk menyelesaikan permasalahan penjadwalan yang memiliki ruang pencarian besar dan kompleks.
+
+    \item Memberikan kerangka penyelesaian berbasis algoritma metaheuristik untuk menghasilkan jadwal pelayaran yang \textit{feasible} dengan tujuan meminimalkan \textit{total tardiness}.
+
+    \item Memberikan gambaran alternatif penyelesaian penjadwalan \textit{voyage} kapal penumpang yang dapat menjadi bahan pertimbangan dalam pengembangan sistem pendukung keputusan operasional penjadwalan pelayaran.
 \end{enumerate}

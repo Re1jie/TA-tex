@@ -1,0 +1,3 @@
+control,comparator,n_control,n_comparator,common_seed_count,control_better_seed_count,tie_seed_count,control_worse_seed_count,mean_delta,median_delta,wilcoxon_statistic,wilcoxon_p_value,wilcoxon_method,wilcoxon_significant_alpha,a12_control_better,a12_magnitude,interpretation,holm_adjusted_p_value,holm_threshold,holm_reject_alpha,decision
+CAOASSR,CAOA,30,30,30,10,19,1,-0.36666666666666664,0.0,5.0,0.007974100561232128,scipy,True,0.6522222222222223,medium,A12 > 0.5 favors CAOASSR; lower total tardiness is better.,0.007974100561232128,0.05,True,reject_h0
+CAOASSR,GWO,30,30,30,20,10,0,-1.7666666666666666,-1.0,0.0,5.767360684442694e-05,scipy,True,0.8422222222222222,large,A12 > 0.5 favors CAOASSR; lower total tardiness is better.,0.00011534721368885388,0.025,True,reject_h0

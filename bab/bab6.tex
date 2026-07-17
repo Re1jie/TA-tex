@@ -1,0 +1,24 @@
+\chapter{KESIMPULAN DAN SARAN}
+
+\section{Kesimpulan}
+Berdasarkan tujuan penelitian, implementasi, dan hasil eksperimen yang telah dilakukan, kesimpulan dalam penelitian ini dapat diringkas sebagai berikut.
+
+\begin{enumerate}
+    \item Penjadwalan \textit{voyage} kapal penumpang berhasil diformulasikan sebagai varian \textit{Job Shop Scheduling Problem} (JSSP). \textit{Voyage} direpresentasikan sebagai \textit{job}, kunjungan pelabuhan sebagai operasi, serta pelabuhan atau fasilitas layanan sebagai \textit{machine}. Formulasi ini mampu memuat urutan operasi, waktu kedatangan, waktu pelayaran, kapasitas pelabuhan, \textit{due time}, dan kendala pasang surut, sehingga dapat merepresentasikan 624 operasi dari 44 \textit{voyage} pada 25 kapal dan 72 \textit{machine}.
+
+    \item Algoritma hibrida CAOASSR dapat diterapkan pada representasi \textit{random-key} dan \textit{decoder} untuk menghasilkan jadwal pelayaran yang \textit{feasible}. Representasi \textit{random-key} mengubah ruang pencarian kontinu menjadi urutan prioritas operasi, sedangkan \textit{decoder} menerjemahkannya menjadi jadwal diskrit yang memenuhi kendala operasional. Seluruh \textit{run} pada CAOA, CAOASSR, dan GWO untuk skenario \(N=5\), \(N=10\), dan \(N=15\) menghasilkan jadwal \textit{feasible}, sehingga mekanisme \textit{decoder} berhasil menjaga kelayakan solusi selama proses pencarian.
+
+    \item Hasil evaluasi menunjukkan bahwa CAOASSR memberikan kualitas solusi dan stabilitas terbaik dibandingkan CAOA, GWO, dan FCFS. Pada hasil representatif, CAOASSR memperoleh \textit{total tardiness} 265 jam, lebih rendah dibandingkan FCFS sebesar 359 jam, GWO sebesar 277 jam, dan CAOA sebesar 269 jam. Pada eksperimen \textit{multi-run}, CAOASSR juga menghasilkan rata-rata \textit{total tardiness} terendah dan standar deviasi terkecil pada seluruh variasi \(N\). Uji Friedman, Wilcoxon dengan koreksi Holm, dan ukuran efek Vargha--Delaney menunjukkan bahwa perbedaan kinerja tersebut signifikan dan mengarah pada keunggulan CAOASSR. Meskipun demikian, CAOASSR membutuhkan waktu komputasi lebih tinggi, sehingga pemilihan parameter \(N\) perlu mempertimbangkan keseimbangan antara kualitas solusi, stabilitas, dan runtime.
+\end{enumerate}
+
+% Revisi Pak Muhklash - Poin 2
+\section{Saran}
+Berdasarkan hasil penelitian dan batasan yang digunakan, beberapa saran untuk pengembangan penelitian selanjutnya adalah sebagai berikut.
+
+\begin{enumerate}
+    \item Penelitian selanjutnya dapat memperluas fungsi objektif menjadi pendekatan multiobjektif. Selain \textit{total tardiness}, aspek lain seperti biaya operasional kapal, biaya sandar, konsumsi bahan bakar, emisi, pemerataan beban pelabuhan, atau prioritas layanan tertentu dapat dimasukkan agar jadwal yang dihasilkan lebih sesuai dengan kebutuhan pengambilan keputusan operasional.
+
+    \item Efisiensi komputasi CAOA-SSR dapat ditingkatkan melalui optimasi proses \textit{decoding} dan juga evaluasi \textit{fitness} secara paralel. Pengembangan ini ditujukan untuk meningkatkan efisiensi komputasi dengan tetap mempertahankan kualitas solusi yang dihasilkan algoritma.
+
+    \item Hasil algoritma dapat diintegrasikan ke dalam prototipe sistem pendukung keputusan yang menyediakan visualisasi, indikator keterlambatan, konflik kapasitas, dan dampak pasang surut. Integrasi tersebut akan memudahkan evaluasi jadwal oleh pengguna operasional dan membantu membandingkan beberapa alternatif jadwal secara interaktif.
+\end{enumerate}

@@ -1,5 +1,583 @@
-\chapter{KESIMPULAN DAN SARAN}
+\chapter{HASIL DAN PEMBAHASAN}
 
-\section{Kesimpulan}
+\section{Gambaran Umum Skenario Pengujian}
+Skenario pengujian pada bab ini dilakukan untuk mengevaluasi kinerja metode penjadwalan pada data operasional yang telah diproses menjadi kumpulan operasi, kapal, dan \textit{machine} yang relevan dengan sistem. Eksperimen berfokus pada pembentukan \textit{timetable} yang mempertimbangkan urutan operasi, ketersediaan fasilitas, waktu proses, kapasitas layanan, serta kendala pasang surut.
 
-\section{Saran}
+Metode yang dianalisis terdiri atas simulasi \textit{First-Come First-Served} (FCFS) sebagai \textit{baseline} operasional, Grey Wolf Optimizer (GWO) sebagai algoritma metaheuristik pembanding, CAOA sebagai algoritma optimasi utama, serta CAOASSR sebagai pengembangan CAOA dengan mekanisme \textit{Search Space Reduction}. Dengan demikian, hasil yang dianalisis tidak hanya berupa nilai objektif akhir, tetapi juga mencakup pola waktu tunggu, keterlambatan, konvergensi, dan konsistensi performa antaralgoritma.
+
+\begin{table}[H]
+    \centering
+    \caption{Karakteristik jadwal}
+    \label{tab:karakteristik_jadwal}
+    \begin{tabularx}{\textwidth}{@{}lrlX@{}}
+        \toprule
+        \textbf{Karakteristik} & \textbf{Nilai} & \textbf{Satuan} & \textbf{Interpretasi} \\
+        \midrule
+        Jumlah operasi & 624 & operasi & Banyaknya baris operasi yang ditempatkan pada \textit{timetable}. \\
+        Jumlah pasangan \texttt{job\_id}--\textit{voyage} & 44 & \textit{voyage} & Banyaknya identitas \textit{voyage} yang muncul pada \textit{timetable} hasil pemetaan. \\
+        Jumlah \texttt{job\_id} unik & 44 & \texttt{job\_id} & Banyaknya \texttt{job\_id} yang digunakan sebagai identitas \textit{job} pada hasil pemetaan. \\
+        Jumlah \textit{machine} terpakai & 72 & \textit{machine} & Banyaknya fasilitas/mesin yang digunakan dalam jadwal. \\
+        Rentang waktu jadwal & 13--961 & jam & Jadwal dimulai pada waktu 13 dan selesai pada waktu 961. \\
+        Total waktu proses & 2.793 & jam & Akumulasi durasi proses seluruh operasi. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:karakteristik_jadwal}, skenario pengujian mencakup 624 operasi dari 44 pasangan \texttt{job\_id}--\textit{voyage} dan menggunakan 72 \textit{machine}. Rentang waktu jadwal berada pada interval 13 hingga 961 jam, dengan total waktu proses sebesar 2.793 jam. Karakteristik ini menunjukkan bahwa skenario pengujian memiliki kepadatan layanan dan kendala pasang surut yang perlu dipertimbangkan dalam proses penjadwalan.
+
+\section{\textit{Baseline} Operasional dengan Simulasi FCFS}
+Simulasi penjadwalan dengan aturan \textit{First-Come First-Served} (FCFS) digunakan sebagai \textit{baseline} operasional awal untuk merepresentasikan pola pelayanan berdasarkan urutan kedatangan pada sistem. Dalam konteks ini, FCFS tidak diperlakukan sebagai metode optimasi, melainkan sebagai pendekatan simulasi teknis untuk menggambarkan kondisi awal sebelum dilakukan proses optimasi. Dengan demikian, hasil simulasi FCFS berfungsi sebagai acuan untuk mengidentifikasi sumber masalah awal pada jadwal operasional.
+
+\begin{table}[H]
+    \centering
+    \caption{Ringkasan metrik hasil simulasi FCFS}
+    \label{tab:ringkasan_fcfs}
+    \begin{tabularx}{\textwidth}{@{}lrlX@{}}
+        \toprule
+        \textbf{Metrik} & \textbf{Nilai} & \textbf{Satuan} & \textbf{Keterangan} \\
+        \midrule
+        \textit{Total tardiness} & 359 & jam & Akumulasi keterlambatan seluruh \textit{voyage} pada hasil simulasi. \\
+        \textit{Max tardiness} & 65 & jam & Keterlambatan terbesar yang dialami oleh satu \textit{voyage}. \\
+        Jumlah \textit{voyage} terlambat & 12 & \textit{voyage} & Banyaknya \textit{voyage} yang memiliki keterlambatan positif berdasarkan evaluasi jadwal. \\
+        Operasi dengan \textit{congestion wait} & 31 & operasi & Operasi yang harus menunggu karena antrean/kepadatan layanan. \\
+        Total \textit{congestion wait} & 206 & jam & Akumulasi waktu tunggu akibat konflik kapasitas atau antrean layanan pada \textit{machine}. \\
+        \textit{Max congestion wait} & 20 & jam & Waktu tunggu antrean terbesar yang terjadi pada satu operasi. \\
+        Operasi dengan \textit{tidal wait} & 13 & operasi & Operasi yang terdampak penyesuaian akibat jendela pasang surut. \\
+        Total \textit{tidal wait} & 125 & jam & Akumulasi waktu tunggu akibat penyesuaian terhadap kendala pasang surut. \\
+        \textit{Max tidal wait} & 73 & jam & Waktu tunggu pasang surut terbesar yang terjadi pada satu operasi. \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:ringkasan_fcfs}, simulasi FCFS menghasilkan \textit{total tardiness} sebesar 359 jam dan \textit{max tardiness} sebesar 65 jam. Selain itu, terdapat 12 \textit{voyage} yang mengalami keterlambatan positif. Hasil ini menunjukkan bahwa masalah awal pada jadwal tidak hanya muncul pada satu operasi tertentu, tetapi tersebar pada beberapa \textit{voyage}. Dari sisi total waktu tunggu, \textit{congestion wait} sebesar 206 jam lebih tinggi dibandingkan \textit{tidal wait} sebesar 125 jam. Dengan demikian, sumber masalah awal pada skenario simulasi kuat dipengaruhi oleh kepadatan layanan atau konflik kapasitas pada \textit{machine}, meskipun kendala pasang surut tetap memberikan pengaruh pada operasi tertentu.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{foto/gantt/fcfs_tardiness_top3jobs_3ops_gantt.png}
+    \caption{Visualisasi \textit{gantt chart} tiga \textit{job} kritis yang diamati pada skenario FCFS}
+    \label{fig:visualisasi}
+\end{figure}
+
+Pada~\ref{fig:visualisasi}, garis putus-putus merepresentasikan \textit{due time} untuk setiap \textit{voyage} yang dianalisis. Visualisasi tersebut menampilkan tiga \textit{job} kritis yang diamati pada FCFS, yaitu \textit{job} 39 \textit{voyage} 1, \textit{job} 42 \textit{voyage} 2, dan \textit{job} 28 \textit{voyage} 2. Ketiganya memiliki \textit{tardiness} masing-masing sebesar 65 jam, 61 jam, dan 50 jam. Selain itu, terdapat operasi yang mengalami \textit{congestion wait}, sehingga keterlambatan tidak hanya dipengaruhi oleh durasi proses, tetapi juga oleh keterbatasan kapasitas layanan pada fasilitas tertentu.
+
+\section{Hasil Optimasi CAOA dan CAOASSR}
+Pada tahap optimasi utama, data operasional dijadwalkan menggunakan algoritma CAOA dan CAOASSR. CAOA digunakan sebagai algoritma dasar, sedangkan CAOASSR digunakan sebagai pengembangan CAOA dengan mekanisme \textit{Search Space Reduction}. Selain kedua algoritma tersebut, GWO juga digunakan sebagai algoritma metaheuristik pembanding pada analisis statistik multi-\textit{run}. Namun, pembahasan visual jadwal pada bagian ini difokuskan pada CAOA dan CAOASSR karena keduanya menjadi objek utama pengembangan dalam penelitian. Berdasarkan fokus tersebut, ringkasan metrik hasil optimasi CAOA dan CAOASSR disajikan pada~\ref{tab:ringkasan_caoa} dan~\ref{tab:ringkasan_caoassr}.
+
+\begin{table}[H]
+    \centering
+    \caption{Ringkasan metrik hasil optimasi CAOA}
+    \label{tab:ringkasan_caoa}
+    \begin{tabular}{@{}l r l@{}}
+        \toprule
+        \textbf{Metrik} & \textbf{Nilai} & \textbf{Satuan} \\
+        \midrule
+        \textit{Total tardiness} & 269 & jam \\
+        \textit{Max tardiness} & 47 & jam \\
+        Jumlah \textit{voyage} terlambat & 12 & \textit{voyage} \\
+        Total \textit{congestion wait} & 297 & jam \\
+        \textit{Max congestion wait} & 50 & jam \\
+        Total \textit{tidal wait} & 89 & jam \\
+        \textit{Max tidal wait} & 73 & jam \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Berdasarkan~\ref{tab:ringkasan_caoa}, CAOA menghasilkan \textit{total tardiness} sebesar 269 jam dengan \textit{max tardiness} sebesar 47 jam. Jumlah \textit{voyage} terlambat tetap sebanyak 12 \textit{voyage}, tetapi akumulasi keterlambatannya menurun dibandingkan simulasi awal. Nilai ini menunjukkan adanya penurunan keterlambatan dibandingkan simulasi awal, meskipun \textit{congestion wait} meningkat menjadi 297 jam. Pola tersebut mengindikasikan bahwa proses optimasi tidak semata-mata menghilangkan seluruh waktu tunggu, tetapi mengatur ulang posisi operasi agar dampaknya terhadap keterlambatan akhir dapat ditekan.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{foto/gantt/caoa_optimized_tardiness_top3jobs_3ops_gantt.png}
+    \caption{Visualisasi \textit{Gantt chart} tiga \textit{job} kritis FCFS setelah optimasi CAOA}
+    \label{fig:visualisasi2}
+\end{figure}
+
+Berdasarkan~\ref{fig:visualisasi2}, terlihat adanya perbaikan penempatan beberapa operasi pada tiga \textit{job} kritis yang sama dengan skenario FCFS. Pada subset tersebut, \textit{job} 39 \textit{voyage} 1 turun dari 65 jam menjadi 37 jam, \textit{job} 42 \textit{voyage} 2 turun dari 61 jam menjadi 41 jam, dan \textit{job} 28 \textit{voyage} 2 turun dari 50 jam menjadi 47 jam. Blok \textit{congestion wait} yang tampak pada visualisasi FCFS tidak lagi muncul pada potongan operasi yang divisualisasikan. Namun, hal ini tidak berarti total \textit{congestion wait} global menurun, karena secara agregat \textit{congestion wait} CAOA meningkat menjadi 297 jam. Dengan demikian, perbaikan CAOA lebih tepat dipahami sebagai perubahan posisi waktu tunggu dan waktu mulai operasi agar dampaknya terhadap \textit{tardiness} menjadi lebih kecil.
+
+\begin{table}[H]
+    \centering
+    \caption{Ringkasan metrik hasil optimasi CAOASSR}
+    \label{tab:ringkasan_caoassr}
+    \begin{tabular}{@{}l r l@{}}
+        \toprule
+        \textbf{Metrik} & \textbf{Nilai} & \textbf{Satuan} \\
+        \midrule
+        \textit{Total tardiness} & 265 & jam \\
+        \textit{Max tardiness} & 47 & jam \\
+        Jumlah \textit{voyage} terlambat & 11 & \textit{voyage} \\
+        Total \textit{congestion wait} & 295 & jam \\
+        \textit{Max congestion wait} & 50 & jam \\
+        Total \textit{tidal wait} & 102 & jam \\
+        \textit{Max tidal wait} & 73 & jam \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Berdasarkan~\ref{tab:ringkasan_caoassr}, CAOASSR menghasilkan \textit{total tardiness} sebesar 265 jam. Nilai \textit{max tardiness} tetap sebesar 47 jam, sama seperti CAOA, sedangkan jumlah \textit{voyage} terlambat turun menjadi 11 \textit{voyage}. Total \textit{tidal wait} pada CAOASSR adalah 102 jam, lebih tinggi dibandingkan CAOA tetapi tetap lebih rendah dibandingkan FCFS. Dengan demikian, CAOASSR memberikan perbaikan tambahan terutama pada akumulasi keterlambatan, meskipun tidak seluruh komponen waktu tunggu menjadi lebih kecil daripada CAOA.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{foto/gantt/caoassr_optimized_tardiness_top3jobs_3ops_gantt.png}
+    \caption{Visualisasi \textit{gantt chart} tiga \textit{job} kritis FCFS setelah optimasi CAOASSR}
+    \label{fig:visualisasi3}
+\end{figure}
+
+Berdasarkan~\ref{fig:visualisasi3}, perubahan struktur \textit{timetable} secara visual tidak terlalu besar dibandingkan hasil CAOA. Pada tiga \textit{job} kritis yang divisualisasikan, dua \textit{voyage} kritis tetap memiliki \textit{tardiness} masing-masing sebesar 47 jam dan 37 jam, sedangkan satu \textit{voyage} kritis turun dari 41 jam pada CAOA menjadi 38 jam pada CAOASSR. Perubahan kecil ini menunjukkan salah satu kontribusi terhadap penurunan \textit{total tardiness} dari 269 jam menjadi 265 jam, karena perbaikan tidak selalu muncul sebagai perubahan besar pada keseluruhan jadwal, tetapi dapat terjadi melalui penyesuaian waktu mulai dan waktu selesai pada operasi tertentu yang berkontribusi langsung terhadap keterlambatan. Penelusuran berbasis \texttt{job\_id} terhadap perubahan tersebut disajikan pada bagian analisis waktu tunggu dan keterlambatan.
+
+\section{Perbandingan Kinerja Metode Penjadwalan}
+Perbandingan kinerja dilakukan untuk melihat hubungan antar-metode secara langsung. Metrik FCFS, GWO, CAOA, dan CAOASSR disajikan dalam satu tabel gabungan agar perubahan pada \textit{tardiness}, waktu tunggu, dan jumlah \textit{voyage} terlambat dapat dibaca secara lebih terstruktur.
+
+Perbandingan pada bagian ini menggunakan satu hasil representatif dari masing-masing metode. FCFS merepresentasikan kondisi awal berbasis aturan deterministik, GWO digunakan sebagai pembanding metaheuristik eksternal, CAOA sebagai algoritma dasar, dan CAOASSR sebagai algoritma pengembangan.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\caption{Perbandingan Metrik Kinerja Metode Optimasi}
+\label{tab:perbandingan_metode}
+\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Metrik} & \textbf{FCFS} & \textbf{GWO} & \textbf{CAOA} & \textbf{CAOASSR} & \textbf{Satuan} \\
+\midrule
+\textit{Total tardiness} & 359 & 277 & 269 & \textbf{265} & jam \\
+\textit{Max tardiness} & 65 & \textbf{47} & \textbf{47} & \textbf{47} & jam \\
+Jumlah \textit{voyage} terlambat & 12 & \textbf{11} & 12 & \textbf{11} & \textit{voyage} \\
+Total \textit{congestion wait} & 206 & 281 & 297 & 295 & jam \\
+\textit{Max congestion wait} & 20 & 50 & 50 & 50 & jam \\
+Total \textit{tidal wait} & 125 & 133 & 89 & 102 & jam \\
+\textit{Max tidal wait} & 73 & 73 & 73 & 73 & jam \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Persentase perubahan \textit{total tardiness} dengan CAOASSR sebagai kontrol}
+\label{tab:reduksi_tardiness}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+\textbf{Kontrol} & \textbf{Pembanding} & \textbf{Selisih} & \textbf{Persentase} \\
+\midrule
+\multirow{3}{*}{CAOASSR} & FCFS & 94 jam & 26,18\% \\
+ & GWO & 12 jam & 4,33\% \\
+ & CAOA & \textbf{4 jam} & \textbf{1,49\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Berdasarkan~\ref{tab:perbandingan_metode} dan~\ref{tab:reduksi_tardiness}, seluruh algoritma metaheuristik menghasilkan \textit{total tardiness} yang lebih rendah dibandingkan FCFS. GWO menurunkan \textit{total tardiness} menjadi 277 jam, CAOA menjadi 269 jam, dan CAOASSR menjadi 265 jam. Dengan CAOASSR sebagai kontrol, CAOASSR menghasilkan \textit{total tardiness} 94 jam atau 26,18\% lebih rendah dibandingkan FCFS, 12 jam atau 4,33\% lebih rendah dibandingkan GWO, dan 4 jam atau 1,49\% lebih rendah dibandingkan CAOA. Dengan demikian, GWO menunjukkan perbaikan yang jelas terhadap \textit{baseline}, tetapi CAOA dan CAOASSR menghasilkan akumulasi keterlambatan yang lebih rendah pada hasil representatif ini.
+
+\section{Analisis Waktu Tunggu dan Keterlambatan}
+Hasil perbandingan menunjukkan bahwa penurunan \textit{total tardiness} tidak selalu sejalan dengan penurunan total waktu tunggu. Dalam konteks penjadwalan, waktu tunggu perlu dibaca berdasarkan posisinya terhadap \textit{due time} setiap \textit{voyage}. Waktu tunggu yang muncul pada \textit{voyage} dengan \textit{slack} positif tidak menambah nilai objektif, sedangkan waktu tunggu pada \textit{voyage} kritis dapat langsung meningkatkan \textit{tardiness}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{foto/congestion_wait_stacked_by_solver.png}
+    \caption{Distribusi \textit{congestion wait} pada \textit{voyage} tepat waktu dan terlambat}
+    \label{fig:congestion_wait_stacked_by_solver}
+\end{figure}
+
+Pada~\ref{fig:congestion_wait_stacked_by_solver}, FCFS memiliki \textit{congestion wait} yang dominan pada \textit{voyage} terlambat, yaitu 127 jam dari total 206 jam. Setelah optimasi, total \textit{congestion wait} memang meningkat, tetapi hasil \textit{decoding} menunjukkan bahwa porsi waktu tunggu yang lebih besar berada pada \textit{voyage} yang tetap tepat waktu. Pada GWO, CAOA, dan CAOASSR, komponen \textit{congestion wait} pada \textit{voyage} tepat waktu masing-masing sebesar 213 jam, 203 jam, dan 210 jam. Sebaliknya, komponen pada \textit{voyage} terlambat menjadi lebih kecil dibandingkan FCFS, terutama pada GWO sebesar 68 jam dan CAOASSR sebesar 85 jam. Pola ini menjelaskan mengapa peningkatan total \textit{congestion wait} tidak otomatis menghasilkan \textit{total tardiness} yang lebih tinggi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{foto/tidal_wait_stacked_by_solver.png}
+    \caption{Distribusi \textit{tidal wait} pada \textit{voyage} tepat waktu dan terlambat}
+    \label{fig:tidal_wait_stacked_by_solver}
+\end{figure}
+
+Distribusi \textit{tidal wait} pada~\ref{fig:tidal_wait_stacked_by_solver} menunjukkan pola yang berbeda. Sebagian besar \textit{tidal wait} pada seluruh metode masih berada pada \textit{voyage} terlambat, sehingga kendala pasang surut tetap menjadi faktor penting pada beberapa operasi. GWO menghasilkan total \textit{tidal wait} tertinggi sebesar 133 jam, sedangkan CAOA dan CAOASSR menurunkannya menjadi 89 jam dan 102 jam. Namun, perbedaan antara CAOA dan CAOASSR menunjukkan bahwa penurunan \textit{total tardiness} tidak ditentukan semata-mata oleh total \textit{tidal wait}, melainkan oleh posisi waktu tunggu tersebut terhadap batas \textit{due time}. Waktu tunggu yang terjadi sebelum \textit{due time} atau pada \textit{voyage} yang masih memiliki \textit{slack} tidak langsung menambah nilai objektif, sedangkan waktu tunggu yang terjadi pada \textit{voyage} kritis dapat langsung meningkatkan \textit{tardiness}.
+
+Secara algoritmik, penurunan \textit{tardiness} terjadi melalui perubahan urutan operasi yang dipilih oleh \textit{decoder}. Setiap kandidat solusi pada CAOA, GWO, maupun CAOASSR merepresentasikan nilai prioritas operasi dalam bentuk \textit{random-key}. Nilai prioritas tersebut menentukan operasi mana yang lebih dahulu dipilih dari himpunan operasi \textit{eligible}. Perubahan urutan ini kemudian memengaruhi perebutan slot pada \textit{machine}, kapasitas \textit{berth}, dan jendela pasang surut. Akibatnya, waktu mulai dan waktu selesai beberapa \textit{voyage} dapat bergeser. Pergeseran tersebut baru berdampak pada fungsi objektif apabila terjadi pada \textit{voyage} yang berada dekat atau melewati \textit{due time}.
+
+Pada CAOASSR, mekanisme SSR dan reinisialisasi berbasis pengetahuan membantu pencarian berfokus pada pola prioritas dari solusi berkualitas. Fokus pencarian ini memungkinkan \textit{decoder} menghasilkan susunan operasi yang lebih menguntungkan bagi \textit{voyage} kritis, sehingga beberapa \textit{voyage} dapat memperoleh waktu selesai yang lebih dekat terhadap, atau berada sebelum, batas \textit{due time}. Dengan demikian, proses minimisasi \textit{tardiness} tidak bekerja dengan menurunkan seluruh waktu tunggu secara seragam, tetapi dengan mencari susunan prioritas yang menghasilkan distribusi waktu tunggu lebih menguntungkan, yaitu waktu tunggu cenderung terjadi pada \textit{voyage} yang masih memiliki ruang kelonggaran lebih besar.
+
+Agar selisih \textit{total tardiness} antara CAOA dan CAOASSR tidak hanya dibaca sebagai angka agregat,~\ref{tab:perubahan_tardiness_caoa_caoassr} menyajikan rincian perubahan pada tingkat \textit{voyage}. Identitas pada tabel menggunakan pasangan \texttt{job\_id} dan \textit{voyage} agar sesuai dengan atribut hasil pemetaan. Tabel ini menelusuri \texttt{job\_id} yang mengalami perubahan \(\mathcal{T}_j\) dan menunjukkan apakah perubahan tersebut cukup untuk menjelaskan selisih total 4 jam antara kedua metode.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\caption{Rincian penurunan \textit{total tardiness} CAOASSR terhadap CAOA berdasarkan \texttt{job\_id}}
+\label{tab:perubahan_tardiness_caoa_caoassr}
+\scriptsize
+\begin{tabular}{ccrrrrrrr}
+\toprule
+\textbf{\texttt{job\_id}} & \textbf{\textit{voy.}} & \textbf{\(d_j\)} & \multicolumn{2}{c}{\textbf{CAOA}} & \multicolumn{3}{c}{\textbf{CAOASSR}} & \textbf{\(\Delta\mathcal{T}_j\)} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+ & & & \textbf{\(C_j\)} & \textbf{\(\mathcal{T}_j\)} & \textbf{\(C_j\)} & \textbf{\(\mathcal{T}_j\)} & \textbf{\(d_j-C_j\)} & \\
+\midrule
+42 & 2 & 512 & 553 & 41 & 550 & 38 & -38 & -3 \\
+9 & 2 & 583 & 584 & 1 & 581 & 0 & 2 & -1 \\
+\midrule
+\multicolumn{4}{r}{\textbf{Total \(\mathcal{T}_j\) pada dua \texttt{job\_id}}} & \textbf{42} & & \textbf{38} & & \textbf{-4} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Rincian pada~\ref{tab:perubahan_tardiness_caoa_caoassr} memperlihatkan bahwa penurunan \textit{total tardiness} CAOASSR dapat ditelusuri secara numerik dengan identitas \texttt{job\_id} pada hasil pemetaan. Pada \texttt{job\_id} 42 \textit{voyage} 2, keterlambatan turun dari 41 jam menjadi 38 jam karena waktu selesai \(C_j\) maju dari 553 jam menjadi 550 jam. Pada \texttt{job\_id} 9 \textit{voyage} 2, jadwal berubah dari terlambat 1 jam menjadi tepat waktu karena \(C_j\) maju dari 584 jam menjadi 581 jam dan menghasilkan \textit{slack} 2 jam. Secara akumulatif, kontribusi kedua \texttt{job\_id} tersebut adalah
+\[
+\Delta \sum_j \mathcal{T}_j = (38-41) + (0-1) = -3-1 = -4 \text{ jam}.
+\]
+Nilai \(-4\) jam ini sama dengan selisih \textit{total tardiness} CAOA dan CAOASSR, yaitu dari 269 jam menjadi 265 jam. Dengan demikian, misteri penurunan \textit{total tardiness} CAOASSR pada hasil representatif ini selesai pada dua titik perubahan tersebut: CAOASSR tidak menurunkan semua waktu tunggu secara seragam, tetapi menghasilkan urutan operasi yang membuat dua \textit{voyage} kritis selesai lebih awal terhadap batas \textit{due time}.
+
+Sebagai data pendukung terhadap pernyataan tersebut,~\ref{tab:contoh_wait_slack_caoassr} menyajikan contoh \textit{voyage} yang memperoleh tambahan waktu tunggu pada CAOASSR berdasarkan \textit{timetable} hasil eksperimen. Nilai \(W\) pada tabel dihitung sebagai penjumlahan \textit{tidal wait} dan \textit{congestion wait}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\caption{Contoh tambahan waktu tunggu CAOASSR berdasarkan \textit{timetable} hasil eksperimen}
+\label{tab:contoh_wait_slack_caoassr}
+\scriptsize
+\begin{tabular}{@{}ccrrrrr@{}}
+\toprule
+\textbf{\texttt{job\_id}} & \textbf{\textit{voy.}} & \textbf{\(W\) CAOA} & \textbf{\(W\) CAOASSR} & \textbf{\(\Delta W\)} & \textbf{\(C_j\) CAOA} & \textbf{\(C_j\) CAOASSR} \\
+\midrule
+16 & 1 & 8 & 10 & 2 & 405 & 407 \\
+24 & 2 & 0 & 1 & 1 & 629 & 630 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Berdasarkan~\ref{tab:contoh_wait_slack_caoassr}, sebagian tambahan waktu tunggu pada CAOASSR terlihat pada \textit{voyage} yang bukan sumber penurunan \(\mathcal{T}_j\) pada~\ref{tab:perubahan_tardiness_caoa_caoassr}. Pada \texttt{job\_id} 16 \textit{voyage} 1, waktu tunggu naik dari 8 jam menjadi 10 jam, sedangkan pada \texttt{job\_id} 24 \textit{voyage} 2 naik dari 0 jam menjadi 1 jam. Oleh karena itu, grafik distribusi waktu tunggu dan rincian per-\textit{voyage} memberikan kesimpulan yang saling melengkapi. Grafik menjelaskan mengapa total waktu tunggu tidak selalu sejalan dengan \textit{tardiness}, sedangkan tabel menunjukkan sumber angka perbaikan 4 jam serta contoh perubahan waktu tunggu yang terjadi di luar dua \textit{voyage} penentu selisih \textit{total tardiness}. Dengan demikian, CAOASSR lebih tepat dibaca sebagai metode yang memperbaiki penempatan prioritas operasi dan distribusi waktu tunggu, bukan sebagai metode yang selalu meminimalkan total waktu tunggu operasional.
+
+\section{Analisis Konvergensi dan Stabilitas Algoritma}
+Analisis konvergensi digunakan untuk melihat perkembangan kualitas solusi selama proses pencarian algoritma. Pada bagian ini, analisis tidak hanya didasarkan pada satu konfigurasi jumlah agen pencari, tetapi mencakup tiga skenario populasi, yaitu \(N=5\), \(N=10\), dan \(N=15\). Masing-masing skenario dijalankan sebanyak 30 \textit{run} dengan \textit{seed} 1 sampai 30.
+
+Kurva konvergensi pada~\ref{fig:convergence_curve_n5},~\ref{fig:convergence_curve_n10}, dan~\ref{fig:convergence_curve_n15} memperlihatkan rata-rata perkembangan solusi terbaik dari 30 \textit{run} untuk CAOA, CAOASSR, dan GWO. Dengan demikian, visualisasi ini tidak hanya menunjukkan dinamika pencarian pada satu percobaan, tetapi juga memperlihatkan perubahan perilaku algoritma ketika jumlah agen pencari diperbesar.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{file/artifacts/new_data/nonparametric/nonparametric_20260525_153644/convergence_mean_comparison.png}
+    \caption{Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit{run} untuk \(N=5\)}
+    \label{fig:convergence_curve_n5}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{file/artifacts/new_data/nonparametric/nonparametric_20260525_153655/convergence_mean_comparison.png}
+    \caption{Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit{run} untuk \(N=10\)}
+    \label{fig:convergence_curve_n10}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{file/artifacts/new_data/nonparametric/nonparametric_20260525_153711/convergence_mean_comparison.png}
+    \caption{Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit{run} untuk \(N=15\)}
+    \label{fig:convergence_curve_n15}
+\end{figure}
+
+Berdasarkan ketiga kurva tersebut, seluruh algoritma mengalami penurunan \textit{total tardiness} yang tajam pada fase awal pencarian. GWO cenderung mencapai titik solusi terbaik lebih cepat dibandingkan CAOA dan CAOASSR, terutama jika dilihat dari median iterasi terbaik. Pada \(N=5\), median iterasi terbaik GWO adalah 142,0, lebih cepat dibandingkan CAOA sebesar 239,5 dan CAOASSR sebesar 295,0. Pola yang sama tetap terlihat pada \(N=10\) dan \(N=15\), dengan median iterasi terbaik GWO masing-masing sebesar 100,0 dan 68,5. Namun, kecepatan konvergensi awal tersebut tidak selalu menghasilkan nilai akhir terbaik.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\caption{Ringkasan Konvergensi Berdasarkan Variasi Jumlah Agen Pencari}
+\label{tab:ringkasan_konvergensi_n}
+\small
+\begin{tabularx}{\textwidth}{@{}
+    >{\hsize=0.50\hsize\centering\arraybackslash}X
+    >{\hsize=1.10\hsize\raggedright\arraybackslash}X
+    >{\hsize=0.90\hsize\centering\arraybackslash}X
+    >{\hsize=0.90\hsize\centering\arraybackslash}X
+    >{\hsize=1.30\hsize\centering\arraybackslash}X
+    >{\hsize=1.00\hsize\centering\arraybackslash}X
+    >{\hsize=1.30\hsize\centering\arraybackslash}X
+@{}}
+\toprule
+\textbf{$N$} & \textbf{Algoritma} & \textbf{Awal} & \textbf{Akhir} & \textbf{Iterasi Terbaik} & \textbf{Perbaikan} & \textbf{Perbaikan Relatif} \\
+\midrule
+\multirow{3}{*}{5} & CAOA & 338,33 & 269,57 & 239,5 & 68,77 & 19,86\% \\
+ & CAOASSR & 337,07 & \textbf{267,17} & 295,0 & 69,90 & 20,26\% \\
+ & GWO & 355,27 & 270,77 & 142,0 & 84,50 & 23,28\% \\
+\midrule
+\multirow{3}{*}{10} & CAOA & 318,63 & 266,23 & 174,5 & 52,40 & 16,14\% \\
+ & CAOASSR & 326,97 & \textbf{265,47} & 211,0 & 61,50 & 18,49\% \\
+ & GWO & 338,93 & 269,80 & 100,0 & 69,13 & 20,08\% \\
+\midrule
+\multirow{3}{*}{15} & CAOA & 318,87 & 265,43 & 180,5 & 53,43 & 16,57\% \\
+ & CAOASSR & 320,77 & \textbf{265,07} & 175,0 & 55,70 & 17,13\% \\
+ & GWO & 332,00 & 266,83 & 68,5 & 65,17 & 19,39\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:ringkasan_konvergensi_n}, peningkatan jumlah agen pencari membuat nilai akhir rata-rata seluruh algoritma membaik. Pada CAOA, nilai akhir rata-rata turun dari 269,57 jam pada \(N=5\) menjadi 266,23 jam pada \(N=10\), lalu 265,43 jam pada \(N=15\). Pada CAOASSR, nilai akhir rata-rata turun dari 267,17 jam menjadi 265,47 jam dan kemudian 265,07 jam. GWO juga membaik dari 270,77 jam menjadi 269,80 jam dan 266,83 jam. Artinya, populasi yang lebih besar membantu eksplorasi ruang solusi; pada data eksperimen ini, penurunan tambahan mulai mengecil ketika nilai \textit{total tardiness} sudah mendekati 265 jam.
+
+Dari sisi stabilitas, CAOASSR menunjukkan pola yang paling konsisten pada seluruh nilai \(N\). Standar deviasi CAOASSR menurun dari 1,91 pada \(N=5\), menjadi 0,78 pada \(N=10\), dan 0,25 pada \(N=15\). Nilai ini selalu lebih kecil dibandingkan CAOA maupun GWO pada skenario yang sama. Dengan demikian, keunggulan utama CAOASSR tidak hanya terletak pada rata-rata \textit{total tardiness} yang lebih rendah, tetapi juga pada kemampuannya menghasilkan solusi yang lebih rapat antarseed. Sebaliknya, GWO tetap berguna sebagai pembanding karena memiliki penurunan awal yang cepat, tetapi variasi hasilnya lebih besar dan rata-rata akhirnya lebih tinggi dibandingkan CAOASSR.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\caption{Ringkasan Waktu Komputasi Berdasarkan Variasi Jumlah Agen Pencari}
+\label{tab:ringkasan_runtime_n}
+\small
+\begin{tabularx}{\textwidth}{@{}
+    >{\hsize=0.50\hsize\centering\arraybackslash}X
+    >{\hsize=1.20\hsize\raggedright\arraybackslash}X
+    >{\hsize=1.00\hsize\centering\arraybackslash}X
+    >{\hsize=0.80\hsize\centering\arraybackslash}X
+    >{\hsize=1.00\hsize\centering\arraybackslash}X
+    >{\hsize=1.50\hsize\centering\arraybackslash}X
+@{}}
+\toprule
+\textbf{$N$} & \textbf{Algoritma} & \textbf{Mean (detik)} & \textbf{Std} & \textbf{Median} & \textbf{Rentang} \\
+\midrule
+\multirow{3}{*}{5} & CAOA & \textbf{51,29} & 1,04 & \textbf{51,47} & 47,70--52,88 \\
+ & CAOASSR & 68,34 & 1,50 & 68,30 & 65,43--73,42 \\
+ & GWO & 52,68 & 0,88 & 52,74 & 51,45--54,74 \\
+\midrule
+\multirow{3}{*}{10} & CAOA & 110,41 & 7,27 & 106,33 & 101,65--120,28 \\
+ & CAOASSR & 140,49 & 8,67 & 135,37 & 129,19--152,57 \\
+ & GWO & \textbf{98,86} & 6,66 & \textbf{95,12} & 90,91--110,64 \\
+\midrule
+\multirow{3}{*}{15} & CAOA & 166,13 & 13,65 & 163,53 & 146,94--188,46 \\
+ & CAOASSR & 208,40 & 17,99 & 205,04 & 186,53--237,58 \\
+ & GWO & \textbf{141,80} & 11,70 & \textbf{140,70} & 128,16--159,98 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:ringkasan_runtime_n}, waktu komputasi meningkat seiring bertambahnya jumlah agen pencari. GWO merupakan algoritma dengan waktu komputasi paling rendah pada \(N=10\) dan \(N=15\), sedangkan pada \(N=5\) CAOA memiliki rata-rata runtime sedikit lebih rendah daripada GWO. CAOASSR memiliki waktu komputasi paling tinggi pada ketiga skenario. Pada \(N=5\), rata-rata runtime CAOASSR adalah 68,34 detik, meningkat menjadi 140,49 detik pada \(N=10\), dan 208,40 detik pada \(N=15\). Kenaikan ini merupakan konsekuensi dari mekanisme tambahan pada CAOASSR, seperti pengarah pencarian berbasis \textit{elite} dan reinitialisasi terarah. Dengan demikian, CAOASSR memberikan pertukaran yang jelas: waktu komputasi lebih besar, tetapi hasil akhir lebih stabil dan rata-rata \textit{total tardiness} lebih rendah.
+
+\subsection{Analisis Diagnostik Mekanisme SSR pada CAOASSR}
+Selain analisis performa, dilakukan pula pembacaan diagnostik internal untuk menelusuri aktivitas mekanisme \textit{Search Space Reduction} (SSR) pada CAOASSR selama proses pencarian. Pada luaran program, aktivitas tersebut dicatat melalui beberapa \textit{counter} diagnostik yang berkaitan dengan panduan reduksi dimensi, eksplorasi dimensi, dan \textit{knowledge-guided reinitialization}. Pembacaan ini menggunakan hasil eksekusi diagnostik CAOASSR pada jumlah agen pencari \(N=5\), \(N=10\), dan \(N=15\). Dengan demikian, bagian ini tidak hanya membaca nilai objektif akhir, tetapi juga melihat bagaimana mekanisme pengarah pencarian bekerja pada ruang prioritas \textit{random-key}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\caption{Ringkasan Hasil Solusi pada Eksekusi Diagnostik CAOASSR}
+\label{tab:diagnostik_solusi_caoassr}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}
+    >{\hsize=0.45\hsize\centering\arraybackslash}X
+    >{\hsize=0.75\hsize\centering\arraybackslash}X
+    >{\hsize=0.75\hsize\centering\arraybackslash}X
+    >{\hsize=0.95\hsize\centering\arraybackslash}X
+    >{\hsize=1.00\hsize\centering\arraybackslash}X
+    >{\hsize=0.95\hsize\centering\arraybackslash}X
+    >{\hsize=0.95\hsize\centering\arraybackslash}X
+    >{\hsize=1.05\hsize\centering\arraybackslash}X
+@{}}
+\toprule
+\textbf{$N$} & \textbf{Awal} & \textbf{Akhir} & \textbf{Iter. Terbaik} & \textbf{Perbaikan} & \textbf{Relatif} & \textbf{\textit{Voyage} Terlambat} & \textbf{Runtime} \\
+\midrule
+5 & 315 & 266 & 66 & 49 & 15,56\% & 11 & 15,78 \\
+10 & 313 & \textbf{265} & 77 & 48 & 15,34\% & 11 & 34,63 \\
+15 & 311 & 267 & 18 & 44 & 14,15\% & 11 & 56,54 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:diagnostik_solusi_caoassr}, ketiga eksekusi diagnostik CAOASSR menghasilkan jadwal yang \textit{feasible} dengan jumlah \textit{voyage} terlambat yang sama, yaitu 11 \textit{voyage}. Nilai \textit{total tardiness} akhir berada pada rentang 265--267 jam. Pada \(N=10\), solusi diagnostik mencapai 265 jam, sedangkan pada \(N=5\) dan \(N=15\) masing-masing mencapai 266 jam dan 267 jam. Nilai tersebut menunjukkan bahwa proses pencarian CAOASSR mampu bergerak menuju area solusi berkualitas baik. Namun, hasil pada tabel ini tetap dibaca sebagai eksekusi diagnostik per konfigurasi, bukan sebagai pengganti ringkasan statistik multi-\textit{run} yang telah dibahas pada bagian konvergensi dan stabilitas.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\caption{Aktivitas Diagnostik Mekanisme SSR pada CAOASSR}
+\label{tab:diagnostik_ssr_caoassr}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}
+    >{\hsize=0.38\hsize\centering\arraybackslash}X
+    >{\hsize=0.70\hsize\centering\arraybackslash}X
+    >{\hsize=0.95\hsize\centering\arraybackslash}X
+    >{\hsize=0.95\hsize\centering\arraybackslash}X
+    >{\hsize=0.95\hsize\centering\arraybackslash}X
+    >{\hsize=0.95\hsize\centering\arraybackslash}X
+    >{\hsize=0.85\hsize\centering\arraybackslash}X
+@{}}
+\toprule
+\textbf{$N$} & \textbf{Cek SSR} & \textbf{Dim. Reduksi} & \textbf{Dim. Eksplorasi} & \textbf{Reinit. Knowledge} & \textbf{Panduan SSR} & \textbf{Reinit. Total} \\
+\midrule
+5 & 10 & 2.197 & 1.099 & 34 & 3.330 & 39 \\
+10 & 10 & 2.952 & 3.386 & 88 & 6.426 & 110 \\
+15 & 10 & 2.389 & 6.656 & 285 & 9.330 & 320 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:diagnostik_ssr_caoassr}, pemeriksaan diagnostik SSR berjalan konsisten sebanyak 10 kali pada seluruh konfigurasi \(N\). Kolom dimensi reduksi menunjukkan banyaknya dimensi yang diarahkan ke rentang pencarian yang lebih terkonsentrasi berdasarkan informasi solusi berkualitas, sedangkan kolom dimensi eksplorasi menunjukkan dimensi yang tetap diberi ruang eksplorasi. Dengan demikian, SSR pada CAOASSR tidak bekerja sebagai pemotongan batas ruang pencarian secara permanen, melainkan sebagai panduan pencarian berbasis dimensi. Sebagian dimensi dikonsentrasikan ke area yang lebih prospektif, sementara sebagian lainnya tetap dieksplorasi untuk menjaga peluang menemukan kombinasi prioritas yang lebih baik.
+
+Aktivitas panduan SSR meningkat dari 3.330 pada \(N=5\), menjadi 6.426 pada \(N=10\), dan 9.330 pada \(N=15\). Pola ini menunjukkan bahwa ketika jumlah agen pencari diperbesar, mekanisme SSR semakin sering memberikan arahan terhadap populasi. Peningkatan \textit{knowledge reinitialization} dari 34 menjadi 88 dan 285 juga menunjukkan bahwa informasi dari solusi berkualitas digunakan untuk membangkitkan ulang kandidat secara lebih terarah. Pada saat yang sama, total reinitialisasi meningkat dari 39 menjadi 110 dan 320, yang berarti CAOASSR secara aktif mengganti kandidat yang kehilangan energi pencarian atau mengalami pemburukan kualitas.
+
+Temuan tersebut selaras dengan pembahasan runtime pada~\ref{tab:ringkasan_runtime_n}. Mekanisme tambahan pada CAOASSR tidak hanya melakukan pembaruan posisi seperti CAOA dasar, tetapi juga melakukan pemeriksaan diagnostik, penghitungan arahan dimensi, dan reinitialisasi terarah. Oleh karena itu, biaya komputasi CAOASSR menjadi lebih besar, tetapi biaya tersebut diimbangi oleh kualitas dan stabilitas solusi pada eksperimen multi-\textit{run}. Pada analisis sebelumnya, CAOASSR menghasilkan rata-rata \textit{total tardiness} terendah pada seluruh skenario \(N\), yaitu 267,17 jam pada \(N=5\), 265,47 jam pada \(N=10\), dan 265,07 jam pada \(N=15\). Dengan membandingkan hasil tersebut terhadap CAOA sebagai algoritma dasar, aktivitas diagnostik pada~\ref{tab:diagnostik_ssr_caoassr} memberikan bukti empiris bahwa mekanisme SSR berperan dalam mengarahkan pencarian ke area solusi yang lebih baik sekaligus menjaga keragaman melalui eksplorasi dan reinitialisasi.
+
+Dengan demikian, pengaruh SSR pada CAOASSR dapat dibaca dari dua sisi. Pertama, dari sisi performa, CAOASSR konsisten menghasilkan rata-rata \textit{total tardiness} yang lebih rendah dan standar deviasi yang lebih kecil dibandingkan algoritma pembanding. Kedua, dari sisi diagnostik internal, terdapat aktivitas nyata berupa reduksi dimensi, eksplorasi dimensi, \textit{knowledge-guided reinitialization}, dan panduan SSR pada seluruh konfigurasi \(N\). Kombinasi kedua bukti tersebut menunjukkan bahwa perbaikan CAOASSR tidak hanya berasal dari proses iterasi CAOA biasa, tetapi juga dari mekanisme SSR yang membantu algoritma bergerak menuju area solusi berkualitas secara lebih terarah.
+
+\section{Analisis Statistik Hasil Eksperimen}
+Analisis statistik dilakukan untuk mengevaluasi apakah perbedaan kinerja antara algoritma optimasi bersifat konsisten pada beberapa percobaan, bukan hanya muncul pada satu hasil terbaik. Pada pengujian ini, CAOA dan CAOASSR dibandingkan dengan GWO yang diikutsertakan sebagai \textit{benchmark} eksternal. Seluruh algoritma dijalankan sebanyak 30 kali pada setiap skenario \(N=5\), \(N=10\), dan \(N=15\), menggunakan skema \textit{multi-seed} dengan seed terkontrol, yaitu seed 1 sampai 30. Untuk setiap seed, perbandingan dilakukan secara berpasangan sehingga hasil antaralgoritma berada pada kondisi awal yang sepadan. Metrik utama yang dianalisis adalah \textit{total tardiness}, dengan tujuan minimisasi.
+
+Sebelum analisis statistik dilakukan, setiap hasil \textit{run} divalidasi dari sisi kelayakan jadwal. Validasi ini diperlukan karena nilai \textit{total tardiness} hanya bermakna apabila jadwal yang dievaluasi memenuhi kendala operasional yang dimodelkan. Pada penelitian ini, status \textit{feasible} menunjukkan bahwa proses \textit{decoding} berhasil menghasilkan jadwal tanpa pelanggaran kendala dan tanpa galat komputasi. Ringkasan validasi kelayakan jadwal berdasarkan luaran eksperimen disajikan pada~\ref{tab:validasi_feasibility_multirun}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\caption{Validasi Kelayakan Jadwal pada Eksperimen Multi-\textit{run}}
+\label{tab:validasi_feasibility_multirun}
+\small
+\begin{tabularx}{\textwidth}{@{}
+    >{\hsize=0.45\hsize\centering\arraybackslash}X
+    >{\hsize=1.20\hsize\raggedright\arraybackslash}X
+    >{\hsize=0.70\hsize\centering\arraybackslash}X
+    >{\hsize=0.95\hsize\centering\arraybackslash}X
+    >{\hsize=1.05\hsize\centering\arraybackslash}X
+    >{\hsize=1.10\hsize\centering\arraybackslash}X
+@{}}
+\toprule
+\textbf{$N$} & \textbf{Algoritma} & \textbf{Run} & \textbf{\textit{Feasible}} & \textbf{Tidak Valid} & \textbf{\textit{Success Rate}} \\
+\midrule
+\multirow{3}{*}{5} & CAOA & 30 & 30 & 0 & 100\% \\
+ & CAOASSR & 30 & 30 & 0 & 100\% \\
+ & GWO & 30 & 30 & 0 & 100\% \\
+\midrule
+\multirow{3}{*}{10} & CAOA & 30 & 30 & 0 & 100\% \\
+ & CAOASSR & 30 & 30 & 0 & 100\% \\
+ & GWO & 30 & 30 & 0 & 100\% \\
+\midrule
+\multirow{3}{*}{15} & CAOA & 30 & 30 & 0 & 100\% \\
+ & CAOASSR & 30 & 30 & 0 & 100\% \\
+ & GWO & 30 & 30 & 0 & 100\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:validasi_feasibility_multirun}, seluruh \textit{run} pada CAOA, CAOASSR, dan GWO menghasilkan jadwal yang \textit{feasible} pada ketiga skenario \(N\). Total terdapat 270 jadwal valid dari 270 hasil \textit{run} algoritma stokastik. Dengan demikian, analisis statistik berikut dilakukan pada hasil yang seluruhnya valid, sehingga perbandingan performa mencerminkan perbedaan kualitas solusi, bukan perbedaan akibat kegagalan pembentukan jadwal.
+
+\subsection{Statistik Deskriptif}
+Statistik deskriptif digunakan untuk melihat kecenderungan umum dan sebaran nilai \textit{total tardiness} dari masing-masing algoritma. Ringkasan statistik deskriptif untuk tiga skenario \(N\) disajikan pada~\ref{tab:statistik_deskriptif}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\caption{Statistik Deskriptif \textit{Total Tardiness} pada Variasi Jumlah Agen Pencari}
+\label{tab:statistik_deskriptif}
+\small
+\begin{tabularx}{\textwidth}{@{}
+    >{\hsize=0.60\hsize\centering\arraybackslash}X
+    >{\hsize=1.40\hsize\raggedright\arraybackslash}X
+    >{\hsize=1.00\hsize\centering\arraybackslash}X
+    >{\hsize=1.00\hsize\centering\arraybackslash}X
+    >{\hsize=1.00\hsize\centering\arraybackslash}X
+    >{\hsize=1.00\hsize\centering\arraybackslash}X
+    >{\hsize=1.00\hsize\centering\arraybackslash}X
+@{}}
+\toprule
+\textbf{$N$} & \textbf{Algoritma} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{Min} & \textbf{Max} \\
+\midrule
+\multirow{3}{*}{5} & CAOA & 269,57 & 3,60 & 268,50 & 265,00 & 277,00 \\
+ & CAOASSR & \textbf{267,17} & \textbf{1,91} & 266,50 & 265,00 & 274,00 \\
+ & GWO & 270,77 & 5,56 & 269,00 & 265,00 & 284,00 \\
+\midrule
+\multirow{3}{*}{10} & CAOA & 266,23 & 1,04 & 266,00 & 265,00 & 268,00 \\
+ & CAOASSR & \textbf{265,47} & \textbf{0,78} & 265,00 & 265,00 & 268,00 \\
+ & GWO & 269,80 & 5,98 & 266,00 & 265,00 & 283,00 \\
+\midrule
+\multirow{3}{*}{15} & CAOA & 265,43 & 0,63 & 265,00 & 265,00 & 267,00 \\
+ & CAOASSR & \textbf{265,07} & \textbf{0,25} & 265,00 & 265,00 & 266,00 \\
+ & GWO & 266,83 & 2,48 & 266,00 & 265,00 & 275,00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:statistik_deskriptif}, CAOASSR memiliki nilai rata-rata \textit{total tardiness} terendah pada seluruh skenario. Pada \(N=5\), CAOASSR memperoleh rata-rata 267,17 jam, lebih rendah dibandingkan CAOA sebesar 269,57 jam dan GWO sebesar 270,77 jam. Pada \(N=10\), CAOASSR kembali menjadi yang terbaik dengan rata-rata 265,47 jam. Pada \(N=15\), rata-rata CAOASSR turun menjadi 265,07 jam dan mendekati nilai minimum 265 jam.
+
+Pola sebaran juga menunjukkan bahwa peningkatan \(N\) memperbaiki stabilitas. Standar deviasi CAOASSR turun secara konsisten dari 1,91 menjadi 0,78 dan 0,25. CAOA juga membaik dari 3,60 menjadi 1,04 dan 0,63. GWO mengalami penurunan variasi pada \(N=15\), tetapi standar deviasinya tetap lebih besar dibandingkan CAOASSR. Dengan demikian, jumlah agen pencari yang lebih besar membantu menekan variasi hasil, sedangkan CAOASSR tetap menjadi algoritma paling stabil pada setiap konfigurasi.
+
+\subsection{Uji Friedman}
+Uji Friedman digunakan sebagai uji nonparametrik global untuk mengetahui apakah terdapat perbedaan kinerja yang signifikan di antara CAOA, CAOASSR, dan GWO. Uji ini sesuai digunakan karena setiap algoritma dijalankan pada seed yang sama, sehingga data dapat diperlakukan sebagai hasil berpasangan berdasarkan blok seed. Ringkasan hasil uji Friedman disajikan pada~\ref{tab:friedman_test}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\caption{Hasil Uji Friedman pada Variasi Jumlah Agen Pencari}
+\label{tab:friedman_test}
+\small
+\begin{tabularx}{\textwidth}{@{}
+    >{\hsize=0.50\hsize\centering\arraybackslash}X
+    >{\hsize=1.00\hsize\centering\arraybackslash}X
+    >{\hsize=1.20\hsize\centering\arraybackslash}X
+    >{\hsize=1.10\hsize\centering\arraybackslash}X
+    >{\hsize=1.10\hsize\centering\arraybackslash}X
+    >{\hsize=1.10\hsize\centering\arraybackslash}X
+    >{\hsize=1.00\hsize\centering\arraybackslash}X
+@{}}
+\toprule
+\textbf{$N$} & \textbf{Statistik} & \textbf{\textit{p-value}} & \textbf{Rank CAOA} & \textbf{Rank CAOASSR} & \textbf{Rank GWO} & \textbf{Keputusan} \\
+\midrule
+5 & 7,8679 & 0,0195660 & 2,1167 & \textbf{1,6167} & 2,2667 & Signifikan \\
+10 & 15,4615 & 0,0004391 & 2,1667 & \textbf{1,4667} & 2,3667 & Signifikan \\
+15 & 25,3243 & $3{,}17 \times 10^{-6}$ & 1,9500 & \textbf{1,5167} & 2,5333 & Signifikan \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:friedman_test}, seluruh skenario menghasilkan \textit{p-value} lebih kecil dari taraf signifikansi 0,05. Dengan demikian, terdapat perbedaan kinerja yang signifikan secara statistik di antara algoritma yang dibandingkan pada \(N=5\), \(N=10\), dan \(N=15\). Karena \textit{total tardiness} merupakan metrik yang diminimalkan, peringkat yang lebih kecil menunjukkan performa yang lebih baik. CAOASSR memperoleh rata-rata peringkat terbaik pada seluruh skenario, yaitu 1,6167 pada \(N=5\), 1,4667 pada \(N=10\), dan 1,5167 pada \(N=15\).
+
+\subsection{Uji Lanjutan Wilcoxon dan Koreksi Holm}
+Karena uji Friedman menunjukkan adanya perbedaan signifikan, analisis dilanjutkan dengan uji Wilcoxon signed-rank sebagai uji lanjutan berpasangan. Pada tahap ini, CAOASSR digunakan sebagai algoritma kontrol karena memperoleh rata-rata \textit{total tardiness} dan rata-rata peringkat terbaik. Koreksi Holm diterapkan untuk mengendalikan risiko kesalahan akibat pengujian berganda. Hasil uji lanjutan disajikan pada~\ref{tab:wilcoxon_holm}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\caption{Hasil Uji Wilcoxon dan Koreksi Holm Berbasis Kontrol CAOASSR}
+\label{tab:wilcoxon_holm}
+\small
+\begin{tabularx}{\textwidth}{@{}
+    >{\hsize=0.40\hsize\raggedright\arraybackslash}X
+    >{\hsize=1.60\hsize\raggedright\arraybackslash}X
+    >{\hsize=0.90\hsize\raggedleft\arraybackslash}X
+    >{\hsize=0.80\hsize\raggedleft\arraybackslash}X
+    >{\hsize=1.20\hsize\raggedleft\arraybackslash}X
+    >{\hsize=1.20\hsize\raggedleft\arraybackslash}X
+    >{\hsize=0.90\hsize\raggedright\arraybackslash}X
+@{}}
+\toprule
+\textbf{$N$} & \textbf{Perbandingan} & \textbf{Delta Mean} & \textbf{Stat.} & \textbf{\textit{p-value}} & \textbf{Holm \textit{p}} & \textbf{Keputusan} \\
+\midrule
+\multirow{2}{*}{5} & CAOASSR terhadap CAOA & \textbf{-2,4000} & 63,0000 & 0,0072524 & 0,0115358 & \textbf{Tolak $H_0$} \\
+ & CAOASSR terhadap GWO & \textbf{-3,6000} & 67,0000 & 0,0057679 & 0,0115358 & \textbf{Tolak $H_0$} \\
+\midrule
+\multirow{2}{*}{10} & CAOASSR terhadap CAOA & \textbf{-0,7667} & 54,5000 & 0,0048836 & 0,0048836 & \textbf{Tolak $H_0$} \\
+ & CAOASSR terhadap GWO & \textbf{-4,3333} & 14,5000 & 0,0002545 & 0,0005091 & \textbf{Tolak $H_0$} \\
+\midrule
+\multirow{2}{*}{15} & CAOASSR terhadap CAOA & \textbf{-0,3667} & 5,0000 & 0,0079741 & 0,0079741 & \textbf{Tolak $H_0$} \\
+ & CAOASSR terhadap GWO & \textbf{-1,7667} & 0,0000 & $5{,}77 \times 10^{-5}$ & 0,0001153 & \textbf{Tolak $H_0$} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:wilcoxon_holm}, seluruh perbandingan CAOASSR terhadap CAOA dan GWO menghasilkan keputusan menolak $H_0$ setelah koreksi Holm. Nilai \textit{delta mean} bernilai negatif karena dihitung sebagai selisih rata-rata CAOASSR terhadap algoritma pembanding. Dengan metrik minimisasi, nilai negatif menunjukkan bahwa CAOASSR menghasilkan \textit{total tardiness} yang lebih rendah.
+
+Besarnya selisih rata-rata menunjukkan bahwa keunggulan praktis CAOASSR terhadap CAOA paling besar pada \(N=5\), yaitu 2,4000 jam. Selisih ini mengecil menjadi 0,7667 jam pada \(N=10\) dan 0,3667 jam pada \(N=15\). Pola tersebut menunjukkan bahwa ketika jumlah agen pencari diperbesar, CAOA juga semakin mampu mencapai area solusi yang baik, sehingga jarak rata-rata terhadap CAOASSR mengecil. Namun, CAOASSR tetap unggul secara statistik dan tetap memiliki stabilitas yang lebih baik. Terhadap GWO, CAOASSR juga konsisten lebih rendah dengan selisih rata-rata 3,6000 jam pada \(N=5\), 4,3333 jam pada \(N=10\), dan 1,7667 jam pada \(N=15\).
+
+\subsection{Ukuran Efek Vargha-Delaney}
+Selain signifikansi statistik, ukuran efek Vargha-Delaney $A_{12}$ digunakan untuk melihat besar keunggulan stokastik suatu algoritma terhadap algoritma pembanding. Pada penelitian ini, nilai $A_{12}$ dihitung dengan CAOASSR sebagai algoritma kontrol. Karena metrik yang digunakan adalah \textit{total tardiness} dan bersifat minimisasi, nilai $A_{12}$ yang lebih besar dari 0,5 menunjukkan bahwa CAOASSR lebih sering menghasilkan nilai \textit{total tardiness} yang lebih rendah dibandingkan algoritma pembanding.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\caption{Ukuran Efek Vargha-Delaney dengan CAOASSR sebagai Kontrol}
+\label{tab:vargha_delaney}
+\small
+\begin{tabularx}{\textwidth}{@{}
+    >{\hsize=0.40\hsize\raggedright\arraybackslash}X
+    >{\hsize=1.80\hsize\raggedright\arraybackslash}X
+    >{\hsize=0.90\hsize\raggedleft\arraybackslash}X
+    >{\hsize=0.90\hsize\raggedright\arraybackslash}X
+@{}}
+\toprule
+\textbf{$N$} & \textbf{Perbandingan} & \textbf{$A_{12}$} & \textbf{Kategori} \\
+\midrule
+\multirow{2}{*}{5} & CAOASSR terhadap CAOA & \textbf{0,6950} & Medium \\
+ & CAOASSR terhadap GWO & \textbf{0,6494} & Medium \\
+\midrule
+\multirow{2}{*}{10} & CAOASSR terhadap CAOA & \textbf{0,7150} & Large \\
+ & CAOASSR terhadap GWO & \textbf{0,7450} & Large \\
+\midrule
+\multirow{2}{*}{15} & CAOASSR terhadap CAOA & \textbf{0,6522} & Medium \\
+ & CAOASSR terhadap GWO & \textbf{0,8422} & Large \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:vargha_delaney}, CAOASSR memiliki ukuran efek yang selalu berada di atas 0,5 terhadap CAOA maupun GWO. Terhadap CAOA, nilai $A_{12}$ adalah 0,6950 pada \(N=5\), 0,7150 pada \(N=10\), dan 0,6522 pada \(N=15\). Terhadap GWO, nilai $A_{12}$ adalah 0,6494 pada \(N=5\), 0,7450 pada \(N=10\), dan 0,8422 pada \(N=15\). Dengan demikian, CAOASSR tidak hanya unggul secara rata-rata, tetapi distribusi hasilnya juga lebih sering berada pada nilai \textit{total tardiness} yang lebih rendah dibandingkan algoritma pembanding.
+
+Secara keseluruhan, peningkatan jumlah agen pencari memperbaiki kualitas solusi dan stabilitas seluruh algoritma, tetapi juga meningkatkan runtime. CAOASSR menjadi metode dengan hasil paling konsisten dan rata-rata \textit{total tardiness} terendah pada ketiga skenario, sedangkan GWO memberikan konvergensi awal yang cepat dengan biaya komputasi lebih rendah daripada CAOASSR. Oleh karena itu, pemilihan konfigurasi \(N\) perlu mempertimbangkan pertukaran antara kualitas solusi, stabilitas antarseed, dan waktu komputasi. Dalam konteks penelitian ini, \(N=15\) memberikan kualitas dan stabilitas terbaik untuk CAOASSR, sedangkan \(N=10\) dapat dilihat sebagai konfigurasi yang lebih seimbang karena sudah menghasilkan rata-rata \textit{total tardiness} rendah dengan runtime yang lebih kecil dibandingkan \(N=15\).

@@ -1,0 +1,417 @@
+{
+  "generated_at": "2026-05-25T19:55:24",
+  "config": {
+    "runs": 30,
+    "seed_start": 1,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "max_iter": 500,
+    "population_size": 15,
+    "max_fes": 100000,
+    "alpha": 0.05,
+    "algorithms": [
+      "CAOA",
+      "CAOASSR",
+      "GWO"
+    ],
+    "control_algorithm": "CAOASSR",
+    "data_dir": "data/processed/",
+    "objective": "minimize total_tardiness",
+    "seed_policy": "same initial population per seed; deterministic algorithm seed per algorithm"
+  },
+  "descriptive": {
+    "CAOA": {
+      "n": 30,
+      "mean": 265.43333333333334,
+      "std": 0.6260623155792925,
+      "median": 265.0,
+      "min": 265.0,
+      "max": 267.0,
+      "q1": 265.0,
+      "q3": 266.0
+    },
+    "CAOASSR": {
+      "n": 30,
+      "mean": 265.06666666666666,
+      "std": 0.2537081317024624,
+      "median": 265.0,
+      "min": 265.0,
+      "max": 266.0,
+      "q1": 265.0,
+      "q3": 265.0
+    },
+    "GWO": {
+      "n": 30,
+      "mean": 266.8333333333333,
+      "std": 2.4786444200246915,
+      "median": 266.0,
+      "min": 265.0,
+      "max": 275.0,
+      "q1": 265.25,
+      "q3": 266.75
+    }
+  },
+  "runtime": {
+    "CAOA": {
+      "n": 30,
+      "mean": 166.13273279606946,
+      "std": 13.645084602820605,
+      "median": 163.52741563500604,
+      "min": 146.94072578498162,
+      "max": 188.46264644502662,
+      "q1": 154.41989882702183,
+      "q3": 182.3224428822432
+    },
+    "CAOASSR": {
+      "n": 30,
+      "mean": 208.40138506769628,
+      "std": 17.991412930016907,
+      "median": 205.04316704897792,
+      "min": 186.5320138540119,
+      "max": 237.57800662599038,
+      "q1": 190.70439415950386,
+      "q3": 230.27448294726491
+    },
+    "GWO": {
+      "n": 30,
+      "mean": 141.8046618505284,
+      "std": 11.699496775216844,
+      "median": 140.69776743798866,
+      "min": 128.16183276695665,
+      "max": 159.97681404097239,
+      "q1": 130.53628374048276,
+      "q3": 155.51884794600483
+    }
+  },
+  "friedman_test": {
+    "n_blocks": 30,
+    "k_algorithms": 3,
+    "statistic": 25.324324324324337,
+    "p_value": 3.168785513789558e-06,
+    "degrees_of_freedom": 2,
+    "method": "scipy",
+    "significant_alpha": true,
+    "average_ranks": {
+      "CAOA": 1.95,
+      "CAOASSR": 1.5166666666666666,
+      "GWO": 2.533333333333333
+    }
+  },
+  "posthoc_results": [
+    {
+      "control": "CAOASSR",
+      "comparator": "CAOA",
+      "n_control": 30,
+      "n_comparator": 30,
+      "common_seed_count": 30,
+      "control_better_seed_count": 10,
+      "tie_seed_count": 19,
+      "control_worse_seed_count": 1,
+      "mean_delta": -0.36666666666666664,
+      "median_delta": 0.0,
+      "wilcoxon_statistic": 5.0,
+      "wilcoxon_p_value": 0.007974100561232128,
+      "wilcoxon_method": "scipy",
+      "wilcoxon_significant_alpha": true,
+      "a12_control_better": 0.6522222222222223,
+      "a12_magnitude": "medium",
+      "interpretation": "A12 > 0.5 favors CAOASSR; lower total tardiness is better.",
+      "holm_adjusted_p_value": 0.007974100561232128,
+      "holm_threshold": 0.05,
+      "holm_reject_alpha": true,
+      "decision": "reject_h0"
+    },
+    {
+      "control": "CAOASSR",
+      "comparator": "GWO",
+      "n_control": 30,
+      "n_comparator": 30,
+      "common_seed_count": 30,
+      "control_better_seed_count": 20,
+      "tie_seed_count": 10,
+      "control_worse_seed_count": 0,
+      "mean_delta": -1.7666666666666666,
+      "median_delta": -1.0,
+      "wilcoxon_statistic": 0.0,
+      "wilcoxon_p_value": 5.767360684442694e-05,
+      "wilcoxon_method": "scipy",
+      "wilcoxon_significant_alpha": true,
+      "a12_control_better": 0.8422222222222222,
+      "a12_magnitude": "large",
+      "interpretation": "A12 > 0.5 favors CAOASSR; lower total tardiness is better.",
+      "holm_adjusted_p_value": 0.00011534721368885388,
+      "holm_threshold": 0.025,
+      "holm_reject_alpha": true,
+      "decision": "reject_h0"
+    }
+  ],
+  "feasibility_report": [
+    {
+      "algorithm": "CAOA",
+      "runs": 30,
+      "feasible_success_count": 30,
+      "infeasible_or_error_count": 0,
+      "infeasible_count": 0,
+      "error_count": 0,
+      "success_rate": 1.0
+    },
+    {
+      "algorithm": "CAOASSR",
+      "runs": 30,
+      "feasible_success_count": 30,
+      "infeasible_or_error_count": 0,
+      "infeasible_count": 0,
+      "error_count": 0,
+      "success_rate": 1.0
+    },
+    {
+      "algorithm": "GWO",
+      "runs": 30,
+      "feasible_success_count": 30,
+      "infeasible_or_error_count": 0,
+      "infeasible_count": 0,
+      "error_count": 0,
+      "success_rate": 1.0
+    }
+  ],
+  "convergence_analysis_summary": [
+    {
+      "algorithm": "CAOA",
+      "n": 30,
+      "mean_initial_best": 318.8666666666667,
+      "mean_final_best": 265.43333333333334,
+      "mean_best_value": 265.43333333333334,
+      "median_best_iteration": 180.5,
+      "mean_absolute_improvement": 53.43333333333333,
+      "mean_relative_improvement": 0.16565477604270903
+    },
+    {
+      "algorithm": "CAOASSR",
+      "n": 30,
+      "mean_initial_best": 320.76666666666665,
+      "mean_final_best": 265.06666666666666,
+      "mean_best_value": 265.06666666666666,
+      "median_best_iteration": 175.0,
+      "mean_absolute_improvement": 55.7,
+      "mean_relative_improvement": 0.17128318825152242
+    },
+    {
+      "algorithm": "GWO",
+      "n": 30,
+      "mean_initial_best": 332.0,
+      "mean_final_best": 266.8333333333333,
+      "mean_best_value": 266.8333333333333,
+      "median_best_iteration": 68.5,
+      "mean_absolute_improvement": 65.16666666666667,
+      "mean_relative_improvement": 0.19390121041221126
+    }
+  ],
+  "initial_population_audit": [
+    {
+      "seed": 1,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 2,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 3,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 4,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 5,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 6,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 7,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 8,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 9,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 10,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 11,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 12,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 13,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 14,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 15,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 16,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 17,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 18,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 19,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 20,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 21,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 22,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 23,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 24,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 25,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 26,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 27,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 28,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 29,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    },
+    {
+      "seed": 30,
+      "unique_initial_population_hashes": 1,
+      "same_initial_population_for_all_algorithms": true
+    }
+  ],
+  "errors": [],
+  "files": {
+    "raw_results_csv": "data/results/nonparametric/nonparametric_20260525_153711/raw_results.csv",
+    "paired_by_seed_csv": "data/results/nonparametric/nonparametric_20260525_153711/paired_by_seed_results.csv",
+    "initial_population_audit_csv": "data/results/nonparametric/nonparametric_20260525_153711/initial_population_audit.csv",
+    "descriptive_statistics_csv": "data/results/nonparametric/nonparametric_20260525_153711/descriptive_statistics.csv",
+    "runtime_comparison_csv": "data/results/nonparametric/nonparametric_20260525_153711/runtime_comparison.csv",
+    "feasibility_error_report_csv": "data/results/nonparametric/nonparametric_20260525_153711/feasibility_error_report.csv",
+    "errors_csv": "data/results/nonparametric/nonparametric_20260525_153711/errors.csv",
+    "posthoc_results_csv": "data/results/nonparametric/nonparametric_20260525_153711/posthoc_results.csv",
+    "summary_json": "data/results/nonparametric/nonparametric_20260525_153711/summary.json",
+    "report_md": "data/results/nonparametric/nonparametric_20260525_153711/report.md",
+    "convergence_analysis_by_run_csv": "data/results/nonparametric/nonparametric_20260525_153711/convergence_analysis_by_run.csv",
+    "convergence_analysis_summary_csv": "data/results/nonparametric/nonparametric_20260525_153711/convergence_analysis_summary.csv",
+    "caoa_mean_convergence": "data/results/nonparametric/nonparametric_20260525_153711/convergence_summary/caoa_mean_convergence.npy",
+    "caoa_std_convergence": "data/results/nonparametric/nonparametric_20260525_153711/convergence_summary/caoa_std_convergence.npy",
+    "caoa_all_convergence": "data/results/nonparametric/nonparametric_20260525_153711/convergence_summary/caoa_all_convergence.npy",
+    "caoassr_mean_convergence": "data/results/nonparametric/nonparametric_20260525_153711/convergence_summary/caoassr_mean_convergence.npy",
+    "caoassr_std_convergence": "data/results/nonparametric/nonparametric_20260525_153711/convergence_summary/caoassr_std_convergence.npy",
+    "caoassr_all_convergence": "data/results/nonparametric/nonparametric_20260525_153711/convergence_summary/caoassr_all_convergence.npy",
+    "gwo_mean_convergence": "data/results/nonparametric/nonparametric_20260525_153711/convergence_summary/gwo_mean_convergence.npy",
+    "gwo_std_convergence": "data/results/nonparametric/nonparametric_20260525_153711/convergence_summary/gwo_std_convergence.npy",
+    "gwo_all_convergence": "data/results/nonparametric/nonparametric_20260525_153711/convergence_summary/gwo_all_convergence.npy",
+    "convergence_plot_png": "data/results/nonparametric/nonparametric_20260525_153711/convergence_mean_comparison.png",
+    "total_tardiness_boxplot_png": "data/results/nonparametric/nonparametric_20260525_153711/total_tardiness_boxplot.png"
+  }
+}
