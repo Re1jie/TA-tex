@@ -142,6 +142,7 @@
 \usepackage[linesnumbered,ruled,vlined]{algorithm2e}
 \usepackage{float}
 \usepackage{colortbl}
+\usepackage{pdfpages}
 
 \hbadness=10000
 
@@ -363,6 +364,39 @@ Kode program lengkap yang digunakan dalam penelitian ini tersedia pada repositor
     \url{https://github.com/Re1jie/5002221001-TA-code}
 \end{center}
 Repositori tersebut memuat implementasi pra-pemrosesan data, pembentukan representasi JSSP, proses \textit{decoding}, perhitungan \textit{fitness}, serta implementasi algoritma optimasi yang digunakan pada eksperimen. Dengan demikian, lampiran ini digunakan sebagai rujukan kode program lengkap agar naskah utama tetap ringkas dan tidak memuat ulang seluruh berkas implementasi.
+
+\clearpage
+\newif\iflampiranbukitsiguntangpertama
+\lampiranbukitsiguntangpertamatrue
+\includepdf[
+    pages={2-},
+    fitpaper=true,
+    pagecommand={%
+        \thispagestyle{fancy}%
+        \iflampiranbukitsiguntangpertama
+            \global\lampiranbukitsiguntangpertamafalse
+            \refstepcounter{section}%
+            \addcontentsline{toc}{section}{\thesection~~ Perbandingan Timetable KM. Bukitsiguntang Voyage 02.2025}%
+            \label{lamp:perbandingan_bukitsiguntang_voyage_2}%
+        \fi
+    }
+]{file/compare/timetable_compared/caoassr/km_bukitsiguntang/2.pdf}
+
+\newif\iflampirantilongkabilapertama
+\lampirantilongkabilapertamatrue
+\includepdf[
+    pages={2-},
+    fitpaper=true,
+    pagecommand={%
+        \thispagestyle{fancy}%
+        \iflampirantilongkabilapertama
+            \global\lampirantilongkabilapertamafalse
+            \refstepcounter{section}%
+            \addcontentsline{toc}{section}{\thesection~~ Perbandingan Timetable KM. Tilongkabila Voyage 02.2025}%
+            \label{lamp:perbandingan_tilongkabila_voyage_2}%
+        \fi
+    }
+]{file/compare/timetable_compared/caoassr/km_tilongkabila/2.pdf}
 
 
 % \begin{longtable}[H]{|c|c|c|c|c|c|c|}

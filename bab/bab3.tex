@@ -1,11 +1,74 @@
 \chapter{METODOLOGI}
 
+\section{Objek Penelitian}
+Objek dalam penelitian ini adalah permasalahan optimasi penjadwalan \textit{voyage} kapal penumpang pada jaringan pelayaran PT Pelayaran Nasional Indonesia (Persero). Penjadwalan tersebut mencakup rangkaian kunjungan kapal ke pelabuhan dalam setiap \textit{voyage} dengan memperhatikan urutan operasi, waktu kedatangan, kapasitas dermaga, durasi pelayanan di pelabuhan, waktu pelayaran, target waktu penyelesaian \textit{voyage}, dan kendala pasang surut.
+
+Data utama yang digunakan berupa data jadwal operasional pelayaran kapal penumpang tahun anggaran 2025. Unit observasi penelitian adalah aktivitas kunjungan kapal pada suatu pelabuhan dalam satu voyage tertentu, sehingga setiap baris data merepresentasikan satu operasi pelabuhan. Adapula data pendukung yang digunakan meliputi data surat keputusan (SK) trayek, yang digunakan untuk menentukan target durasi dan \textit{due time} pelayaran, serta data elevasi pasang surut air laut untuk setiap pelabuhan terdampak, yang digunakan untuk membentuk jendela waktu operasional yang layak.
+
+Dalam proses pemodelan, setiap pasangan kapal dan \textit{voyage} direpresentasikan sebagai \textit{job}, setiap kunjungan pelabuhan direpresentasikan sebagai operasi, sedangkan pelabuhan direpresentasikan sebagai \textit{machine}.
+
+\section{Aspek Penelitian}
+Penelitian ini meninjau objek penelitian melalui tigas aspek utama, yaitu aspek pemodelan, metode penyelesaian, dan aspek evaluasi kinerja.
+
+Aspek pemodelan mencakup transformasi permasalahan penjadwalan \textit{voyage} ke dalam struktur \textit{Job Shop Scheduling Problem} (JSSP) dengan mempertimbangkan kendala yang bersangkutan. Aspek metode penyelesaian mencakup representasi solusi dengan menggunakan \textit{random-key} konstruksi \textit{decoder} deterministik, penerapan algoritma metaheuristik \textit{Crocodile Ambush Optimization Algorithm}, serta integrasi mekanisme \textit{Search Space Reduction} dalam algoritma metaheuristik \textit{hybrid} CAOASSR.
+
+Aspek evaluasi mencakup kualitas solusi berdasarkan \textit{total tardiness}, stabilitas antar-\textit{run}, perilaku konverrgensi, dan efisiensi waktu komputasi. Performa algoritma usulan dibandingkan dengan CAOA standar, \textit{Grey Wolf Optimizer}, dan \textit{baseline} operasional dengan metode FCFS. Perbandingan algoritma stokastik selanjutnya dianalisis dengan menggunakan pengujian statistik nonparametrik.
+
+\section{Peralatan Penelitian}
+Penelitian ini menggunakan perangkat keras dan perangkat lunak untuk melakukan pra-pemrosesan data, implementasi algoritma, eksperimen komputasi, analisis statistik, dan visualisasi hasil. Perangkat keras yang digunakan dalam penelitian ini diberikan pada \ref{tab:spesifikasi_perangkat_penelitian}.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Spesifikasi Perangkat Penelitian}
+    \label{tab:spesifikasi_perangkat_penelitian}
+    \begin{tabularx}{0.8\textwidth}{@{}
+        >{\raggedright\arraybackslash}X
+        >{\raggedright\arraybackslash}X
+    @{}}
+        \toprule
+        \textbf{Komponen} & \textbf{Spesifikasi} \\
+        \midrule
+        Prosesor & Intel Core i7 1360P \\
+        Memori RAM & 16 GB \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Perangkat lunak yang digunakan meliputi sistem operasi, bahasa pemrograman, dan pustaka utama yang mendukung pra-pemrosesan data, eksekusi algoritma, analisis statistik, serta visualisasi hasil. Rincian perangkat lunak beserta versinya disajikan pada~\ref{tab:perangkat_lunak_penelitian} untuk mendukung reproduksibilitas hasil eksperimen.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \caption{Perangkat Lunak dan Pustaka Penelitian}
+    \label{tab:perangkat_lunak_penelitian}
+    \small
+    \begin{tabularx}{\textwidth}{@{}
+        >{\raggedright\arraybackslash}p{0.25\textwidth}
+        >{\raggedright\arraybackslash}X
+        >{\raggedright\arraybackslash}p{0.15\textwidth}
+    @{}}
+        \toprule
+        \textbf{Perangkat Lunak/Pustaka} & \textbf{Kegunaan} & \textbf{Versi} \\
+        \midrule
+        Microsoft Windows 11 & Sistem operasi untuk menjalankan lingkungan eksperimen & 11 \\
+        Python & Bahasa pemrograman untuk implementasi keseluruhan sistem & 3.12.3 \\
+        NumPy & Komputasi numerik dan operasi vektor pada algoritma optimasi & 2.4.4 \\
+        pandas & Pra-pemrosesan dan pengelolaan data tabular & 3.0.2 \\
+        SciPy & Analisis statistik hasil eksperimen & 1.17.1 \\
+        Matplotlib & Visualisasi hasil dan perilaku konvergensi algoritma & 3.10.9 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\newpage
+
 \section{Diagram Alir Penelitian}
 Pada bab ini akan dijelaskan secara komprehensif mengenai urutan pelaksanaan Tugas Akhir dengan langkah-langkah yang dilakukan ditunjukkan pada \ref{fig:diagramalir}.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\textwidth]{foto/infokan.png}
+	\includegraphics[width=0.75\textwidth]{foto/infokan.png}
 	\caption{Diagram Alir Metodologi}
 	\label{fig:diagramalir}
 \end{figure}

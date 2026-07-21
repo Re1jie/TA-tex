@@ -123,6 +123,113 @@ Berdasarkan~\ref{tab:ringkasan_caoassr}, CAOASSR menghasilkan \textit{total tard
 
 Berdasarkan~\ref{fig:visualisasi3}, perubahan struktur \textit{timetable} secara visual tidak terlalu besar dibandingkan hasil CAOA. Pada tiga \textit{job} kritis yang divisualisasikan, dua \textit{voyage} kritis tetap memiliki \textit{tardiness} masing-masing sebesar 47 jam dan 37 jam, sedangkan satu \textit{voyage} kritis turun dari 41 jam pada CAOA menjadi 38 jam pada CAOASSR. Perubahan kecil ini menunjukkan salah satu kontribusi terhadap penurunan \textit{total tardiness} dari 269 jam menjadi 265 jam, karena perbaikan tidak selalu muncul sebagai perubahan besar pada keseluruhan jadwal, tetapi dapat terjadi melalui penyesuaian waktu mulai dan waktu selesai pada operasi tertentu yang berkontribusi langsung terhadap keterlambatan. Penelusuran berbasis \texttt{job\_id} terhadap perubahan tersebut disajikan pada bagian analisis waktu tunggu dan keterlambatan.
 
+\section{Studi Kasus Penelusuran Optimasi pada \textit{Timetable} Jadwal}
+
+Bagian ini menelusuri proses terbentuknya \textit{timetable} teroptimasi pada dua tingkat yang saling berkaitan. Tingkat pertama adalah proses pencarian oleh CAOASSR pada ruang vektor prioritas \textit{random-key}, sedangkan tingkat kedua adalah proses \textit{decoding} vektor prioritas terbaik menjadi waktu mulai dan waktu selesai setiap operasi. Pemisahan tersebut didasari konsep bahwa algoritma CAOASSR tidak mengubah ETA dan ETD secara langsung, akan tetapi algoritma mencari konfigurasi prioritas operasi, kemudian \textit{decoder} membentuk jadwal \textit{feasible} dan menghitung nilai objektifnya.
+
+Target optimasi pada penelitian ini adalah memperoleh jadwal \textit{feasible} dengan nilai \textit{total tardiness} terkecil yang ditemukan selama proses pencarian. Dengan demikian, alur evaluasi setiap kandidat dapat diringkas sebagai berikut:
+\[
+X_i
+\xrightarrow{\textit{decoder}}
+\mathcal{S}_i
+\xrightarrow{\text{evaluasi}}
+f(X_i)=\sum_{j\in\mathcal{J}}\mathcal{T}_j,
+\]
+dengan \(X_i\) sebagai vektor prioritas kandidat, \(\mathcal{S}_i\) sebagai \textit{timetable} hasil \textit{decoding}, dan \(f(X_i)\) sebagai nilai \textit{fitness} yang diminimalkan.
+
+\subsection{Penelusuran Proses Pencarian Solusi Terbaik}
+Penelusuran menggunakan eksekusi diagnostik representatif CAOASSR dengan 10 agen pencari dan 100 iterasi yang menghasilkan \textit{timetable} pada studi kasus. Eksekusi tunggal ini digunakan untuk memperlihatkan proses pencarian secara rinci dan tidak menggantikan hasil eksperimen utama \textit{multi-run}. Pada inisialisasinya, setiap agen dibangkitkan sebagai vektor \textit{random-key} dan di-\textit{decode} menjadi jadwal lengkap. Dari populasi awal tersebut, solusi terbaik memiliki \textit{total tardiness} 313 jam. Pada setiap iterasi, posisi agen diperbarui melalui pemilihan pemimpin, pergerakan menuju pemimpin, dan gangguan acak. Kandidat baru kemudian di-\textit{decode} ulang, diperiksa kelayakannya terhadap presedensi, kapasitas, dan pasang surut, lalu dibandingkan berdasarkan \textit{total tardiness}. Jika suatu kandidat menghasilkan nilai yang lebih kecil daripada solusi terbaik sebelumnya, kandidat tersebut disimpan sebagai solusi terbaik global atau \(X^*\).
+
+\begin{table}[H]
+    \centering
+    \caption{Jejak perbaikan solusi terbaik pada eksekusi diagnostik representatif CAOASSR}
+    \label{tab:trace_optimasi_caoassr}
+    \begin{tabularx}{\textwidth}{@{}lrX@{}}
+        \toprule
+        \textbf{Tahap pencarian} & \textbf{\textit{Total tardiness}} & \textbf{Keterangan} \\
+        & \textbf{(jam)} & \\
+        \midrule
+        Populasi awal & 313 & Solusi terbaik dari kandidat awal \\
+        Iterasi 2 & 311 & Perbaikan pertama solusi terbaik global \\
+        Iterasi 9 & 299 & Prioritas baru menghasilkan jadwal yang lebih baik \\
+        Iterasi 24 & 279 & Solusi terbaik global diperbarui \\
+        Iterasi 26 & 276 & Solusi terbaik global diperbarui \\
+        Iterasi 38 & 274 & Solusi terbaik global diperbarui \\
+        Iterasi 41 & 273 & Solusi terbaik global diperbarui \\
+        Iterasi 50 & 266 & Pencarian memasuki area solusi akhir \\
+        Iterasi 77 & 265 & Nilai terbaik terakhir ditemukan \\
+        Akhir iterasi 100 & 265 & Tidak ditemukan nilai yang lebih kecil \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Jejak pada~\ref{tab:trace_optimasi_caoassr} menunjukkan bahwa \textit{timetable} akhir tidak diperoleh melalui satu kali pergeseran jadwal. Jadwal tersebut merupakan hasil evaluasi berulang terhadap konfigurasi prioritas yang berbeda. Nilai terbaik turun dari 313 jam menjadi 265 jam atau membaik sebesar 48 jam (15,34\%) terhadap solusi terbaik populasi awal. Sebagai konteks terhadap \textit{baseline} operasional, nilai akhir 265 jam juga lebih rendah 94 jam (26,18\%) daripada FCFS sebesar 359 jam. FCFS hanya digunakan sebagai pembanding dan bukan bagian dari populasi awal CAOASSR.
+
+Mekanisme SSR ikut bekerja selama proses tersebut dengan memperbarui informasi solusi \textit{elite}, menentukan dimensi yang diarahkan ke rentang prospektif, serta menyediakan pengetahuan untuk reinisialisasi kandidat. Pada eksekusi ini, pemeriksaan SSR dilakukan 10 kali dan 88 reinisialisasi menggunakan pengetahuan prioritas. Maka dari itu, didapat bahwa mekanisme SSR aktif selama pencarian. Namun, karena diagnostik yang tersedia bersifat agregat, penurunan pada satu iterasi tertentu tidak diklaim berasal dari satu aktivitas SSR saja. Perbaikan nilai objektif tetap merupakan hasil gabungan pembaruan CAOA, \textit{decoding}, evaluasi \textit{fitness}, panduan SSR, dan reinisialisasi.
+
+Setelah iterasi ke-100 selesai, vektor terbaik \(X^*\) di-\textit{decode} ulang untuk menghasilkan \textit{timetable} akhir \(\mathcal{S}^*\). Proses pada satu konflik kapasitas dalam \(\mathcal{S}^*\) ditelusuri pada studi kasus berikut agar hubungan antara prioritas hasil optimasi dan perubahan ETA-ETD dapat diamati secara operasional.
+
+\subsection{Penelusuran Pembentukan \textit{Timetable} dari Solusi Terbaik}
+
+Sebagai studi kasus, digunakan jadwal KM. Tilongkabila \textit{voyage} 02.2025 yang terdiri atas 21 kunjungan pelabuhan. \textit{Timetable} rencana pada~\ref{fig:timetable_tilongkabila_awal} menunjukkan urutan pelayaran dari Benoa dan kembali berakhir di pelabuhan Benoa. \textit{Timetable} rencana ini merupakan acuan waktu sebelum pemeriksaan konflik sumber daya, bukan kandidat awal dalam populasi CAOASSR. Empat kunjungan pertama, yaitu Benoa, Lembar, Bima, dan Labuan Bajo, tidak mengalami perubahan pada hasil \textit{decoding} solusi terbaik.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{file/compare/img/tilong_def.png}
+    \caption{\textit{Timetable} rencana KM. Tilongkabila \textit{voyage} 02.2025}
+    \label{fig:timetable_tilongkabila_awal}
+\end{figure}
+
+Pergeseran pertama muncul pada kunjungan nomor 5 di Makassar. Berdasarkan kendala presedensi dan waktu layar, waktu paling awal KM. Tilongkabila dapat dilayani adalah 11 Januari 2025 pukul 18.00. Waktu tersebut menjadi \textit{release time} yang pertama kali diperiksa oleh \textit{decoder}. Akan tetapi, kandidat interval pelayanan pukul 18.00-23.00 tidak memenuhi kendala kapasitas, sehingga belum dapat ditetapkan sebagai waktu mulai operasi.
+
+Konflik tersebut muncul karena Makassar dimodelkan memiliki satu tambatan dan, berdasarkan urutan operasi yang dihasilkan oleh \(X^*\), tambatan lebih dahulu digunakan oleh KM. Bukitsiguntang \textit{voyage} 2, urutan operasi ke-1, dari 11 Januari 2025 pukul 07.00 sampai 12 Januari 2025 pukul 00.00 (selengkapnya pada~\ref{fig:timetable_bukitsiguntang_awal}). \textit{Decoder} menolak kandidat interval KM. Tilongkabila pukul 18.00-23.00 karena akan menyebabkan tumpang tindih. Titik peristiwa kapasitas terdekat berikutnya adalah saat pelayanan KM. Bukitsiguntang selesai, yaitu pukul 00.00. Pemeriksaan ulang pada interval 12 Januari pukul 00.00-05.00 memenuhi kendala kapasitas dan tidak melanggar kendala pasang surut, sehingga \textit{decoder} menetapkan waktu mulai pukul 00.00 dan waktu selesai pukul 05.00. Durasi pelayanan tetap 5 jam, sedangkan waktu tunggu akibat kapasitas bernilai 6 jam.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{file/compare/img/bksiguntang_def.png}
+    \caption{\textit{Timetable} awal KM. Bukitsiguntang \textit{voyage} 02.2025}
+    \label{fig:timetable_bukitsiguntang_awal}
+\end{figure}
+
+Perbedaan antara jadwal rencana, hasil FCFS, dan hasil CAOASSR pada operasi tersebut disajikan pada~\ref{tab:perbandingan_makassar_tilongkabila}. Jadwal rencana digunakan sebagai acuan waktu, tetapi belum menyelesaikan konflik kapasitas dalam model. FCFS dan CAOASSR sama-sama menghasilkan penempatan yang \textit{feasible}, tetapi menggunakan urutan prioritas yang berbeda.
+
+\begin{table}[H]
+    \centering
+    \caption{Perbandingan penempatan operasi KM. Tilongkabila di Makassar}
+    \label{tab:perbandingan_makassar_tilongkabila}
+    \begin{tabularx}{\textwidth}{@{}lrrrX@{}}
+        \toprule
+        \textbf{Acuan} & \textbf{Mulai} & \textbf{Selesai} & \textbf{Tunggu} & \textbf{Interpretasi} \\
+        \midrule
+        Jadwal rencana & 11 Jan. 18.00 & 11 Jan. 23.00 & -- & Acuan sebelum konflik kapasitas diselesaikan \\
+        FCFS & 12 Jan. 09.00 & 12 Jan. 14.00 & 15 jam & Jadwal \textit{feasible} berdasarkan urutan kedatangan \\
+        CAOASSR & 12 Jan. 00.00 & 12 Jan. 05.00 & 6 jam & Jadwal \textit{feasible} dari vektor prioritas terbaik \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Berdasarkan~\ref{tab:perbandingan_makassar_tilongkabila}, hasil CAOASSR memang bergeser 6 jam terhadap jadwal rencana, tetapi mulai 9 jam lebih awal daripada hasil FCFS dan mengurangi \textit{congestion wait} dari 15 jam menjadi 6 jam. Perbandingan ini menunjukkan bahwa dampak optimasi harus dibaca terhadap jadwal \textit{baseline} yang telah memenuhi kendala, sedangkan perbandingan terhadap jadwal rencana digunakan untuk menjelaskan asal pergeseran ETA dan ETD.
+
+Proses tersebut memperlihatkan pembagian peran antara optimizer dan \textit{decoder}. CAOASSR menghasilkan konfigurasi prioritas yang membuat operasi KM. Bukitsiguntang diproses lebih dahulu pada konflik tersebut, tetapi tidak menetapkan waktu pukul 00.00 secara langsung. Waktu aktual ditentukan oleh \textit{decoder} melalui pemeriksaan \textit{release time}, kapasitas tambatan, dan kelayakan pasang surut. Jika konfigurasi prioritas kandidat berubah, urutan operasi pada \textit{machine} dapat berubah dan menghasilkan \textit{timetable} serta nilai \textit{total tardiness} yang berbeda. Perbedaan inilah yang dievaluasi berulang kali selama proses pada~\ref{tab:trace_optimasi_caoassr}.
+
+Hasil pergeseran seluruh rangkaian operasi setelah konflik pertama dapat diamati pada \textit{timetable} optimasi dalam~\ref{fig:timetable_tilongkabila_optimasi}. ETA dan ETD pada gambar merupakan waktu pelayanan yang dibentuk \textit{decoder} dari \(X^*\), sedangkan sumber waktu tunggunya ditelusuri melalui kolom labuh, sandar, dan alasan perubahan pada lampiran perbandingan.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{file/compare/img/tilong_opt.png}
+    \caption{\textit{Timetable} KM. Tilongkabila \textit{voyage} 02.2025 setelah optimasi CAOASSR}
+    \label{fig:timetable_tilongkabila_optimasi}
+\end{figure}
+
+Perbandingan~\ref{fig:timetable_tilongkabila_awal} dan~\ref{fig:timetable_tilongkabila_optimasi} memperlihatkan bahwa pergeseran 6 jam di Makassar diwariskan ke seluruh operasi berikutnya melalui kendala presedensi dan waktu layar. Sebagai contoh, ETA di Baubau bergeser dari 12 Januari pukul 20.00 menjadi 13 Januari pukul 02.00, ETA di Kendari bergeser dari 13 Januari pukul 10.00 menjadi pukul 16.00, dan ETA di Bitung bergeser dari 15 Januari pukul 14.00 menjadi pukul 20.00. Baubau, Raha, Kendari, Luwuk, Gorontalo, Bitung, dan seluruh pelabuhan pada perjalanan kembali memiliki delta labuh dan delta sandar sebesar 6 jam. Tidak ditemukan tambahan \textit{congestion wait} maupun \textit{tidal wait} setelah konflik pertama, sehingga besar pergeseran tetap 6 jam dari kunjungan nomor 5 sampai kunjungan nomor 21. Pola ini juga terlihat dari durasi setiap pelayanan yang tidak berubah; sebagai contoh, pelayanan di Bitung tetap berlangsung 13 jam dan pelayanan pada kunjungan terakhir di Benoa tetap berlangsung 4 jam.
+
+Pada kunjungan kedua di Makassar, yaitu \texttt{op\_seq} 16 atau kunjungan nomor 17, KM. Tilongkabila memperoleh slot pukul 02.00-07.00 pada 20 Januari 2025. Tidak terdapat penambahan waktu tunggu pada operasi ini karena kapal dapat langsung menggunakan slot tersebut setelah tiba sesuai hasil perambatan jadwal. Alokasi ini sekaligus menunjukkan sifat global proses penjadwalan: KM. Tilongkabila menunggu KM. Bukitsiguntang pada kunjungan pertama di Makassar, sedangkan pada kunjungan berikutnya slot Makassar lebih dahulu digunakan oleh KM. Tilongkabila sebelum kapal lain dapat dilayani. Dengan demikian, CAOASSR tidak diarahkan untuk selalu memajukan satu kapal pada setiap konflik. Algoritma mencari prioritas operasi yang, setelah seluruh operasi di-\textit{decode} dan dievaluasi, menghasilkan nilai \textit{total tardiness} global terkecil yang ditemukan.
+
+Dampak akhir konflik awal pada bagian \textit{timetable} yang ditampilkan dapat dilihat ketika kapal kembali ke Benoa. ETA berubah dari 22 Januari 2025 pukul 08.00 menjadi pukul 14.00 dan ETD berubah dari pukul 12.00 menjadi pukul 18.00. Dengan kata lain, satu konflik kapasitas selama 6 jam pada operasi kelima menggeser seluruh kunjungan berikutnya sebesar 6 jam tanpa mengubah urutan rute, waktu layar, atau durasi pelayanan.
+
+Pergeseran 6 jam terhadap jadwal rencana tidak dengan sendirinya berarti proses optimasi gagal, karena fungsi objektif tidak meminimalkan penyimpangan setiap baris ETA-ETD dan tidak mengoptimalkan KM. Tilongkabila secara terpisah. Setelah seluruh \textit{voyage} dijadwalkan, \textit{decoder} menghitung keterlambatan masing-masing \textit{voyage} terhadap \textit{due time}, kemudian menjumlahkannya sebagai nilai \textit{fitness} global. Konfigurasi prioritas pada studi kasus dipertahankan sebagai bagian dari \(X^*\) karena kombinasi seluruh alokasi \textit{machine} menghasilkan \textit{total tardiness} 265 jam, lebih kecil daripada 313 jam pada solusi terbaik awal dan 359 jam pada FCFS. Dengan demikian, rangkaian proses untuk mencapai \textit{timetable} teroptimasi dapat ditelusuri secara lengkap: CAOASSR memperbarui prioritas, \textit{decoder} membentuk dan memeriksa jadwal, nilai \textit{total tardiness} mengevaluasi kualitas kandidat, solusi terbaik diperbarui, dan \(X^*\) akhirnya di-\textit{decode} ulang menjadi \textit{timetable} yang dianalisis.
+
+
 \section{Perbandingan Kinerja Metode Penjadwalan}
 Perbandingan kinerja dilakukan untuk melihat hubungan antar-metode secara langsung. Metrik FCFS, GWO, CAOA, dan CAOASSR disajikan dalam satu tabel gabungan agar perubahan pada \textit{tardiness}, waktu tunggu, dan jumlah \textit{voyage} terlambat dapat dibaca secara lebih terstruktur.
 
@@ -367,7 +474,7 @@ Selain analisis performa, dilakukan pula pembacaan diagnostik internal untuk men
 \end{tabularx}
 \end{table}
 
-Berdasarkan~\ref{tab:diagnostik_solusi_caoassr}, ketiga eksekusi diagnostik CAOASSR menghasilkan jadwal yang \textit{feasible} dengan jumlah \textit{voyage} terlambat yang sama, yaitu 11 \textit{voyage}. Nilai \textit{total tardiness} akhir berada pada rentang 265--267 jam. Pada \(N=10\), solusi diagnostik mencapai 265 jam, sedangkan pada \(N=5\) dan \(N=15\) masing-masing mencapai 266 jam dan 267 jam. Nilai tersebut menunjukkan bahwa proses pencarian CAOASSR mampu bergerak menuju area solusi berkualitas baik. Namun, hasil pada tabel ini tetap dibaca sebagai eksekusi diagnostik per konfigurasi, bukan sebagai pengganti ringkasan statistik multi-\textit{run} yang telah dibahas pada bagian konvergensi dan stabilitas.
+Berdasarkan~\ref{tab:diagnostik_solusi_caoassr}, ketiga eksekusi diagnostik CAOASSR menghasilkan jadwal yang \textit{feasible} dengan jumlah \textit{voyage} terlambat yang sama, yaitu 11 \textit{voyage}. Nilai \textit{total tardiness} akhir berada pada rentang 265-267 jam. Pada \(N=10\), solusi diagnostik mencapai 265 jam, sedangkan pada \(N=5\) dan \(N=15\) masing-masing mencapai 266 jam dan 267 jam. Nilai tersebut menunjukkan bahwa proses pencarian CAOASSR mampu bergerak menuju area solusi berkualitas baik. Namun, hasil pada tabel ini tetap dibaca sebagai eksekusi diagnostik per konfigurasi, bukan sebagai pengganti ringkasan statistik multi-\textit{run} yang telah dibahas pada bagian konvergensi dan stabilitas.
 
 \begin{table}[H]
 \centering
