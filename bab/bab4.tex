@@ -479,6 +479,8 @@ Untuk operasi berikutnya, kendala presedensi dan waktu layar dinyatakan sebagai:
 
 Pada setiap \textit{machine} $m$, jumlah operasi yang berlangsung secara bersamaan tidak boleh melebihi kapasitas \textit{machine}. Mekanisme \textit{decoder} dirancang untuk mendukung kapasitas \textit{berth} lebih dari satu, sedangkan definisi formal pemeriksaan kapasitas dijelaskan pada Persamaan~\eqref{eq:capacity_candidate_bab4}. Selain itu, operasi yang terkena aturan pasang surut harus memenuhi kendala \textit{tidal feasible window} sesuai dengan jenis kendala yaitu mode \textit{alur} atau \textit{sandar}.
 
+Seluruh kendala operasional yang dimodelkan, meliputi waktu kedatangan, presendensi dan waktu layar, kapasitas \textit{machine}, serta pasang surut, diperlakukan sebagai \textit{hard constraint} dan harus dipenuhi secara menyeluruh agar jadwal dinyatakan \textit{feasible}. Penempatan operasi yang melanggar salah satu kendala akan ditolak atau digeser oleh \textit{decoder}. Apabila tidak ditemukan penempatan yang memenuhi seluruh kendala dalam horizon penjadwalan, solusi dinyatakan \textit{infeasible} dan diberi penalti pada fungsi \textit{fitness}.
+
 Untuk evaluasi \textit{tardiness}, himpunan operasi yang menjadi acuan waktu selesai \textit{voyage} didefinisikan sebagai:
 \begin{equation}
     \bar{\mathcal{O}}_j =
@@ -584,6 +586,8 @@ Nilai $C_{j,l}$ selanjutnya digunakan untuk memperbarui status presedensi \texti
 
 Apabila \textit{decoder} tidak menemukan nilai $t$ yang memenuhi kendala kapasitas dan kendala pasang surut pada horizon penjadwalan yang digunakan, maka jadwal hasil \textit{decoding} dinyatakan \textit{infeasible}. Pada implementasi, solusi \textit{infeasible} diberi nilai penalti besar $P_{\mathrm{inf}}$ pada fungsi \textit{fitness} agar tidak dipertahankan sebagai solusi terbaik oleh algoritma optimasi. Prosedur \textit{decoding} berbasis prioritas yang digunakan dalam penelitian ini dituliskan pada Algoritma 1.
 
+\providecommand{\pseudocodeline}[2]{\noindent\makebox[0.55cm][r]{\texttt{#1}}\hspace{0.15cm}#2\\}
+
 \noindent\begin{minipage}{\linewidth}
 \footnotesize
 \hrule
@@ -593,30 +597,30 @@ Apabila \textit{decoder} tidak menemukan nilai $t$ yang memenuhi kendala kapasit
 \hrule
 \vspace{3pt}
 
-\textbf{Input:} $X,L_{ref},\mathcal{J},\mathcal{M},A_{j,l},p_{j,l},T^{sail}_{j,l},m(j,l),s_j,Cap_m,\operatorname{TideFeas}_{m,s},\mathcal{H}$;\\
-\textbf{Output:} jadwal $\mathcal{S}$ dan nilai \textit{fitness} $f(X)$;\\
-    Inisialisasi $\mathcal{S}\leftarrow\emptyset$; $q_j\leftarrow 1,\ \forall j\in \mathcal{J}$; $\mathcal{S}_m\leftarrow\emptyset,\ \forall m\in \mathcal{M}$;\\
+\pseudocodeline{1}{\textbf{Input:} $X,L_{ref},\mathcal{J},\mathcal{M},A_{j,l},p_{j,l},T^{sail}_{j,l},m(j,l),s_j,Cap_m,\operatorname{TideFeas}_{m,s},\mathcal{H}$;}
+\pseudocodeline{2}{\textbf{Output:} jadwal $\mathcal{S}$ dan nilai \textit{fitness} $f(X)$;}
+\pseudocodeline{3}{Inisialisasi $\mathcal{S}\leftarrow\emptyset$; $q_j\leftarrow 1,\ \forall j\in \mathcal{J}$; $\mathcal{S}_m\leftarrow\emptyset,\ \forall m\in \mathcal{M}$;}
 
-    \textbf{while} terdapat $j\in \mathcal{J}$ dengan $q_j\leq n_j$ \textbf{do}\\
-    \hspace*{0.5cm} $E_t \leftarrow \{O_{j,q_j}\mid j\in \mathcal{J},\ q_j\leq n_j\}$;\\
-    \hspace*{0.5cm} Untuk setiap $O_{j,q_j}\in E_t$, hitung $R_{j,q_j}$ menggunakan Persamaan~\eqref{eq:release_time_decoder_bab4};\\
-    \hspace*{0.5cm} $(j^*,l^*)\leftarrow\arg\min_{(j,l):O_{j,l}\in E_t}(x_{\operatorname{idx}(j,l)},R_{j,l},j,l)$;\\
-    \hspace*{0.5cm} $m^* \leftarrow m(j^*,l^*)$;\\
-    \hspace*{0.5cm} $S_{j^*,l^*}\leftarrow \operatorname{EarliestFeasibleSlot}(R_{j^*,l^*},m^*,p_{j^*,l^*},s_{j^*},\mathcal{S}_{m^*},Cap_{m^*},\operatorname{TideFeas}_{m^*,s_{j^*}},\mathcal{H})$;\\
+\pseudocodeline{4}{\textbf{while} terdapat $j\in \mathcal{J}$ dengan $q_j\leq n_j$ \textbf{do}}
+\pseudocodeline{5}{\hspace*{0.5cm} $E_t \leftarrow \{O_{j,q_j}\mid j\in \mathcal{J},\ q_j\leq n_j\}$;}
+\pseudocodeline{6}{\hspace*{0.5cm} Untuk setiap $O_{j,q_j}\in E_t$, hitung $R_{j,q_j}$ menggunakan Persamaan~\eqref{eq:release_time_decoder_bab4};}
+\pseudocodeline{7}{\hspace*{0.5cm} $(j^*,l^*)\leftarrow\arg\min_{(j,l):O_{j,l}\in E_t}(x_{\operatorname{idx}(j,l)},R_{j,l},j,l)$;}
+\pseudocodeline{8}{\hspace*{0.5cm} $m^* \leftarrow m(j^*,l^*)$;}
+\pseudocodeline{9}{\hspace*{0.5cm} $S_{j^*,l^*}\leftarrow \operatorname{EarliestFeasibleSlot}(R_{j^*,l^*},m^*,p_{j^*,l^*},s_{j^*},\mathcal{S}_{m^*},Cap_{m^*},\operatorname{TideFeas}_{m^*,s_{j^*}},\mathcal{H})$;}
 
-\hspace*{0.5cm} \textbf{if} $S_{j^*,l^*}$ tidak terdefinisi \textbf{then}\\
-\hspace*{1.0cm} \textbf{return} jadwal \textit{infeasible} dan penalti $f(X)=10^{12}$;\\
-\hspace*{0.5cm} \textbf{end if}\\
+\pseudocodeline{10}{\hspace*{0.5cm} \textbf{if} $S_{j^*,l^*}$ tidak terdefinisi \textbf{then}}
+\pseudocodeline{11}{\hspace*{1.0cm} \textbf{return} jadwal \textit{infeasible} dan penalti $f(X)=10^{12}$;}
+\pseudocodeline{12}{\hspace*{0.5cm} \textbf{end if}}
 
-\hspace*{0.5cm} $C_{j^*,l^*}\leftarrow S_{j^*,l^*}+p_{j^*,l^*}$;\\
-\hspace*{0.5cm} $\mathcal{S}\leftarrow \mathcal{S}\cup\{(O_{j^*,l^*},S_{j^*,l^*},C_{j^*,l^*},m^*)\}$;\\
-    \hspace*{0.5cm} $\mathcal{S}_{m^*}\leftarrow \mathcal{S}_{m^*}\cup\{O_{j^*,l^*}\}$;\\
-\hspace*{0.5cm} $q_{j^*}\leftarrow q_{j^*}+1$;\\
-\textbf{end while}\\
+\pseudocodeline{13}{\hspace*{0.5cm} $C_{j^*,l^*}\leftarrow S_{j^*,l^*}+p_{j^*,l^*}$;}
+\pseudocodeline{14}{\hspace*{0.5cm} $\mathcal{S}\leftarrow \mathcal{S}\cup\{(O_{j^*,l^*},S_{j^*,l^*},C_{j^*,l^*},m^*)\}$;}
+\pseudocodeline{15}{\hspace*{0.5cm} $\mathcal{S}_{m^*}\leftarrow \mathcal{S}_{m^*}\cup\{O_{j^*,l^*}\}$;}
+\pseudocodeline{16}{\hspace*{0.5cm} $q_{j^*}\leftarrow q_{j^*}+1$;}
+\pseudocodeline{17}{\textbf{end while}}
 
-    Untuk setiap $j\in \mathcal{J}$, hitung $C_j$, $d_j$, dan $\mathcal{T}_j$ sesuai Persamaan~\eqref{eq:completion_time_voyage_bab4}--\eqref{eq:tardiness_formulation_bab4};\\
-$f(X)\leftarrow \sum_{j\in \mathcal{J}}\mathcal{T}_j$;\\
-\textbf{return} $\mathcal{S}$ dan $f(X)$;
+\pseudocodeline{18}{Untuk setiap $j\in \mathcal{J}$, hitung $C_j$, $d_j$, dan $\mathcal{T}_j$ sesuai Persamaan~\eqref{eq:completion_time_voyage_bab4}--\eqref{eq:tardiness_formulation_bab4};}
+\pseudocodeline{19}{$f(X)\leftarrow \sum_{j\in \mathcal{J}}\mathcal{T}_j$;}
+\pseudocodeline{20}{\textbf{return} $\mathcal{S}$ dan $f(X)$;}
 
 \vspace{3pt}
 \hrule
@@ -666,31 +670,31 @@ Apabila ketidaklayakan kandidat disebabkan oleh kendala pasang surut, maka perge
 \hrule
 \vspace{3pt}
 
-\textbf{Input:} $R,m,p,s,\mathcal{S}_m,Cap_m,\operatorname{TideFeas}_{m,s},\mathcal{H}$;\\
-\textbf{Output:} waktu mulai \textit{feasible} paling awal atau tidak terdefinisi;\\
-$t\leftarrow R$;\\
+\pseudocodeline{1}{\textbf{Input:} $R,m,p,s,\mathcal{S}_m,Cap_m,\operatorname{TideFeas}_{m,s},\mathcal{H}$;}
+\pseudocodeline{2}{\textbf{Output:} waktu mulai \textit{feasible} paling awal atau tidak terdefinisi;}
+\pseudocodeline{3}{$t\leftarrow R$;}
 
-    \textbf{while} $[t,t+p)\subseteq\mathcal{H}$ \textbf{do}\\
-    \hspace*{0.5cm} \textbf{if} $\operatorname{CapFeas}_m(t,t+p;\mathcal{S}_m)=1$ \textbf{then}\\
-    \hspace*{1.0cm} $t_s\leftarrow \min\{u\in\mathcal{H}\mid u\geq t,\ [u,u+p)\subseteq\mathcal{H},\ \operatorname{TideFeas}_{m,s}(u,u+p)=1\}$;\\
-    \hspace*{1.0cm} \textbf{if} $t_s$ tidak terdefinisi \textbf{then}\\
-    \hspace*{1.5cm} \textbf{return} tidak terdefinisi;\\
-    \hspace*{1.0cm} \textbf{end if}\\
-    \hspace*{1.0cm} \textbf{if} $\operatorname{CapFeas}_m(t_s,t_s+p;\mathcal{S}_m)=1$ \textbf{then}\\
-    \hspace*{1.5cm} \textbf{return} $t_s$;\\
-    \hspace*{1.0cm} \textbf{else}\\
-    \hspace*{1.5cm} Bentuk himpunan konflik $\mathcal{C}_m(t_s)$ sesuai Persamaan~\eqref{eq:capacity_conflict_set_bab4};\\
-    \hspace*{1.5cm} \textbf{if} $\mathcal{C}_m(t_s)=\emptyset$ \textbf{then return} tidak terdefinisi;\\
-    \hspace*{1.5cm} $t\leftarrow \min \mathcal{C}_m(t_s)$;\\
-    \hspace*{1.0cm} \textbf{end if}\\
-    \hspace*{0.5cm} \textbf{else}\\
-    \hspace*{1.0cm} Bentuk himpunan konflik $\mathcal{C}_m(t)$ sesuai Persamaan~\eqref{eq:capacity_conflict_set_bab4};\\
-\hspace*{1.0cm} \textbf{if} $\mathcal{C}_m(t)=\emptyset$ \textbf{then return} tidak terdefinisi;\\
-\hspace*{1.0cm} $t\leftarrow \min \mathcal{C}_m(t)$;\\
-\hspace*{0.5cm} \textbf{end if}\\
-\textbf{end while}\\
+\pseudocodeline{4}{\textbf{while} $[t,t+p)\subseteq\mathcal{H}$ \textbf{do}}
+\pseudocodeline{5}{\hspace*{0.5cm} \textbf{if} $\operatorname{CapFeas}_m(t,t+p;\mathcal{S}_m)=1$ \textbf{then}}
+\pseudocodeline{6}{\hspace*{1.0cm} $t_s\leftarrow \min\{u\in\mathcal{H}\mid u\geq t,\ [u,u+p)\subseteq\mathcal{H},\ \operatorname{TideFeas}_{m,s}(u,u+p)=1\}$;}
+\pseudocodeline{7}{\hspace*{1.0cm} \textbf{if} $t_s$ tidak terdefinisi \textbf{then}}
+\pseudocodeline{8}{\hspace*{1.5cm} \textbf{return} tidak terdefinisi;}
+\pseudocodeline{9}{\hspace*{1.0cm} \textbf{end if}}
+\pseudocodeline{10}{\hspace*{1.0cm} \textbf{if} $\operatorname{CapFeas}_m(t_s,t_s+p;\mathcal{S}_m)=1$ \textbf{then}}
+\pseudocodeline{11}{\hspace*{1.5cm} \textbf{return} $t_s$;}
+\pseudocodeline{12}{\hspace*{1.0cm} \textbf{else}}
+\pseudocodeline{13}{\hspace*{1.5cm} Bentuk himpunan konflik $\mathcal{C}_m(t_s)$ sesuai Persamaan~\eqref{eq:capacity_conflict_set_bab4};}
+\pseudocodeline{14}{\hspace*{1.5cm} \textbf{if} $\mathcal{C}_m(t_s)=\emptyset$ \textbf{then return} tidak terdefinisi;}
+\pseudocodeline{15}{\hspace*{1.5cm} $t\leftarrow \min \mathcal{C}_m(t_s)$;}
+\pseudocodeline{16}{\hspace*{1.0cm} \textbf{end if}}
+\pseudocodeline{17}{\hspace*{0.5cm} \textbf{else}}
+\pseudocodeline{18}{\hspace*{1.0cm} Bentuk himpunan konflik $\mathcal{C}_m(t)$ sesuai Persamaan~\eqref{eq:capacity_conflict_set_bab4};}
+\pseudocodeline{19}{\hspace*{1.0cm} \textbf{if} $\mathcal{C}_m(t)=\emptyset$ \textbf{then return} tidak terdefinisi;}
+\pseudocodeline{20}{\hspace*{1.0cm} $t\leftarrow \min \mathcal{C}_m(t)$;}
+\pseudocodeline{21}{\hspace*{0.5cm} \textbf{end if}}
+\pseudocodeline{22}{\textbf{end while}}
 
-\textbf{return} tidak terdefinisi;
+\pseudocodeline{23}{\textbf{return} tidak terdefinisi;}
 
 \vspace{3pt}
 \hrule
@@ -1129,53 +1133,53 @@ Pada setiap iterasi, solusi terbaik global atau $gBest$ diperbarui apabila terda
 \hrule
 \vspace{3pt}
 
-\textbf{Input:} fungsi \textit{fitness} $f(X)$ berbasis \textit{decoder}, $N_p$, $MaxIter$, $n_{op}$, $lb=0$, $ub=1$, $\alpha$, $\beta$, $\gamma$, $\delta$, dan $E_0$;\\
-\textbf{Output:} vektor prioritas terbaik $X^*$, nilai \textit{fitness} terbaik $f^*$, dan riwayat konvergensi;\\
-Bangkitkan populasi awal $X_i\in[0,1]^{n_{op}},\ i=1,2,\ldots,N_p$ menggunakan Persamaan~\eqref{eq:caoa_initialization};\\
-Inisialisasi energi setiap agen $E_i\leftarrow E_0$ sesuai Persamaan~\eqref{eq:caoa_initial_energy};\\
+\pseudocodeline{1}{\textbf{Input:} fungsi \textit{fitness} $f(X)$ berbasis \textit{decoder}, $N_p$, $MaxIter$, $n_{op}$, $lb=0$, $ub=1$, $\alpha$, $\beta$, $\gamma$, $\delta$, dan $E_0$;}
+\pseudocodeline{2}{\textbf{Output:} vektor prioritas terbaik $X^*$, nilai \textit{fitness} terbaik $f^*$, dan riwayat konvergensi;}
+\pseudocodeline{3}{Bangkitkan populasi awal $X_i\in[0,1]^{n_{op}},\ i=1,2,\ldots,N_p$ menggunakan Persamaan~\eqref{eq:caoa_initialization};}
+\pseudocodeline{4}{Inisialisasi energi setiap agen $E_i\leftarrow E_0$ sesuai Persamaan~\eqref{eq:caoa_initial_energy};}
 
-\textbf{for} $i=1$ sampai $N_p$ \textbf{do}\\
-\hspace*{0.5cm} Hitung $f_i\leftarrow f(X_i)$ menggunakan \textit{decoder};\\
-\textbf{end for}\\
+\pseudocodeline{5}{\textbf{for} $i=1$ sampai $N_p$ \textbf{do}}
+\pseudocodeline{6}{\hspace*{0.5cm} Hitung $f_i\leftarrow f(X_i)$ menggunakan \textit{decoder};}
+\pseudocodeline{7}{\textbf{end for}}
 
-Tentukan $X^*$ dan $f^*$ sebagai solusi terbaik awal menggunakan prinsip Persamaan~\eqref{eq:caoa_global_best};\\
+\pseudocodeline{8}{Tentukan $X^*$ dan $f^*$ sebagai solusi terbaik awal menggunakan prinsip Persamaan~\eqref{eq:caoa_global_best};}
 
-\textbf{for} $t=1$ sampai $MaxIter$ \textbf{do}\\
-\hspace*{0.5cm} Hitung bobot dan probabilitas pemimpin menggunakan Persamaan~\eqref{eq:caoa_leader_weight}--\eqref{eq:caoa_leader_probability};\\
-\hspace*{0.5cm} Pilih agen pemimpin $X_L$ secara stokastik berdasarkan probabilitas tersebut;\\
+\pseudocodeline{9}{\textbf{for} $t=1$ sampai $MaxIter$ \textbf{do}}
+\pseudocodeline{10}{\hspace*{0.5cm} Hitung bobot dan probabilitas pemimpin menggunakan Persamaan~\eqref{eq:caoa_leader_weight}--\eqref{eq:caoa_leader_probability};}
+\pseudocodeline{11}{\hspace*{0.5cm} Pilih agen pemimpin $X_L$ secara stokastik berdasarkan probabilitas tersebut;}
 
-\hspace*{0.5cm} \textbf{for} $i=1$ sampai $N_p$ \textbf{do}\\
-\hspace*{1.0cm} $X_i^{old}\leftarrow X_i$;\\
-\hspace*{1.0cm} Bentuk kandidat posisi baru $X_i^{new}$ menggunakan aturan pembaruan posisi pada Persamaan~\eqref{eq:caoa_position_update};\\
-\hspace*{1.0cm} Batasi setiap komponen $X_i^{new}$ agar tetap berada pada $[0,1]^{n_{op}}$;\\
-\hspace*{1.0cm} Hitung $f_i^{new}\leftarrow f(X_i^{new})$ menggunakan \textit{decoder};\\
-\hspace*{1.0cm} Hitung $\Delta f_i$ menggunakan Persamaan~\eqref{eq:caoa_delta_f};\\
-\hspace*{1.0cm} Hitung jarak perpindahan menggunakan Persamaan~\eqref{eq:caoa_euclidean_distance};\\
-\hspace*{1.0cm} Perbarui energi agen menggunakan Persamaan~\eqref{eq:caoa_energy_decay};\\
+\pseudocodeline{12}{\hspace*{0.5cm} \textbf{for} $i=1$ sampai $N_p$ \textbf{do}}
+\pseudocodeline{13}{\hspace*{1.0cm} $X_i^{old}\leftarrow X_i$;}
+\pseudocodeline{14}{\hspace*{1.0cm} Bentuk kandidat posisi baru $X_i^{new}$ menggunakan aturan pembaruan posisi pada Persamaan~\eqref{eq:caoa_position_update};}
+\pseudocodeline{15}{\hspace*{1.0cm} Batasi setiap komponen $X_i^{new}$ agar tetap berada pada $[0,1]^{n_{op}}$;}
+\pseudocodeline{16}{\hspace*{1.0cm} Hitung $f_i^{new}\leftarrow f(X_i^{new})$ menggunakan \textit{decoder};}
+\pseudocodeline{17}{\hspace*{1.0cm} Hitung $\Delta f_i$ menggunakan Persamaan~\eqref{eq:caoa_delta_f};}
+\pseudocodeline{18}{\hspace*{1.0cm} Hitung jarak perpindahan menggunakan Persamaan~\eqref{eq:caoa_euclidean_distance};}
+\pseudocodeline{19}{\hspace*{1.0cm} Perbarui energi agen menggunakan Persamaan~\eqref{eq:caoa_energy_decay};}
 
-\hspace*{1.0cm} \textbf{if} $f_i^{new} < f_i$ \textbf{then}\\
-\hspace*{1.5cm} $X_i\leftarrow X_i^{new}$; $f_i\leftarrow f_i^{new}$;\\
-\hspace*{1.0cm} \textbf{else if} kondisi deteriorasi signifikan pada Persamaan~\eqref{eq:caoa_deterioration_condition} terpenuhi \textbf{then}\\
-\hspace*{1.5cm} Reinisialisasi $X_i$ secara acak pada $[0,1]^{n_{op}}$;\\
-\hspace*{1.5cm} Reset energi $E_i\leftarrow E_0$;\\
-\hspace*{1.5cm} Hitung ulang $f_i\leftarrow f(X_i)$ menggunakan \textit{decoder};\\
-\hspace*{1.0cm} \textbf{end if}\\
+\pseudocodeline{20}{\hspace*{1.0cm} \textbf{if} $f_i^{new} < f_i$ \textbf{then}}
+\pseudocodeline{21}{\hspace*{1.5cm} $X_i\leftarrow X_i^{new}$; $f_i\leftarrow f_i^{new}$;}
+\pseudocodeline{22}{\hspace*{1.0cm} \textbf{else if} kondisi deteriorasi signifikan pada Persamaan~\eqref{eq:caoa_deterioration_condition} terpenuhi \textbf{then}}
+\pseudocodeline{23}{\hspace*{1.5cm} Reinisialisasi $X_i$ secara acak pada $[0,1]^{n_{op}}$;}
+\pseudocodeline{24}{\hspace*{1.5cm} Reset energi $E_i\leftarrow E_0$;}
+\pseudocodeline{25}{\hspace*{1.5cm} Hitung ulang $f_i\leftarrow f(X_i)$ menggunakan \textit{decoder};}
+\pseudocodeline{26}{\hspace*{1.0cm} \textbf{end if}}
 
-\hspace*{1.0cm} \textbf{if} $E_i\leq 0$ \textbf{then}\\
-\hspace*{1.5cm} Reinisialisasi $X_i$ secara acak pada $[0,1]^{n_{op}}$;\\
-\hspace*{1.5cm} Reset energi $E_i\leftarrow E_0$;\\
-\hspace*{1.5cm} Hitung ulang $f_i\leftarrow f(X_i)$ menggunakan \textit{decoder};\\
-\hspace*{1.0cm} \textbf{end if}\\
+\pseudocodeline{27}{\hspace*{1.0cm} \textbf{if} $E_i\leq 0$ \textbf{then}}
+\pseudocodeline{28}{\hspace*{1.5cm} Reinisialisasi $X_i$ secara acak pada $[0,1]^{n_{op}}$;}
+\pseudocodeline{29}{\hspace*{1.5cm} Reset energi $E_i\leftarrow E_0$;}
+\pseudocodeline{30}{\hspace*{1.5cm} Hitung ulang $f_i\leftarrow f(X_i)$ menggunakan \textit{decoder};}
+\pseudocodeline{31}{\hspace*{1.0cm} \textbf{end if}}
 
-\hspace*{1.0cm} \textbf{if} $f_i<f^*$ \textbf{then}\\
-\hspace*{1.5cm} $X^*\leftarrow X_i$; $f^*\leftarrow f_i$;\\
-\hspace*{1.0cm} \textbf{end if}\\
-\hspace*{0.5cm} \textbf{end for}\\
+\pseudocodeline{32}{\hspace*{1.0cm} \textbf{if} $f_i<f^*$ \textbf{then}}
+\pseudocodeline{33}{\hspace*{1.5cm} $X^*\leftarrow X_i$; $f^*\leftarrow f_i$;}
+\pseudocodeline{34}{\hspace*{1.0cm} \textbf{end if}}
+\pseudocodeline{35}{\hspace*{0.5cm} \textbf{end for}}
 
-\hspace*{0.5cm} Simpan $f^*$ sebagai nilai konvergensi iterasi ke-$t$;\\
-\textbf{end for}\\
+\pseudocodeline{36}{\hspace*{0.5cm} Simpan $f^*$ sebagai nilai konvergensi iterasi ke-$t$;}
+\pseudocodeline{37}{\textbf{end for}}
 
-\textbf{return} $X^*$, $f^*$, dan riwayat konvergensi;
+\pseudocodeline{38}{\textbf{return} $X^*$, $f^*$, dan riwayat konvergensi;}
 
 \vspace{3pt}
 \hrule
@@ -1192,6 +1196,10 @@ Integrasi SSR ke dalam CAOA membentuk CAOASSR melalui komponen berikut:
     \item \textit{Dimensional guidance}, yaitu rentang panduan berbasis statistik solusi \textit{elite}, korelasi posisi-\textit{fitness}, dan tingkat konvergensi dimensi.
     \item \textit{Priority knowledge}, yaitu sinyal prioritas operasi dari jadwal \textit{elite} yang digunakan untuk reinisialisasi terarah ketika sinyalnya cukup kuat.
 \end{enumerate}
+
+Apabila dipetakan terhadap prosedur CAOA standar pada Algoritma 3, mekanisme SSR memengaruhi proses pencarian pada tiga titik. Pertama, setelah kandidat posisi $X_i^{new}$ dibentuk menggunakan aturan pembaruan posisi CAOA dan sebelum kandidat dibatasi serta dievaluasi oleh \textit{decoder}, \textit{inline guidance} dapat mengarahkan sebagian dimensinya menuju rentang panduan $\mathcal{G}$. Intervensi ini tidak mengganti persamaan pembaruan posisi CAOA, tetapi memperbaiki kandidat hasil pembaruan tersebut berdasarkan informasi dari solusi \textit{elite}. Kedua, pada kondisi deteriorasi signifikan atau ketika energi agen habis, reinisialisasi acak pada Algoritma 3 dapat diganti dengan reinisialisasi berbasis pengetahuan prioritas $\mathcal{K}$. Jika $\mathcal{K}$ belum tersedia atau tidak memiliki sinyal yang cukup kuat, reinisialisasi tetap dilakukan secara acak sebagaimana pada CAOA standar. Ketiga, setelah proses pembaruan agen pada iterasi tertentu selesai, ditambahkan pembaruan periodik setiap $IT$ iterasi untuk memperbarui \textit{elite archive} $\mathcal{A}$, rentang panduan $\mathcal{G}$, dan pengetahuan prioritas $\mathcal{K}$.
+
+Dengan demikian, pemilihan pemimpin, aturan dasar pembaruan posisi, peluruhan energi, evaluasi menggunakan \textit{decoder}, dan pembaruan solusi terbaik global tetap mengikuti kerangka CAOA standar. SSR hanya memengaruhi pembentukan atau pemulihan kandidat vektor prioritas sebelum kandidat tersebut dievaluasi. SSR tidak mengubah mekanisme \textit{decoder}, fungsi objektif, jumlah dimensi solusi, maupun batas global $[0,1]^{n_{op}}$. Pemetaan ketiga titik intervensi tersebut secara lengkap ditunjukkan pada Algoritma 5.
 
 Misalkan \(\mathcal{A}\) menyatakan \textit{elite archive} historis yang hanya memuat solusi \textit{feasible}, sedangkan \(\mathcal{A}^{pop}\) menyatakan solusi \textit{elite} dari populasi berjalan. Untuk setiap solusi \textit{elite} ke-\(a\), digunakan notasi \(X^{(a)}\) untuk vektor prioritas, \(S^{(a)}\) untuk jadwal hasil \textit{decoding}, dan \(f^{(a)}\) untuk nilai \textit{fitness}. Gabungan solusi \textit{elite} yang digunakan pada panduan dimensi adalah:
 \begin{equation}
@@ -1298,52 +1306,52 @@ dengan \(\omega\) sebagai \textit{width scale} dan \(\omega_{\min}\) sebagai ras
     \end{equation}
     Notasi \(\operatorname{rank}_d(K^c)\) menyatakan peringkat menaik skor \(K^c_d\) terhadap seluruh dimensi. Skor yang lebih kecil memperoleh peringkat lebih tinggi dan dipetakan ke prioritas lebih awal. Jika \(lb_d=0\) dan \(ub_d=1\), Persamaan~\eqref{eq:knowledge_reinit_bab4} menjadi normalisasi peringkat pada interval \([0,1]\), kemudian setiap komponen di-\textit{clip} ke domain \([0,1]\).
 
-Dengan susunan tersebut, SSR berperan sebagai intensifikasi berbasis dimensi, sedangkan reinisialisasi berbasis pengetahuan membantu menjaga diversitas agen. Prosedur pembaruan SSR/RDK diringkas pada Algoritma 4.
+Dengan susunan tersebut, SSR berperan sebagai intensifikasi berbasis dimensi, sedangkan reinisialisasi berbasis pengetahuan membantu menjaga diversitas agen. Prosedur pembaruan dengan SSR diringkas pada Algoritma 4.
 
 \noindent\begin{minipage}{\linewidth}
 \footnotesize
 \hrule
 \vspace{2pt}
-\noindent\textbf{Algoritma 4:} Pembaruan Periodik SSR/RDK
+\noindent\textbf{Algoritma 4:} Pembaruan Periodik SSR
 \vspace{2pt}
 \hrule
 \vspace{3pt}
 
-\textbf{if} $t \bmod IT \neq 0$ \textbf{then}\\
-\hspace*{0.5cm} \textbf{return} $\mathcal{A}$, $\mathcal{G}$, dan $\mathcal{K}$ tanpa pembaruan;\\
-\textbf{end if}\\
+\pseudocodeline{1}{\textbf{if} $t \bmod IT \neq 0$ \textbf{then}}
+\pseudocodeline{2}{\hspace*{0.5cm} \textbf{return} $\mathcal{A}$, $\mathcal{G}$, dan $\mathcal{K}$ tanpa pembaruan;}
+\pseudocodeline{3}{\textbf{end if}}
 
-Ekstrak \textit{machine-order signature} dan \textit{metadata} jadwal dari hasil evaluasi populasi;\\
-Hitung indikator diversitas populasi $D(P)$;\\
-Perbarui \textit{elite archive} $\mathcal{A}$ berdasarkan \textit{fitness} dan variasi \textit{machine-order signature};\\
-Bentuk $\mathcal{A}^{+}$ dari gabungan \textit{elite} populasi berjalan dan solusi dalam $\mathcal{A}$;\\
+\pseudocodeline{4}{Ekstrak \textit{machine-order signature} dan \textit{metadata} jadwal dari hasil evaluasi populasi;}
+\pseudocodeline{5}{Hitung indikator diversitas populasi $D(P)$;}
+\pseudocodeline{6}{Perbarui \textit{elite archive} $\mathcal{A}$ berdasarkan \textit{fitness} dan variasi \textit{machine-order signature};}
+\pseudocodeline{7}{Bentuk $\mathcal{A}^{+}$ dari gabungan \textit{elite} populasi berjalan dan solusi dalam $\mathcal{A}$;}
 
-\textbf{if} \textit{inline guidance} diaktifkan \textbf{then}\\
-\hspace*{0.5cm} \textbf{for} $d=1$ sampai $n_{op}$ \textbf{do}\\
-    \hspace*{1.0cm} Hitung $\rho_d$, $\bar{x}^{elite}_d$, $\sigma^{elite}_d$, $a_d$, $conv_d$, dan $\mathrm{Conf}^{G}_d$;\\
-    \hspace*{1.0cm} Hitung $c_d$, $r_d$, dan $I_d^{guide}$ menggunakan Persamaan~\eqref{eq:guidance_center_bab4}--\eqref{eq:guidance_bounds_bab4};\\
-\hspace*{1.0cm} \textbf{if} $\mathrm{Conf}^{G}_d \geq \theta_{conf}$ \textbf{then} $\mathcal{G}_d\leftarrow I_d^{guide}$;\\
-\hspace*{1.0cm} \textbf{else} $\mathcal{G}_d\leftarrow[0,1]$;\\
-\hspace*{1.0cm} \textbf{end if}\\
-\hspace*{0.5cm} \textbf{end for}\\
-\textbf{end if}\\
+\pseudocodeline{8}{\textbf{if} \textit{inline guidance} diaktifkan \textbf{then}}
+\pseudocodeline{9}{\hspace*{0.5cm} \textbf{for} $d=1$ sampai $n_{op}$ \textbf{do}}
+\pseudocodeline{10}{\hspace*{1.0cm} Hitung $\rho_d$, $\bar{x}^{elite}_d$, $\sigma^{elite}_d$, $a_d$, $conv_d$, dan $\mathrm{Conf}^{G}_d$;}
+\pseudocodeline{11}{\hspace*{1.0cm} Hitung $c_d$, $r_d$, dan $I_d^{guide}$ menggunakan Persamaan~\eqref{eq:guidance_center_bab4}--\eqref{eq:guidance_bounds_bab4};}
+\pseudocodeline{12}{\hspace*{1.0cm} \textbf{if} $\mathrm{Conf}^{G}_d \geq \theta_{conf}$ \textbf{then} $\mathcal{G}_d\leftarrow I_d^{guide}$;}
+\pseudocodeline{13}{\hspace*{1.0cm} \textbf{else} $\mathcal{G}_d\leftarrow[0,1]$;}
+\pseudocodeline{14}{\hspace*{1.0cm} \textbf{end if}}
+\pseudocodeline{15}{\hspace*{0.5cm} \textbf{end for}}
+\pseudocodeline{16}{\textbf{end if}}
 
-\textbf{if} \textit{knowledge reinitialization} diaktifkan dan $\mathcal{A}\neq\emptyset$ \textbf{then}\\
-\hspace*{0.5cm} \textbf{for} setiap solusi \textit{elite} $a\in\mathcal{A}$ \textbf{do}\\
-    \hspace*{1.0cm} Hitung bobot \textit{elite} $\tilde{w}_a$ menggunakan Persamaan~\eqref{eq:elite_weight_bab4};\\
-\hspace*{1.0cm} Ekstrak sinyal prioritas $q_{a,d}$ untuk seluruh dimensi dari jadwal \textit{elite} $S^{(a)}$;\\
-\hspace*{0.5cm} \textbf{end for}\\
-\hspace*{0.5cm} \textbf{for} $d=1$ sampai $n_{op}$ \textbf{do}\\
-    \hspace*{1.0cm} Hitung $K_d$ menggunakan Persamaan~\eqref{eq:priority_knowledge_bab4}, lalu hitung $\mathrm{Conf}^{K}_d$ dari konsistensi dan cakupan sinyal \textit{elite};\\
-\hspace*{0.5cm} \textbf{end for}\\
-\hspace*{0.5cm} Hitung rasio sinyal pengetahuan $r_{signal}$;\\
-\hspace*{0.5cm} \textbf{if} $r_{signal}\geq r_K$ \textbf{then} $\mathcal{K}\leftarrow\{K_d,\mathrm{Conf}^{K}_d\}_{d=1}^{n_{op}}$;\\
-\hspace*{0.5cm} \textbf{else} $\mathcal{K}\leftarrow\emptyset$;\\
-\hspace*{0.5cm} \textbf{end if}\\
-\textbf{end if}\\
+\pseudocodeline{17}{\textbf{if} \textit{knowledge reinitialization} diaktifkan dan $\mathcal{A}\neq\emptyset$ \textbf{then}}
+\pseudocodeline{18}{\hspace*{0.5cm} \textbf{for} setiap solusi \textit{elite} $a\in\mathcal{A}$ \textbf{do}}
+\pseudocodeline{19}{\hspace*{1.0cm} Hitung bobot \textit{elite} $\tilde{w}_a$ menggunakan Persamaan~\eqref{eq:elite_weight_bab4};}
+\pseudocodeline{20}{\hspace*{1.0cm} Ekstrak sinyal prioritas $q_{a,d}$ untuk seluruh dimensi dari jadwal \textit{elite} $S^{(a)}$;}
+\pseudocodeline{21}{\hspace*{0.5cm} \textbf{end for}}
+\pseudocodeline{22}{\hspace*{0.5cm} \textbf{for} $d=1$ sampai $n_{op}$ \textbf{do}}
+\pseudocodeline{23}{\hspace*{1.0cm} Hitung $K_d$ menggunakan Persamaan~\eqref{eq:priority_knowledge_bab4}, lalu hitung $\mathrm{Conf}^{K}_d$ dari konsistensi dan cakupan sinyal \textit{elite};}
+\pseudocodeline{24}{\hspace*{0.5cm} \textbf{end for}}
+\pseudocodeline{25}{\hspace*{0.5cm} Hitung rasio sinyal pengetahuan $r_{signal}$;}
+\pseudocodeline{26}{\hspace*{0.5cm} \textbf{if} $r_{signal}\geq r_K$ \textbf{then} $\mathcal{K}\leftarrow\{K_d,\mathrm{Conf}^{K}_d\}_{d=1}^{n_{op}}$;}
+\pseudocodeline{27}{\hspace*{0.5cm} \textbf{else} $\mathcal{K}\leftarrow\emptyset$;}
+\pseudocodeline{28}{\hspace*{0.5cm} \textbf{end if}}
+\pseudocodeline{29}{\textbf{end if}}
 
-Perbarui ringkasan diagnostik RDK;\\
-\textbf{return} $\mathcal{A}$, $\mathcal{G}$, dan $\mathcal{K}$;
+\pseudocodeline{30}{Perbarui ringkasan diagnostik untuk SSR;}
+\pseudocodeline{31}{\textbf{return} $\mathcal{A}$, $\mathcal{G}$, dan $\mathcal{K}$;}
 
 \vspace{3pt}
 \hrule
@@ -1367,63 +1375,63 @@ Algoritma 4 berperan sebagai pembaruan periodik RDK di dalam CAOASSR. Mekanisme 
     \hrule
     \vspace{3pt}
 
-    Inisialisasi \textit{decoder} dari data penjadwalan;\\
-    Bangkitkan $P=\{X_1,X_2,\ldots,X_{N_p}\}$, $X_i\in[0,1]^{n_{op}}$, dan tetapkan $E_i\leftarrow E_0$;\\
-    Inisialisasi $\mathcal{A}\leftarrow\emptyset$, $\mathcal{G}\leftarrow\emptyset$, dan $\mathcal{K}\leftarrow\emptyset$;\\
+    \pseudocodeline{1}{Inisialisasi \textit{decoder} dari data penjadwalan;}
+    \pseudocodeline{2}{Bangkitkan $P=\{X_1,X_2,\ldots,X_{N_p}\}$, $X_i\in[0,1]^{n_{op}}$, dan tetapkan $E_i\leftarrow E_0$;}
+    \pseudocodeline{3}{Inisialisasi $\mathcal{A}\leftarrow\emptyset$, $\mathcal{G}\leftarrow\emptyset$, dan $\mathcal{K}\leftarrow\emptyset$;}
 
-    \textbf{for} $i=1$ sampai $N_p$ \textbf{do}\\
-    \hspace*{0.5cm} Evaluasi $X_i$ dengan \textit{decoder}; jika \textit{infeasible}, gunakan $f_i\leftarrow P_{\mathrm{inf}}$;\\
-    \textbf{end for}\\
+    \pseudocodeline{4}{\textbf{for} $i=1$ sampai $N_p$ \textbf{do}}
+    \pseudocodeline{5}{\hspace*{0.5cm} Evaluasi $X_i$ dengan \textit{decoder}; jika \textit{infeasible}, gunakan $f_i\leftarrow P_{\mathrm{inf}}$;}
+    \pseudocodeline{6}{\textbf{end for}}
 
-    Tentukan $X^*$ dan $f^*$;\\
+    \pseudocodeline{7}{Tentukan $X^*$ dan $f^*$;}
 
-    \textbf{for} $t=1$ sampai $MaxIter$ \textbf{do}\\
-    \hspace*{0.5cm} Hitung peluang pemimpin berdasarkan \textit{fitness} tergeser;\\
+    \pseudocodeline{8}{\textbf{for} $t=1$ sampai $MaxIter$ \textbf{do}}
+    \pseudocodeline{9}{\hspace*{0.5cm} Hitung peluang pemimpin berdasarkan \textit{fitness} tergeser;}
 
-    \hspace*{0.5cm} \textbf{for} $i=1$ sampai $N_p$ \textbf{do}\\
-    \hspace*{1.0cm} Pilih agen pemimpin stokastik $X_L$;\\
-    \hspace*{1.0cm} $X_i^{old}\leftarrow X_i$;\\
-    \hspace*{1.0cm} Bangkitkan vektor acak $r$ pada domain $[0,1]^{n_{op}}$;\\
-    \hspace*{1.0cm} $X_i^{new}\leftarrow X_i^{old}+\alpha(X_L-X_i^{old})+\beta(1-2r)$;\\
-    \hspace*{1.0cm} Terapkan \textit{inline guidance} $\mathcal{G}$ jika tersedia, lalu simpan penanda apakah kandidat dipandu;\\
-    \hspace*{1.0cm} Batasi $X_i^{new}$ pada $[0,1]^{n_{op}}$;\\
+    \pseudocodeline{10}{\hspace*{0.5cm} \textbf{for} $i=1$ sampai $N_p$ \textbf{do}}
+    \pseudocodeline{11}{\hspace*{1.0cm} Pilih agen pemimpin stokastik $X_L$;}
+    \pseudocodeline{12}{\hspace*{1.0cm} $X_i^{old}\leftarrow X_i$;}
+    \pseudocodeline{13}{\hspace*{1.0cm} Bangkitkan vektor acak $r$ pada domain $[0,1]^{n_{op}}$;}
+    \pseudocodeline{14}{\hspace*{1.0cm} $X_i^{new}\leftarrow X_i^{old}+\alpha(X_L-X_i^{old})+\beta(1-2r)$;}
+    \pseudocodeline{15}{\hspace*{1.0cm} Terapkan \textit{inline guidance} $\mathcal{G}$ jika tersedia, lalu simpan penanda apakah kandidat dipandu;}
+    \pseudocodeline{16}{\hspace*{1.0cm} Batasi $X_i^{new}$ pada $[0,1]^{n_{op}}$;}
 
-    \hspace*{1.0cm} Evaluasi $X_i^{new}$ dengan \textit{decoder}; jika \textit{infeasible}, tetapkan $f_i^{new}\leftarrow P_{\mathrm{inf}}$;\\
+    \pseudocodeline{17}{\hspace*{1.0cm} Evaluasi $X_i^{new}$ dengan \textit{decoder}; jika \textit{infeasible}, tetapkan $f_i^{new}\leftarrow P_{\mathrm{inf}}$;}
 
-    \hspace*{1.0cm} \textbf{if} $f_i^{new}>f_i$ dan $|f_i^{new}-f_i|>\delta$ \textbf{then}\\
-    \hspace*{1.5cm} \textbf{if} kandidat berasal dari \textit{inline guidance} \textbf{then}\\
-    \hspace*{2.0cm} Pulihkan $X_i^{new}\leftarrow X_i^{old}$ dan $f_i^{new}\leftarrow f_i$;\\
-    \hspace*{1.5cm} \textbf{else if} reinisialisasi diizinkan \textbf{then}\\
-    \hspace*{2.0cm} Bangkitkan $X_i^{new}$ menggunakan $\mathcal{K}$ jika tersedia; jika tidak, bangkitkan acak pada $[0,1]^{n_{op}}$;\\
-    \hspace*{2.0cm} Evaluasi ulang $X_i^{new}$ dengan \textit{decoder};\\
-    \hspace*{1.5cm} \textbf{else}\\
-    \hspace*{2.0cm} Pulihkan $X_i^{new}\leftarrow X_i^{old}$ dan $f_i^{new}\leftarrow f_i$;\\
-    \hspace*{1.5cm} \textbf{end if}\\
-    \hspace*{1.0cm} \textbf{end if}\\
+    \pseudocodeline{18}{\hspace*{1.0cm} \textbf{if} $f_i^{new}>f_i$ dan $|f_i^{new}-f_i|>\delta$ \textbf{then}}
+    \pseudocodeline{19}{\hspace*{1.5cm} \textbf{if} kandidat berasal dari \textit{inline guidance} \textbf{then}}
+    \pseudocodeline{20}{\hspace*{2.0cm} Pulihkan $X_i^{new}\leftarrow X_i^{old}$ dan $f_i^{new}\leftarrow f_i$;}
+    \pseudocodeline{21}{\hspace*{1.5cm} \textbf{else if} reinisialisasi diizinkan \textbf{then}}
+    \pseudocodeline{22}{\hspace*{2.0cm} Bangkitkan $X_i^{new}$ menggunakan $\mathcal{K}$ jika tersedia; jika tidak, bangkitkan acak pada $[0,1]^{n_{op}}$;}
+    \pseudocodeline{23}{\hspace*{2.0cm} Evaluasi ulang $X_i^{new}$ dengan \textit{decoder};}
+    \pseudocodeline{24}{\hspace*{1.5cm} \textbf{else}}
+    \pseudocodeline{25}{\hspace*{2.0cm} Pulihkan $X_i^{new}\leftarrow X_i^{old}$ dan $f_i^{new}\leftarrow f_i$;}
+    \pseudocodeline{26}{\hspace*{1.5cm} \textbf{end if}}
+    \pseudocodeline{27}{\hspace*{1.0cm} \textbf{end if}}
 
-    \hspace*{1.0cm} $X_i\leftarrow X_i^{new}$; $f_i\leftarrow f_i^{new}$;\\
+    \pseudocodeline{28}{\hspace*{1.0cm} $X_i\leftarrow X_i^{new}$; $f_i\leftarrow f_i^{new}$;}
 
-    \hspace*{1.0cm} Perbarui energi $E_i\leftarrow E_i-\gamma\lVert X_i^{new}-X_i^{old}\rVert$;\\
+    \pseudocodeline{29}{\hspace*{1.0cm} Perbarui energi $E_i\leftarrow E_i-\gamma\lVert X_i^{new}-X_i^{old}\rVert$;}
 
-    \hspace*{1.0cm} \textbf{if} $E_i\leq 0$ \textbf{then}\\
-    \hspace*{1.5cm} Bangkitkan ulang $X_i$ menggunakan $\mathcal{K}$ jika tersedia; jika tidak, bangkitkan acak pada $[0,1]^{n_{op}}$;\\
-    \hspace*{1.5cm} Reset energi $E_i\leftarrow E_0$, evaluasi ulang $X_i$ dengan \textit{decoder}, dan perbarui $f_i$;\\
-    \hspace*{1.0cm} \textbf{end if}\\
+    \pseudocodeline{30}{\hspace*{1.0cm} \textbf{if} $E_i\leq 0$ \textbf{then}}
+    \pseudocodeline{31}{\hspace*{1.5cm} Bangkitkan ulang $X_i$ menggunakan $\mathcal{K}$ jika tersedia; jika tidak, bangkitkan acak pada $[0,1]^{n_{op}}$;}
+    \pseudocodeline{32}{\hspace*{1.5cm} Reset energi $E_i\leftarrow E_0$, evaluasi ulang $X_i$ dengan \textit{decoder}, dan perbarui $f_i$;}
+    \pseudocodeline{33}{\hspace*{1.0cm} \textbf{end if}}
 
-    \hspace*{1.0cm} \textbf{if} $f_i<f^*$ \textbf{then}\\
-    \hspace*{1.5cm} $X^*\leftarrow X_i$; $f^*\leftarrow f_i$;\\
-    \hspace*{1.0cm} \textbf{end if}\\
-    \hspace*{0.5cm} \textbf{end for}\\
+    \pseudocodeline{34}{\hspace*{1.0cm} \textbf{if} $f_i<f^*$ \textbf{then}}
+    \pseudocodeline{35}{\hspace*{1.5cm} $X^*\leftarrow X_i$; $f^*\leftarrow f_i$;}
+    \pseudocodeline{36}{\hspace*{1.0cm} \textbf{end if}}
+    \pseudocodeline{37}{\hspace*{0.5cm} \textbf{end for}}
 
-    \hspace*{0.5cm} \textbf{if} $t \bmod IT = 0$ \textbf{then}\\
-    \hspace*{1.0cm} Jalankan Algoritma 4 untuk memperbarui $\mathcal{A}$, $\mathcal{G}$, dan $\mathcal{K}$;\\
-    \hspace*{0.5cm} \textbf{end if}\\
+    \pseudocodeline{38}{\hspace*{0.5cm} \textbf{if} $t \bmod IT = 0$ \textbf{then}}
+    \pseudocodeline{39}{\hspace*{1.0cm} Jalankan Algoritma 4 untuk memperbarui $\mathcal{A}$, $\mathcal{G}$, dan $\mathcal{K}$;}
+    \pseudocodeline{40}{\hspace*{0.5cm} \textbf{end if}}
 
-    \hspace*{0.5cm} Simpan $f^*$ sebagai nilai konvergensi iterasi ke-$t$;\\
-    \textbf{end for}\\
+    \pseudocodeline{41}{\hspace*{0.5cm} Simpan $f^*$ sebagai nilai konvergensi iterasi ke-$t$;}
+    \pseudocodeline{42}{\textbf{end for}}
 
-    Dekode ulang $X^*$ untuk memperoleh jadwal akhir $\mathcal{S}^*$;\\
-    \textbf{return} $\mathcal{S}^*$, $X^*$, dan $f^*$;
+    \pseudocodeline{43}{Dekode ulang $X^*$ untuk memperoleh jadwal akhir $\mathcal{S}^*$;}
+    \pseudocodeline{44}{\textbf{return} $\mathcal{S}^*$, $X^*$, dan $f^*$;}
 
     \vspace{3pt}
     \hrule
