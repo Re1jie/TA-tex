@@ -9,7 +9,7 @@ Data yang digunakan pada penelitian ini diperoleh dari data \textit{emplooi} tah
 	\label{fig:bukitsiguntang_voy5}
 \end{figure}
 
-Selain data \textit{emplooi}, digunakan pula data pendukung operasional yaitu data target trayek (\ref{fig:contoh_data_sk_trayek}), data pasang surut pelabuhan (\ref{fig:contoh_data_pasang_surut}), serta aturan pasang surut untuk setiap pasangan kapal dan pelabuhan yang terdampak (\ref{fig:contoh_aturan_pasang_surut}). Data target trayek digunakan untuk menentukan batas waktu penyelesaian \textit{voyage} reguler, data pasang surut beserta aturannya digunakan untuk membentuk kendala pasang surut yang diperhatikan dalam pada proses penjadwalan.
+Selain data \textit{emplooi}, digunakan pula data pendukung operasional yaitu data target trayek (\ref{fig:contoh_data_sk_trayek}), data pasang surut pelabuhan (\ref{fig:contoh_data_pasang_surut}), serta aturan pasang surut untuk setiap pasangan kapal dan pelabuhan yang terdampak (\ref{tab:contoh_aturan_pasang_surut}). Data target trayek digunakan untuk menentukan batas waktu penyelesaian \textit{voyage} reguler, data pasang surut beserta aturannya digunakan untuk membentuk kendala pasang surut yang diperhatikan dalam pada proses penjadwalan.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\textwidth]{foto/data_sk_trayek_real.png}
@@ -23,12 +23,42 @@ Selain data \textit{emplooi}, digunakan pula data pendukung operasional yaitu da
 	\caption{Contoh Data Pasang Surut}
 	\label{fig:contoh_data_pasang_surut}
 \end{figure}
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{foto/data_aturan_pasang_surut_real.png}
-	\caption{Contoh Data Aturan Pasang Surut}
-	\label{fig:contoh_aturan_pasang_surut}
-\end{figure}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\caption{Contoh Data Aturan Pasang Surut}
+\label{tab:contoh_aturan_pasang_surut}
+\small
+\begin{tabularx}{\textwidth}{@{}
+    >{\centering\arraybackslash}p{0.06\textwidth}
+    >{\raggedright\arraybackslash}p{0.20\textwidth}
+    >{\centering\arraybackslash}p{0.13\textwidth}
+    >{\centering\arraybackslash}p{0.14\textwidth}
+    >{\raggedright\arraybackslash}X
+@{}}
+\toprule
+\textbf{No.} & \textbf{Pelabuhan} & \textbf{Syarat Minimum} & \textbf{Waktu} & \textbf{Kapal} \\
+\midrule
+1  & Sampit            & 2,4 & 4 jam          & Lawit \\
+2  & Kumai             & 0,8 & 2 jam          & Lawit, Kelimutu, Awu \\
+3  & Pontianak         & 1,1 & 2 jam          & Kelimutu, Bukit Raya \\
+4  & Merauke           & 4,0 & 2 jam          & Tatamailau, Sirimau, Leuser \\
+5  & Agats             & 1,5 & 2 jam          & Tatamailau, Sirimau, Leuser \\
+6  & Timika            & 1,2 & 2 jam          & Tatamailau, Sirimau, Leuser \\
+7  & Batam             & 1,5 & 1 jam          & Kelud \\
+8  & Makassar          & 1,0 & Waktu sandar   & Ciremai, Dobonsolo \\
+9  & Sorong            & 1,0 & Waktu sandar   & Ciremai, Dobonsolo \\
+10 & Jayapura          & 1,0 & Waktu sandar   & Ciremai, Dobonsolo \\
+11 & Manokwari         & --  & Waktu sandar   & Dobonsolo (maks. air pasang 1,5) \\
+12 & Ambon             & 1,0 & Waktu sandar   & Ciremai \\
+13 & Waingapu (Kupang) & 1,5 & Waktu sandar   & Egon \\
+14 & Lembar            & 0,9 & Waktu sandar   & Egon \\
+15 & Batulicin         & 1,7 & Waktu sandar   & Egon \\
+16 & Bontang           & 1,5 & Waktu sandar   & Egon \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Pra-pemrosesan Data}
 Tahapan pra-pemrosesan data dirancang untuk mengubah data mentah operasional menjadi atribut data yang dapat digunakan dalam formulasi model \textit{Job Shop Scheduling Problem} (JSSP). Selain transformasi data, tahap ini juga bertujuan untuk mendapatkan atribut turunan yang digunakan dalam pemodelan JSSP yaitu durasi proses atau sandar di pelabuhan, waktu layar antaroperasi, indeks pelabuhan, target waktu \textit{voyage}, kapasitas dermaga, serta jendela waktu pasang surut yang \textit{feasible} (\textit{tidal feasible windows}).

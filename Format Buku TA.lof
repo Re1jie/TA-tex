@@ -1,28 +1,27 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {Gambar 2.1}{\ignorespaces Rotasi pelabuhan pada model operasi pelayaran liner}}{7}{figure.caption.1}%
-\contentsline {figure}{\numberline {Gambar 2.2}{\ignorespaces Ilustrasi representasi model JSSP~\citep {fernandez2025speed}.}}{9}{figure.caption.2}%
-\contentsline {figure}{\numberline {Gambar 2.3}{\ignorespaces Ilustrasi jaringan \textit {single-track} sebagai dasar abstraksi penjadwalan kereta ke dalam JSSP~\citep {lange2018approaches}.}}{10}{figure.caption.3}%
-\contentsline {figure}{\numberline {Gambar 2.4}{\ignorespaces Abstraksi \textit {job}, \textit {machine}, operasi, dan waktu layar pada penjadwalan \textit {voyage} kapal liner berbasis JSSP}}{11}{figure.caption.4}%
-\contentsline {figure}{\numberline {Gambar 2.5}{\ignorespaces Representasi \textit {available time-windows} pada sumbu waktu~\citep {son2021resolution}.}}{13}{figure.caption.5}%
-\contentsline {figure}{\numberline {Gambar 2.6}{\ignorespaces Diagram alir standar \textit {Crocodile Ambush Optimization Algorithm} (CAOA)~\citep {xu2025crocodile}.}}{21}{figure.caption.6}%
+\contentsline {figure}{\numberline {Gambar 2.1}{\ignorespaces Rotasi pelabuhan pada model operasi pelayaran liner\relax }}{7}{figure.caption.1}%
+\contentsline {figure}{\numberline {Gambar 2.2}{\ignorespaces Ilustrasi representasi model JSSP\nobreakspace {}\citep {fernandez2025speed}.\relax }}{9}{figure.caption.2}%
+\contentsline {figure}{\numberline {Gambar 2.3}{\ignorespaces Ilustrasi jaringan \textit {single-track} sebagai dasar abstraksi penjadwalan kereta ke dalam JSSP\nobreakspace {}\citep {lange2018approaches}.\relax }}{10}{figure.caption.3}%
+\contentsline {figure}{\numberline {Gambar 2.4}{\ignorespaces Abstraksi \textit {job}, \textit {machine}, operasi, dan waktu layar pada penjadwalan \textit {voyage} kapal liner berbasis JSSP\relax }}{11}{figure.caption.4}%
+\contentsline {figure}{\numberline {Gambar 2.5}{\ignorespaces Representasi \textit {available time-windows} pada sumbu waktu\nobreakspace {}\citep {son2021resolution}.\relax }}{13}{figure.caption.5}%
+\contentsline {figure}{\numberline {Gambar 2.6}{\ignorespaces Diagram alir standar \textit {Crocodile Ambush Optimization Algorithm} (CAOA)\nobreakspace {}\citep {xu2025crocodile}.\relax }}{21}{figure.caption.6}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {Gambar 3.1}{\ignorespaces Diagram Alir Metodologi}}{35}{figure.caption.9}%
+\contentsline {figure}{\numberline {Gambar 3.1}{\ignorespaces Diagram Alir Metodologi\relax }}{35}{figure.caption.9}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {Gambar 4.1}{\ignorespaces Contoh Data Jadwal Pelayaran Kapal}}{41}{figure.caption.10}%
-\contentsline {figure}{\numberline {Gambar 4.2}{\ignorespaces Contoh Data Target Trayek}}{42}{figure.caption.11}%
-\contentsline {figure}{\numberline {Gambar 4.3}{\ignorespaces Contoh Data Pasang Surut}}{42}{figure.caption.12}%
-\contentsline {figure}{\numberline {Gambar 4.4}{\ignorespaces Contoh Data Aturan Pasang Surut}}{43}{figure.caption.13}%
+\contentsline {figure}{\numberline {Gambar 4.1}{\ignorespaces Contoh Data Jadwal Pelayaran Kapal\relax }}{41}{figure.caption.10}%
+\contentsline {figure}{\numberline {Gambar 4.2}{\ignorespaces Contoh Data Target Trayek\relax }}{42}{figure.caption.11}%
+\contentsline {figure}{\numberline {Gambar 4.3}{\ignorespaces Contoh Data Pasang Surut\relax }}{42}{figure.caption.12}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {Gambar 5.1}{\ignorespaces Visualisasi \textit {gantt chart} tiga \textit {job} kritis yang diamati pada skenario FCFS}}{79}{figure.caption.29}%
-\contentsline {figure}{\numberline {Gambar 5.2}{\ignorespaces Visualisasi \textit {Gantt chart} tiga \textit {job} kritis FCFS setelah optimasi CAOA}}{80}{figure.caption.31}%
-\contentsline {figure}{\numberline {Gambar 5.3}{\ignorespaces Visualisasi \textit {gantt chart} tiga \textit {job} kritis FCFS setelah optimasi CAOASSR}}{81}{figure.caption.33}%
-\contentsline {figure}{\numberline {Gambar 5.4}{\ignorespaces \textit {Timetable} rencana KM. Tilongkabila \textit {voyage} 02.2025}}{83}{figure.caption.35}%
-\contentsline {figure}{\numberline {Gambar 5.5}{\ignorespaces \textit {Timetable} awal KM. Bukitsiguntang \textit {voyage} 02.2025}}{84}{figure.caption.36}%
-\contentsline {figure}{\numberline {Gambar 5.6}{\ignorespaces \textit {Timetable} KM. Tilongkabila \textit {voyage} 02.2025 setelah optimasi CAOASSR}}{86}{figure.caption.38}%
-\contentsline {figure}{\numberline {Gambar 5.7}{\ignorespaces Distribusi \textit {congestion wait} pada \textit {voyage} tepat waktu dan terlambat}}{89}{figure.caption.41}%
-\contentsline {figure}{\numberline {Gambar 5.8}{\ignorespaces Distribusi \textit {tidal wait} pada \textit {voyage} tepat waktu dan terlambat}}{90}{figure.caption.42}%
-\contentsline {figure}{\numberline {Gambar 5.9}{\ignorespaces Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit {run} untuk \(N=5\)}}{92}{figure.caption.45}%
-\contentsline {figure}{\numberline {Gambar 5.10}{\ignorespaces Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit {run} untuk \(N=10\)}}{93}{figure.caption.46}%
-\contentsline {figure}{\numberline {Gambar 5.11}{\ignorespaces Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit {run} untuk \(N=15\)}}{93}{figure.caption.47}%
+\contentsline {figure}{\numberline {Gambar 5.1}{\ignorespaces Visualisasi \textit {gantt chart} tiga \textit {job} kritis yang diamati pada skenario FCFS\relax }}{79}{figure.caption.29}%
+\contentsline {figure}{\numberline {Gambar 5.2}{\ignorespaces Visualisasi \textit {Gantt chart} tiga \textit {job} kritis FCFS setelah optimasi CAOA\relax }}{80}{figure.caption.31}%
+\contentsline {figure}{\numberline {Gambar 5.3}{\ignorespaces Visualisasi \textit {gantt chart} tiga \textit {job} kritis FCFS setelah optimasi CAOASSR\relax }}{81}{figure.caption.33}%
+\contentsline {figure}{\numberline {Gambar 5.4}{\ignorespaces \textit {Timetable} rencana KM. Tilongkabila \textit {voyage} 02.2025\relax }}{83}{figure.caption.35}%
+\contentsline {figure}{\numberline {Gambar 5.5}{\ignorespaces \textit {Timetable} awal KM. Bukitsiguntang \textit {voyage} 02.2025\relax }}{84}{figure.caption.36}%
+\contentsline {figure}{\numberline {Gambar 5.6}{\ignorespaces \textit {Timetable} KM. Tilongkabila \textit {voyage} 02.2025 setelah optimasi CAOASSR\relax }}{86}{figure.caption.38}%
+\contentsline {figure}{\numberline {Gambar 5.7}{\ignorespaces Distribusi \textit {congestion wait} pada \textit {voyage} tepat waktu dan terlambat\relax }}{89}{figure.caption.41}%
+\contentsline {figure}{\numberline {Gambar 5.8}{\ignorespaces Distribusi \textit {tidal wait} pada \textit {voyage} tepat waktu dan terlambat\relax }}{90}{figure.caption.42}%
+\contentsline {figure}{\numberline {Gambar 5.9}{\ignorespaces Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit {run} untuk \(N=5\)\relax }}{92}{figure.caption.45}%
+\contentsline {figure}{\numberline {Gambar 5.10}{\ignorespaces Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit {run} untuk \(N=10\)\relax }}{93}{figure.caption.46}%
+\contentsline {figure}{\numberline {Gambar 5.11}{\ignorespaces Kurva rata-rata konvergensi algoritma optimasi pada 30 \textit {run} untuk \(N=15\)\relax }}{93}{figure.caption.47}%
 \addvspace {10\p@ }
